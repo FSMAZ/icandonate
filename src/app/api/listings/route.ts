@@ -8,6 +8,8 @@ import {
 } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const createListingSchema = z
   .object({
     type: z.enum(["buy", "sell"]),

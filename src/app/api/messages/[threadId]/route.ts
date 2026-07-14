@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { decodeThreadId } from "@/lib/messages";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   { params }: { params: { threadId: string } }

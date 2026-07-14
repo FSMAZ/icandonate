@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth";
 import { AppNav } from "@/components/AppNav";
 import { authOptions } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({
   children,
 }: {

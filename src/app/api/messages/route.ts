@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { encodeThreadId } from "@/lib/messages";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const sendSchema = z.object({
   listingId: z.string().min(1),
   receiverId: z.string().min(1),

@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const signupSchema = z
   .object({
     name: z.string().min(2, "Name must be at least 2 characters"),
