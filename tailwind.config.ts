@@ -28,8 +28,38 @@ const config: Config = {
         danger: "var(--danger)",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: [
+          "Arial",
+          "Helvetica Neue",
+          "Helvetica",
+          "sans-serif",
+        ],
+        sans: [
+          "Arial",
+          "Helvetica Neue",
+          "Helvetica",
+          "sans-serif",
+        ],
+      },
+      fontSize: {
+        "display-xl": [
+          "clamp(2.5rem, 5vw, 3.75rem)",
+          { lineHeight: "1.08", letterSpacing: "-0.03em", fontWeight: "700" },
+        ],
+        "display-lg": [
+          "clamp(2rem, 3.5vw, 2.75rem)",
+          { lineHeight: "1.15", letterSpacing: "-0.025em", fontWeight: "700" },
+        ],
+        "display-md": [
+          "clamp(1.5rem, 2.5vw, 2rem)",
+          { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "600" },
+        ],
+      },
+      transitionTimingFunction: {
+        smooth: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+      transitionDuration: {
+        soft: "450ms",
       },
     },
   },

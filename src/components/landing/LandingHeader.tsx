@@ -33,7 +33,7 @@ export function LandingHeader() {
         <div className="flex items-center gap-3">
           <a
             href="#top"
-            className="font-display text-xl font-semibold tracking-tight text-wall sm:text-2xl"
+            className="text-xl font-bold tracking-tight text-wall sm:text-2xl"
           >
             icandonate
           </a>

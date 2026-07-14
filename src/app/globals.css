@@ -9,7 +9,7 @@
   --sand: #f3ebe0;
   --sand-deep: #e4d5c2;
   --surface: #fff9f1;
-  --surface-soft: rgba(255, 249, 241, 0.92);
+  --surface-soft: rgba(255, 249, 241, 0.94);
   --ink: #2a1c12;
   --ink-muted: #6b5745;
   --ink-soft: #8a7360;
@@ -17,33 +17,39 @@
   --danger: #a33b2b;
   --background: var(--sand);
   --foreground: var(--ink);
+  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  letter-spacing: -0.011em;
   color: var(--foreground);
   background-color: var(--sand);
   background-image:
     radial-gradient(
       ellipse 120% 80% at 10% -10%,
-      color-mix(in srgb, var(--moss) 22%, transparent),
+      color-mix(in srgb, var(--moss) 18%, transparent),
       transparent 55%
     ),
     radial-gradient(
       ellipse 90% 70% at 100% 0%,
-      color-mix(in srgb, var(--wall) 18%, transparent),
+      color-mix(in srgb, var(--wall) 14%, transparent),
       transparent 50%
     ),
     radial-gradient(
       ellipse 80% 50% at 50% 100%,
-      color-mix(in srgb, var(--brown) 14%, transparent),
+      color-mix(in srgb, var(--brown) 10%, transparent),
       transparent 55%
-    ),
-    repeating-linear-gradient(
-      -18deg,
-      transparent,
-      transparent 11px,
-      color-mix(in srgb, var(--wall) 3.5%, transparent) 11px,
-      color-mix(in srgb, var(--wall) 3.5%, transparent) 12px
     );
   background-attachment: fixed;
   min-height: 100dvh;
@@ -51,11 +57,12 @@ body {
 
 @layer components {
   .brand {
-    @apply font-display text-3xl font-semibold tracking-tight text-wall;
+    @apply font-sans text-3xl font-bold tracking-tight text-wall;
+    letter-spacing: -0.03em;
   }
 
   .brand-sub {
-    @apply mt-1 text-sm text-ink-muted;
+    @apply mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted;
   }
 
   .page {
@@ -69,16 +76,26 @@ body {
   .panel {
     @apply rounded-2xl border border-border p-5 backdrop-blur-sm;
     background: var(--surface-soft);
-    box-shadow: 0 10px 28px -16px rgba(101, 67, 33, 0.45);
+    box-shadow: 0 12px 32px -18px rgba(101, 67, 33, 0.4);
+    transition:
+      transform 0.35s var(--ease-smooth),
+      box-shadow 0.35s var(--ease-smooth),
+      border-color 0.35s var(--ease-smooth);
   }
 
   .choice {
-    @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition duration-200;
+    @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3;
+    transition:
+      border-color 0.3s var(--ease-smooth),
+      background 0.3s var(--ease-smooth),
+      box-shadow 0.3s var(--ease-smooth),
+      transform 0.3s var(--ease-smooth);
   }
 
   .choice:hover {
     border-color: color-mix(in srgb, var(--brown) 55%, var(--border));
     background: var(--sand);
+    transform: translateY(-1px);
   }
 
   .choice:has(:checked) {
@@ -93,7 +110,10 @@ body {
   }
 
   .input {
-    @apply w-full rounded-xl border border-border bg-surface px-3 py-3 text-base text-ink outline-none transition;
+    @apply w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-[0.9375rem] leading-normal text-ink outline-none;
+    transition:
+      border-color 0.25s var(--ease-smooth),
+      box-shadow 0.25s var(--ease-smooth);
   }
 
   .input::placeholder {
@@ -102,33 +122,47 @@ body {
 
   .input:focus {
     border-color: var(--wall);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wall) 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--wall) 18%, transparent);
   }
 
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-wall px-4 py-3 text-base font-semibold text-sand transition duration-200;
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-wall px-5 py-3 text-[0.9375rem] font-semibold text-sand;
+    letter-spacing: -0.01em;
+    transition:
+      background 0.3s var(--ease-smooth),
+      transform 0.25s var(--ease-smooth),
+      box-shadow 0.3s var(--ease-smooth);
   }
 
   .btn-primary:hover {
     background: var(--brown);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -12px rgba(101, 67, 33, 0.55);
   }
 
   .btn-primary:active {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
 
   .btn-primary:disabled {
     @apply cursor-not-allowed opacity-60;
     transform: none;
+    box-shadow: none;
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface px-4 py-3 text-base font-medium text-ink transition duration-200;
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface px-5 py-3 text-[0.9375rem] font-semibold text-ink;
+    letter-spacing: -0.01em;
+    transition:
+      border-color 0.3s var(--ease-smooth),
+      background 0.3s var(--ease-smooth),
+      transform 0.25s var(--ease-smooth);
   }
 
   .btn-secondary:hover {
     border-color: var(--brown);
     background: var(--sand);
+    transform: translateY(-1px);
   }
 
   .btn-secondary:disabled {
@@ -136,7 +170,8 @@ body {
   }
 
   .link-quiet {
-    @apply text-sm text-ink-soft underline-offset-2 transition;
+    @apply text-sm text-ink-soft underline-offset-2;
+    transition: color 0.25s var(--ease-smooth);
   }
 
   .link-quiet:hover {
@@ -145,11 +180,11 @@ body {
   }
 
   .muted {
-    @apply text-sm text-ink-muted;
+    @apply text-[0.9375rem] leading-relaxed text-ink-muted;
   }
 
   .label-text {
-    @apply font-medium text-ink;
+    @apply text-sm font-semibold tracking-tight text-ink;
   }
 
   .error-text {
@@ -157,44 +192,44 @@ body {
   }
 
   .badge-live {
-    @apply shrink-0 rounded-md bg-moss px-2 py-0.5 text-xs font-semibold text-sand;
+    @apply shrink-0 rounded-md bg-moss px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-sand;
   }
 
   .badge-soon {
-    @apply shrink-0 rounded-md bg-sand-deep px-2 py-0.5 text-xs font-medium text-ink-soft;
+    @apply shrink-0 rounded-md bg-sand-deep px-2 py-0.5 text-[11px] font-medium text-ink-soft;
   }
 
   .badge-sell {
-    @apply rounded-md px-2 py-0.5 text-xs font-semibold text-wall;
+    @apply rounded-md px-2 py-0.5 text-[11px] font-semibold text-wall;
     background: color-mix(in srgb, var(--wall) 15%, transparent);
   }
 
   .badge-buy {
-    @apply rounded-md px-2 py-0.5 text-xs font-semibold text-moss;
+    @apply rounded-md px-2 py-0.5 text-[11px] font-semibold text-moss;
     background: color-mix(in srgb, var(--moss) 15%, transparent);
   }
 
   .badge-soft {
-    @apply rounded-md bg-sand-deep px-2 py-0.5 text-xs font-medium text-ink-muted;
+    @apply rounded-md bg-sand-deep px-2 py-0.5 text-[11px] font-medium text-ink-muted;
   }
 
   .fade-up {
-    animation: fade-up 0.45s ease-out both;
+    animation: fade-up 0.7s var(--ease-smooth) both;
   }
 
   .fade-up-delay {
-    animation: fade-up 0.5s ease-out 0.08s both;
+    animation: fade-up 0.75s var(--ease-smooth) 0.1s both;
   }
 
   .fade-up-delay-2 {
-    animation: fade-up 0.55s ease-out 0.16s both;
+    animation: fade-up 0.8s var(--ease-smooth) 0.18s both;
   }
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -204,10 +239,11 @@ body {
 
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(22px);
   transition:
-    opacity 0.55s ease,
-    transform 0.55s ease;
+    opacity 0.75s var(--ease-smooth),
+    transform 0.75s var(--ease-smooth);
+  will-change: opacity, transform;
 }
 
 .reveal-in {
@@ -221,10 +257,6 @@ body {
 
 .glow-wall {
   background: color-mix(in srgb, var(--wall) 20%, transparent);
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 /* Ultra bookshelf motion */

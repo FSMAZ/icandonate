@@ -5,7 +5,7 @@ export function LandingFooter() {
     <footer className="border-t border-border bg-wall text-sand">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="font-display text-2xl font-semibold">icandonate</p>
+          <p className="text-2xl font-bold tracking-tight">icandonate</p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed" style={{ color: "rgba(243,235,224,0.8)" }}>
             Neighbourhood help: school books first, more
             community tools coming soon.
