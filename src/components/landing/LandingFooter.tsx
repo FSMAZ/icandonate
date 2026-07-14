@@ -62,7 +62,7 @@ export function LandingFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/home" className="transition hover:text-white">
+              <Link href="/dashboard" className="transition hover:text-white">
                 App home
               </Link>
             </li>

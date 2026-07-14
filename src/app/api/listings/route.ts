@@ -7,13 +7,18 @@ import {
   SCHOOL_GRADES,
 } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
 const createListingSchema = z
   .object({
     type: z.enum(["buy", "sell"]),
-    priceType: z.enum(["free", "half_price", "either"]).optional().nullable(),
+    priceType: z
+      .enum(["free", "priced", "either", "half_price"])
+      .optional()
+      .nullable(),
+    priceAmount: z.number().int().positive().max(500_000).optional().nullable(),
     school: z.string().refine((s) => MALIR_CANTT_SCHOOLS.includes(s), {
       message: "Please select a valid school",
     }),
@@ -36,12 +41,21 @@ const createListingSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.type === "sell") {
-      if (data.priceType !== "free" && data.priceType !== "half_price") {
+      if (data.priceType !== "free" && data.priceType !== "priced") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Select Free or Half Price",
+          message: "Select Free or Set a price",
           path: ["priceType"],
         });
+      }
+      if (data.priceType === "priced") {
+        if (!data.priceAmount || data.priceAmount < 1) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Enter the price in PKR",
+            path: ["priceAmount"],
+          });
+        }
       }
       if (!data.condition) {
         ctx.addIssue({
@@ -52,7 +66,7 @@ const createListingSchema = z
       }
     } else if (
       data.priceType !== "free" &&
-      data.priceType !== "half_price" &&
+      data.priceType !== "priced" &&
       data.priceType !== "either"
     ) {
       ctx.addIssue({
@@ -63,18 +77,69 @@ const createListingSchema = z
     }
   });
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const school = searchParams.get("school")?.trim() || "";
+    const grade = searchParams.get("grade")?.trim() || "";
+    const type = searchParams.get("type")?.trim() || "";
+    const price = searchParams.get("price")?.trim() || ""; // free | priced | all
+    const q = searchParams.get("q")?.trim() || "";
+    const mine = searchParams.get("mine") === "1";
+
+    const session = await getServerSession(authOptions);
+
+    const where: Prisma.ListingWhereInput = {
+      status: "active",
+      city: "Malir Cantt",
+    };
+
+    const and: Prisma.ListingWhereInput[] = [];
+
+    if (school && MALIR_CANTT_SCHOOLS.includes(school)) {
+      where.school = school;
+    }
+    if (grade && SCHOOL_GRADES.includes(grade)) {
+      where.grade = grade;
+    }
+    if (type === "buy" || type === "sell") {
+      where.type = type;
+    }
+    if (price === "free") {
+      where.priceType = "free";
+    } else if (price === "priced") {
+      and.push({
+        OR: [{ priceType: "priced" }, { priceType: "half_price" }],
+      });
+    }
+    if (q) {
+      and.push({
+        OR: [
+          { booksDetail: { contains: q, mode: "insensitive" } },
+          { notes: { contains: q, mode: "insensitive" } },
+          { school: { contains: q, mode: "insensitive" } },
+          { grade: { contains: q, mode: "insensitive" } },
+        ],
+      });
+    }
+    if (mine) {
+      if (!session?.user?.id) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      where.userId = session.user.id;
+    }
+    if (and.length) {
+      where.AND = and;
+    }
+
     const listings = await prisma.listing.findMany({
-      where: {
-        status: "active",
-        city: "Malir Cantt",
-      },
+      where,
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
         type: true,
         priceType: true,
+        priceAmount: true,
         school: true,
         grade: true,
         booksDetail: true,
@@ -82,6 +147,7 @@ export async function GET() {
         notes: true,
         city: true,
         createdAt: true,
+        userId: true,
         user: {
           select: {
             id: true,
@@ -95,6 +161,7 @@ export async function GET() {
       id: listing.id,
       type: listing.type,
       priceType: listing.priceType,
+      priceAmount: listing.priceAmount,
       school: listing.school,
       grade: listing.grade,
       booksDetail: listing.booksDetail,
@@ -104,6 +171,7 @@ export async function GET() {
       createdAt: listing.createdAt,
       ownerFirstName: listing.user.name.split(" ")[0],
       ownerId: listing.user.id,
+      isMine: session?.user?.id === listing.userId,
     }));
 
     return NextResponse.json({ listings: safe });
@@ -137,6 +205,7 @@ export async function POST(request: Request) {
     const {
       type,
       priceType,
+      priceAmount,
       school,
       grade,
       booksDetail,
@@ -153,11 +222,18 @@ export async function POST(request: Request) {
       });
     }
 
+    const normalizedPriceType =
+      priceType === "half_price" ? "priced" : priceType ?? null;
+
     const listing = await prisma.listing.create({
       data: {
         userId: session.user.id,
         type,
-        priceType: priceType ?? null,
+        priceType: normalizedPriceType,
+        priceAmount:
+          normalizedPriceType === "priced" && priceAmount
+            ? priceAmount
+            : null,
         school,
         grade,
         booksDetail: booksDetail.trim(),
@@ -171,6 +247,7 @@ export async function POST(request: Request) {
         id: true,
         type: true,
         priceType: true,
+        priceAmount: true,
         school: true,
         grade: true,
         booksDetail: true,

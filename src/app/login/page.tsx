@@ -57,7 +57,7 @@ function LoginForm() {
         email: data.email.toLowerCase().trim(),
         password: data.password,
         redirect: false,
-        callbackUrl: "/home",
+        callbackUrl: "/dashboard",
       });
 
       if (!result) {
@@ -76,7 +76,7 @@ function LoginForm() {
         return;
       }
 
-      router.replace("/home");
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setServerError("Network error. Is the server running?");

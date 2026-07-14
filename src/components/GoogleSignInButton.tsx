@@ -15,7 +15,7 @@ export function GoogleSignInButton({
     setError("");
     setLoading(true);
     try {
-      await signIn("google", { callbackUrl: "/home" });
+      await signIn("google", { callbackUrl: "/dashboard" });
     } catch {
       setError("Google sign-in failed. Please try again.");
       setLoading(false);

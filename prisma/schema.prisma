@@ -31,7 +31,8 @@ model Listing {
   userId      String
   user        User          @relation(fields: [userId], references: [id])
   type        String // "buy" | "sell"
-  priceType   String? // sell: "free" | "half_price"; buy: "free" | "half_price" | "either"
+  priceType   String? // sell: "free" | "priced"; buy: "free" | "priced" | "either" (legacy: half_price)
+  priceAmount Int? // PKR amount when priceType = "priced"
   city        String        @default("Malir Cantt")
   school      String // one of the 10 fixed schools
   grade       String        @default("") // e.g. Class 6, O Levels

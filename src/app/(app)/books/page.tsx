@@ -24,7 +24,8 @@ const listingSchema = z
       .string()
       .min(8, "Describe the books in more detail (titles, editions, etc.)"),
     condition: z.enum(["like_new", "good", "fair"]).optional(),
-    priceType: z.enum(["free", "half_price", "either"]).optional(),
+    priceType: z.enum(["free", "priced", "either"]).optional(),
+    priceAmount: z.string().optional(),
     notes: z.string().max(800).optional(),
     phone: z.string().regex(/^03\d{9}$/, "Phone must be 03XXXXXXXXX"),
     address: z.string().min(5, "Address needed for meetup coordination"),
@@ -38,16 +39,26 @@ const listingSchema = z
           path: ["condition"],
         });
       }
-      if (data.priceType !== "free" && data.priceType !== "half_price") {
+      if (data.priceType !== "free" && data.priceType !== "priced") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Select Free or Half Price",
+          message: "Select Free or Set a price",
           path: ["priceType"],
         });
       }
+      if (data.priceType === "priced") {
+        const n = Number(data.priceAmount);
+        if (!data.priceAmount?.trim() || !Number.isInteger(n) || n < 1) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Enter price in PKR",
+            path: ["priceAmount"],
+          });
+        }
+      }
     } else if (
       data.priceType !== "free" &&
-      data.priceType !== "half_price" &&
+      data.priceType !== "priced" &&
       data.priceType !== "either"
     ) {
       ctx.addIssue({
@@ -86,11 +97,13 @@ export default function BooksPage() {
       notes: "",
       phone: "",
       address: "",
+      priceAmount: "",
     },
   });
 
   const listingType = watch("type");
   const selectedSubjects = watch("subjects") ?? [];
+  const priceType = watch("priceType");
 
   useEffect(() => {
     async function loadProfile() {
@@ -150,7 +163,7 @@ export default function BooksPage() {
     if (step === 4) {
       const ok = await trigger(
         listingType === "sell"
-          ? ["condition", "priceType", "notes"]
+          ? ["condition", "priceType", "priceAmount", "notes"]
           : ["priceType", "notes"]
       );
       if (ok) setStep(5);
@@ -174,6 +187,8 @@ export default function BooksPage() {
       body: JSON.stringify({
         type: data.type,
         priceType: data.priceType,
+        priceAmount:
+          data.priceType === "priced" ? Number(data.priceAmount) : null,
         school: data.school,
         grade: data.grade,
         booksDetail: detailBlock,
@@ -190,7 +205,7 @@ export default function BooksPage() {
       return;
     }
 
-    router.push("/books/feed");
+    router.push("/listings");
   }
 
   if (status === "loading") {
@@ -200,8 +215,8 @@ export default function BooksPage() {
   return (
     <main className="page">
       <div className="fade-up">
-        <Link href="/home" className="link-quiet">
-          ← Back to options
+        <Link href="/dashboard" className="link-quiet">
+          ← Dashboard
         </Link>
         <div className="mt-4 mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
         <h1 className="font-display text-3xl font-semibold text-wall">
@@ -407,13 +422,31 @@ export default function BooksPage() {
                 <label className="choice">
                   <input
                     type="radio"
-                    value="half_price"
+                    value="priced"
                     {...register("priceType")}
                   />
-                  <span className="text-base">Half price</span>
+                  <span className="text-base">Set a price</span>
                 </label>
                 {errors.priceType && (
                   <span className="error-text">{errors.priceType.message}</span>
+                )}
+                {priceType === "priced" && (
+                  <label className="mt-1 flex flex-col gap-1.5 text-sm">
+                    <span className="label-text">Price (PKR)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      step={1}
+                      className="input"
+                      placeholder="e.g. 1500"
+                      {...register("priceAmount")}
+                    />
+                    {errors.priceAmount && (
+                      <span className="error-text">
+                        {errors.priceAmount.message}
+                      </span>
+                    )}
+                  </label>
                 )}
               </>
             ) : (
@@ -428,10 +461,10 @@ export default function BooksPage() {
                 <label className="choice">
                   <input
                     type="radio"
-                    value="half_price"
+                    value="priced"
                     {...register("priceType")}
                   />
-                  <span className="text-base">Okay with half price</span>
+                  <span className="text-base">Okay with a price</span>
                 </label>
                 <label className="choice">
                   <input

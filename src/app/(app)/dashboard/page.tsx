@@ -143,6 +143,12 @@ export default function DashboardPage() {
             New listing
           </Link>
           <Link
+            href="/listings"
+            className="inline-flex min-h-11 items-center rounded-xl border border-sand/30 px-5 text-sm font-medium text-sand transition hover:bg-sand/10"
+          >
+            Browse listings
+          </Link>
+          <Link
             href="/messages"
             className="inline-flex min-h-11 items-center rounded-xl border border-sand/30 px-5 text-sm font-medium text-sand transition hover:bg-sand/10"
           >
@@ -150,6 +156,37 @@ export default function DashboardPage() {
           </Link>
         </div>
       </div>
+
+      <section className="mt-8 fade-up-delay">
+        <h2 className="text-lg font-bold tracking-tight text-ink">
+          What do you need?
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <Link href="/books" className="panel block transition hover:-translate-y-0.5 hover:border-brown">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-bold text-ink">School books</p>
+              <span className="badge-live">Open</span>
+            </div>
+            <p className="mt-1 text-sm text-ink-muted">
+              Buy or sell textbooks with full details.
+            </p>
+          </Link>
+          <div className="panel opacity-55">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-bold text-ink">Blood donation</p>
+              <span className="badge-soon">Coming soon</span>
+            </div>
+            <p className="mt-1 text-sm text-ink-muted">Not available yet.</p>
+          </div>
+          <div className="panel opacity-55">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-bold text-ink">NGO help</p>
+              <span className="badge-soon">Coming soon</span>
+            </div>
+            <p className="mt-1 text-sm text-ink-muted">Not available yet.</p>
+          </div>
+        </div>
+      </section>
 
       {loading && <p className="mt-8 muted">Loading dashboard…</p>}
       {error && (
@@ -192,8 +229,8 @@ export default function DashboardPage() {
               <h2 className="font-display text-2xl font-semibold text-ink">
                 Your listings
               </h2>
-              <Link href="/books/feed" className="text-sm font-semibold text-wall">
-                View feed →
+              <Link href="/listings" className="text-sm font-semibold text-wall">
+                View all listings →
               </Link>
             </div>
             {listings.length === 0 ? (

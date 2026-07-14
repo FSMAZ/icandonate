@@ -61,11 +61,11 @@ export default function SignupPage() {
       email: data.email.toLowerCase().trim(),
       password: data.password,
       redirect: false,
-      callbackUrl: "/home",
+      callbackUrl: "/dashboard",
     });
 
     if (login?.ok) {
-      router.replace("/home");
+      router.replace("/dashboard");
       router.refresh();
       return;
     }

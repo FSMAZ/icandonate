@@ -1,0 +1,433 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { MALIR_CANTT_SCHOOLS, SCHOOL_GRADES } from "@/lib/config";
+import { formatRelativeTime } from "@/lib/messages";
+
+type FeedListing = {
+  id: string;
+  type: string;
+  priceType: string | null;
+  priceAmount: number | null;
+  school: string;
+  grade: string;
+  booksDetail: string;
+  condition: string | null;
+  notes: string;
+  city: string;
+  createdAt: string;
+  ownerFirstName: string;
+  ownerId: string;
+  isMine?: boolean;
+};
+
+type RevealedOwner = {
+  name: string;
+  email: string;
+  phone: string | null;
+};
+
+type Filters = {
+  q: string;
+  school: string;
+  grade: string;
+  type: string;
+  price: string;
+  mine: boolean;
+};
+
+function priceBadge(listing: FeedListing) {
+  if (listing.priceType === "free") return "Free";
+  if (
+    listing.priceType === "priced" ||
+    listing.priceType === "half_price"
+  ) {
+    if (listing.priceAmount) return `Rs ${listing.priceAmount}`;
+    return listing.priceType === "half_price" ? "Half price" : "Priced";
+  }
+  if (listing.priceType === "either") return "Free or priced";
+  return null;
+}
+
+function conditionLabel(value: string | null) {
+  if (value === "like_new") return "Like new";
+  if (value === "good") return "Good";
+  if (value === "fair") return "Fair / used";
+  return null;
+}
+
+const emptyFilters: Filters = {
+  q: "",
+  school: "",
+  grade: "",
+  type: "",
+  price: "",
+  mine: false,
+};
+
+export default function ListingsPage() {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const [listings, setListings] = useState<FeedListing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [draft, setDraft] = useState<Filters>(emptyFilters);
+  const [contactingId, setContactingId] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState<{
+    listing: FeedListing;
+    owner: RevealedOwner;
+  } | null>(null);
+
+  const queryString = useMemo(() => {
+    const params = new URLSearchParams();
+    if (filters.q) params.set("q", filters.q);
+    if (filters.school) params.set("school", filters.school);
+    if (filters.grade) params.set("grade", filters.grade);
+    if (filters.type) params.set("type", filters.type);
+    if (filters.price) params.set("price", filters.price);
+    if (filters.mine) params.set("mine", "1");
+    return params.toString();
+  }, [filters]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/listings${queryString ? `?${queryString}` : ""}`, {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error ?? "Failed to load listings");
+        return;
+      }
+      setListings(json.listings ?? []);
+    } catch {
+      setError("Failed to load listings");
+    } finally {
+      setLoading(false);
+    }
+  }, [queryString]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function applyFilters(e: React.FormEvent) {
+    e.preventDefault();
+    setFilters({ ...draft });
+  }
+
+  function clearFilters() {
+    setDraft(emptyFilters);
+    setFilters(emptyFilters);
+  }
+
+  async function handleContact(listing: FeedListing) {
+    setContactingId(listing.id);
+    setError("");
+    try {
+      const res = await fetch(`/api/listings/${listing.id}/view`, {
+        method: "POST",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error ?? "Could not start contact");
+        return;
+      }
+      setRevealed({
+        listing,
+        owner: {
+          name: json.owner?.name ?? listing.ownerFirstName,
+          email: json.owner?.email ?? "",
+          phone: json.owner?.phone ?? null,
+        },
+      });
+    } catch {
+      setError("Could not start contact");
+    } finally {
+      setContactingId(null);
+    }
+  }
+
+  function openChat() {
+    if (!revealed) return;
+    router.push(
+      `/messages?listingId=${revealed.listing.id}&userId=${revealed.listing.ownerId}`
+    );
+  }
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <div className="fade-up flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
+          <h1 className="text-display-md font-bold text-wall">Listings</h1>
+          <p className="mt-1 muted">
+            Browse all book posts · filter by school, class, free or price
+          </p>
+        </div>
+        <Link href="/books" className="btn-primary shrink-0 px-5 text-sm">
+          + New listing
+        </Link>
+      </div>
+
+      <form
+        onSubmit={applyFilters}
+        className="panel mt-6 fade-up-delay space-y-3"
+      >
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="flex flex-col gap-1.5 text-sm sm:col-span-2 lg:col-span-3">
+            <span className="label-text">Search books</span>
+            <input
+              className="input"
+              value={draft.q}
+              onChange={(e) => setDraft((d) => ({ ...d, q: e.target.value }))}
+              placeholder="Subject, title, school…"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">School / area</span>
+            <select
+              className="input"
+              value={draft.school}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, school: e.target.value }))
+              }
+            >
+              <option value="">All schools</option>
+              {MALIR_CANTT_SCHOOLS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Class / grade</span>
+            <select
+              className="input"
+              value={draft.grade}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, grade: e.target.value }))
+              }
+            >
+              <option value="">All classes</option>
+              {SCHOOL_GRADES.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Buy / Sell</span>
+            <select
+              className="input"
+              value={draft.type}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, type: e.target.value }))
+              }
+            >
+              <option value="">All</option>
+              <option value="sell">Sell</option>
+              <option value="buy">Buy</option>
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Free / Pricing</span>
+            <select
+              className="input"
+              value={draft.price}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, price: e.target.value }))
+              }
+            >
+              <option value="">All</option>
+              <option value="free">Free only</option>
+              <option value="priced">With price</option>
+            </select>
+          </label>
+
+          <label className="flex min-h-[52px] items-center gap-2 self-end rounded-xl border border-border bg-surface px-3 text-sm">
+            <input
+              type="checkbox"
+              checked={draft.mine}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, mine: e.target.checked }))
+              }
+              className="h-4 w-4"
+            />
+            <span className="font-medium text-ink">My listings only</span>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          <button type="submit" className="btn-primary !min-h-10 px-4 text-sm">
+            Apply filters
+          </button>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="btn-secondary !min-h-10 px-4 text-sm"
+          >
+            Clear
+          </button>
+        </div>
+      </form>
+
+      {loading && <p className="mt-8 muted">Loading listings…</p>}
+      {error && (
+        <p className="mt-8 error-text" role="alert">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && listings.length === 0 && (
+        <p className="mt-8 muted">
+          No listings match these filters.{" "}
+          <Link href="/books" className="font-semibold text-wall underline">
+            Post a listing
+          </Link>
+        </p>
+      )}
+
+      <ul className="mt-6 grid gap-3 md:grid-cols-2">
+        {listings.map((listing, index) => {
+          const isOwn =
+            listing.isMine || session?.user?.id === listing.ownerId;
+          const price = priceBadge(listing);
+          const condition = conditionLabel(listing.condition);
+          const delay =
+            index % 3 === 0
+              ? "fade-up"
+              : index % 3 === 1
+                ? "fade-up-delay"
+                : "fade-up-delay-2";
+
+          return (
+            <li key={listing.id} className={`panel ${delay}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={
+                    listing.type === "sell" ? "badge-sell" : "badge-buy"
+                  }
+                >
+                  {listing.type === "sell" ? "Sell" : "Buy"}
+                </span>
+                {price && <span className="badge-soft">{price}</span>}
+                {condition && <span className="badge-soft">{condition}</span>}
+                {isOwn && <span className="badge-live">Yours</span>}
+              </div>
+
+              <p className="mt-2 text-lg font-bold tracking-tight text-ink">
+                {listing.grade}
+                {listing.grade ? " · " : ""}
+                {listing.school}
+              </p>
+              <p className="mt-0.5 text-sm text-ink-muted">
+                by {listing.ownerFirstName} ·{" "}
+                {formatRelativeTime(listing.createdAt)}
+              </p>
+
+              {listing.booksDetail && (
+                <p className="mt-3 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                  {listing.booksDetail}
+                </p>
+              )}
+              {listing.notes && (
+                <p className="mt-2 line-clamp-2 text-sm text-ink-muted">
+                  {listing.notes}
+                </p>
+              )}
+
+              {!isOwn ? (
+                <button
+                  type="button"
+                  onClick={() => handleContact(listing)}
+                  disabled={contactingId === listing.id}
+                  className="btn-primary mt-4 w-full"
+                >
+                  {contactingId === listing.id ? "Opening…" : "Contact"}
+                </button>
+              ) : (
+                <p className="mt-3 text-xs text-ink-soft">
+                  Your listing · manage from Dashboard
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {revealed && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-xl">
+            <h2 className="text-xl font-bold tracking-tight text-wall">
+              Contact details
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Revealed before chat · {revealed.listing.school}
+            </p>
+            <div className="mt-4 space-y-2 rounded-xl bg-sand-deep/60 px-4 py-3 text-sm">
+              <p>
+                <span className="text-ink-soft">Name: </span>
+                <span className="font-medium">{revealed.owner.name}</span>
+              </p>
+              <p>
+                <span className="text-ink-soft">Email: </span>
+                <a
+                  href={`mailto:${revealed.owner.email}`}
+                  className="font-medium text-wall underline"
+                >
+                  {revealed.owner.email || "Not set"}
+                </a>
+              </p>
+              <p>
+                <span className="text-ink-soft">Phone: </span>
+                {revealed.owner.phone ? (
+                  <a
+                    href={`tel:${revealed.owner.phone}`}
+                    className="font-medium text-wall underline"
+                  >
+                    {revealed.owner.phone}
+                  </a>
+                ) : (
+                  <span className="font-medium">Not set yet</span>
+                )}
+              </p>
+            </div>
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setRevealed(null)}
+                className="btn-secondary flex-1"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={openChat}
+                className="btn-primary flex-1"
+              >
+                Open chat
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
