@@ -483,9 +483,18 @@ export default function BooksPage() {
           <div className="flex flex-col gap-4">
             <p className="text-sm font-medium text-ink">Meetup details</p>
             <p className="text-xs text-ink-soft">
-              Phone and address stay private. Used only to coordinate after you
-              match.
+              When someone taps Contact on your listing, your phone and email
+              are shown to them before chat. Keep them accurate.
             </p>
+
+            {session?.user?.email && (
+              <div className="rounded-xl border border-border bg-sand-deep/50 px-3 py-2 text-sm">
+                <span className="text-ink-soft">Email (from account): </span>
+                <span className="font-medium text-ink">
+                  {session.user.email}
+                </span>
+              </div>
+            )}
 
             <label className="flex flex-col gap-1.5 text-sm">
               <span className="label-text">Phone</span>

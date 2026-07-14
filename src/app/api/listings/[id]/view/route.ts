@@ -5,6 +5,10 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Contact intent: log the view and return the listing owner's phone + email
+ * so the viewer can see them before opening chat.
+ */
 export async function POST(
   _request: Request,
   { params }: { params: { id: string } }
@@ -20,7 +24,19 @@ export async function POST(
 
     const listing = await prisma.listing.findUnique({
       where: { id: listingId },
-      select: { id: true, userId: true, status: true },
+      select: {
+        id: true,
+        userId: true,
+        status: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+          },
+        },
+      },
     });
 
     if (!listing || listing.status !== "active") {
@@ -52,8 +68,13 @@ export async function POST(
 
     return NextResponse.json({
       view,
-      ownerId: listing.userId,
+      ownerId: listing.user.id,
       listingId: listing.id,
+      owner: {
+        name: listing.user.name,
+        email: listing.user.email,
+        phone: listing.user.phone || null,
+      },
     });
   } catch (error) {
     console.error("Log listing view error:", error);

@@ -20,6 +20,12 @@ type FeedListing = {
   ownerId: string;
 };
 
+type RevealedOwner = {
+  name: string;
+  email: string;
+  phone: string | null;
+};
+
 function priceLabel(listing: FeedListing) {
   if (listing.type === "sell") {
     if (listing.priceType === "free") return "Free";
@@ -46,6 +52,10 @@ export default function BooksFeedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [contactingId, setContactingId] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState<{
+    listing: FeedListing;
+    owner: RevealedOwner;
+  } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -71,6 +81,7 @@ export default function BooksFeedPage() {
 
   async function handleContact(listing: FeedListing) {
     setContactingId(listing.id);
+    setError("");
     try {
       const res = await fetch(`/api/listings/${listing.id}/view`, {
         method: "POST",
@@ -81,13 +92,27 @@ export default function BooksFeedPage() {
         return;
       }
 
-      const ownerId = json.ownerId ?? listing.ownerId;
-      router.push(`/messages?listingId=${listing.id}&userId=${ownerId}`);
+      setRevealed({
+        listing,
+        owner: {
+          name: json.owner?.name ?? listing.ownerFirstName,
+          email: json.owner?.email ?? "",
+          phone: json.owner?.phone ?? null,
+        },
+      });
     } catch {
       setError("Could not start contact");
     } finally {
       setContactingId(null);
     }
+  }
+
+  function openChat() {
+    if (!revealed) return;
+    const ownerId = revealed.listing.ownerId;
+    router.push(
+      `/messages?listingId=${revealed.listing.id}&userId=${ownerId}`
+    );
   }
 
   return (
@@ -101,7 +126,9 @@ export default function BooksFeedPage() {
           <h1 className="font-display text-3xl font-semibold text-wall">
             Book feed
           </h1>
-          <p className="brand-sub">Active listings with full book details</p>
+          <p className="brand-sub">
+            Contact reveals phone & email, then you can open chat
+          </p>
         </div>
         <Link href="/dashboard" className="btn-secondary shrink-0 text-sm">
           Dashboard
@@ -187,6 +214,71 @@ export default function BooksFeedPage() {
           );
         })}
       </ul>
+
+      {revealed && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-reveal-title"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-xl">
+            <h2
+              id="contact-reveal-title"
+              className="font-display text-xl font-semibold text-wall"
+            >
+              Contact details
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Shared when you tapped Contact — before chat.
+            </p>
+            <div className="mt-4 space-y-2 rounded-xl bg-sand-deep/60 px-4 py-3 text-sm">
+              <p>
+                <span className="text-ink-soft">Name: </span>
+                <span className="font-medium text-ink">{revealed.owner.name}</span>
+              </p>
+              <p>
+                <span className="text-ink-soft">Email: </span>
+                <a
+                  href={`mailto:${revealed.owner.email}`}
+                  className="font-medium text-wall underline"
+                >
+                  {revealed.owner.email || "Not set"}
+                </a>
+              </p>
+              <p>
+                <span className="text-ink-soft">Phone: </span>
+                {revealed.owner.phone ? (
+                  <a
+                    href={`tel:${revealed.owner.phone}`}
+                    className="font-medium text-wall underline"
+                  >
+                    {revealed.owner.phone}
+                  </a>
+                ) : (
+                  <span className="font-medium text-ink">Not set yet</span>
+                )}
+              </p>
+            </div>
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setRevealed(null)}
+                className="btn-secondary flex-1"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={openChat}
+                className="btn-primary flex-1"
+              >
+                Open chat
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

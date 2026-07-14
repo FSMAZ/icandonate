@@ -1,4 +1,4 @@
-export const REVEAL_CONTACT_IN_LIST = false; // if true, contact info shows directly in listing/view lists. Default false because users may include minors - contact should only unlock after a chat thread exists between both users.
+export const REVEAL_CONTACT_IN_LIST = true; // After Contact, phone/email show on feed reveal + on owner dashboard for people who contacted.
 
 export const MALIR_CANTT_SCHOOLS = [
   "PAF Chapter - North Wing",

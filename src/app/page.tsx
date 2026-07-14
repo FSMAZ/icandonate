@@ -29,7 +29,7 @@ const browse = [
   {
     title: "Safe Chat",
     count: "Live",
-    body: "Message after contact. Phone stays private by default.",
+    body: "Message after contact. Phone & email reveal when Contact is tapped.",
     href: "/signup",
     live: true,
   },
@@ -233,9 +233,8 @@ export default function LandingPage() {
               Premium feel. Local trust. Private by default.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-ink-muted">
-              Public cards show first name and school only. Phone, email, and
-              meetup address unlock after you start a chat, because minors may
-              be involved.
+              Public cards show first name and school only. Phone and email
+              unlock when someone taps Contact, before chat starts.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-ink">
               {[
