@@ -162,6 +162,15 @@ export async function GET(request: Request) {
             name: true,
           },
         },
+        ...(session?.user?.id
+          ? {
+              views: {
+                where: { viewerUserId: session.user.id },
+                take: 1,
+                select: { id: true },
+              },
+            }
+          : {}),
       },
     });
 
@@ -181,6 +190,10 @@ export async function GET(request: Request) {
       ownerFirstName: listing.user.name.split(" ")[0],
       ownerId: listing.user.id,
       isMine: session?.user?.id === listing.userId,
+      contacted:
+        session?.user?.id && "views" in listing
+          ? Array.isArray(listing.views) && listing.views.length > 0
+          : false,
     }));
 
     return NextResponse.json({ listings: safe });

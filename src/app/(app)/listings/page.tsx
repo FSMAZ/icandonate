@@ -23,6 +23,7 @@ type FeedListing = {
   ownerFirstName: string;
   ownerId: string;
   isMine?: boolean;
+  contacted?: boolean;
 };
 
 type RevealedOwner = {
@@ -144,8 +145,13 @@ export default function ListingsPage() {
         setError(json.error ?? "Could not start contact");
         return;
       }
+      setListings((prev) =>
+        prev.map((l) =>
+          l.id === listing.id ? { ...l, contacted: true } : l
+        )
+      );
       setRevealed({
-        listing,
+        listing: { ...listing, contacted: true },
         owner: {
           name: json.owner?.name ?? listing.ownerFirstName,
           email: json.owner?.email ?? "",
@@ -159,11 +165,15 @@ export default function ListingsPage() {
     }
   }
 
+  function openMessage(listing: FeedListing) {
+    router.push(
+      `/messages?listingId=${listing.id}&userId=${listing.ownerId}`
+    );
+  }
+
   function openChat() {
     if (!revealed) return;
-    router.push(
-      `/messages?listingId=${revealed.listing.id}&userId=${revealed.listing.ownerId}`
-    );
+    openMessage(revealed.listing);
   }
 
   return (
@@ -360,14 +370,24 @@ export default function ListingsPage() {
               )}
 
               {!isOwn ? (
-                <button
-                  type="button"
-                  onClick={() => handleContact(listing)}
-                  disabled={contactingId === listing.id}
-                  className="btn-primary mt-4 w-full"
-                >
-                  {contactingId === listing.id ? "Opening…" : "Contact"}
-                </button>
+                listing.contacted ? (
+                  <button
+                    type="button"
+                    onClick={() => openMessage(listing)}
+                    className="btn-primary mt-4 w-full"
+                  >
+                    Message
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleContact(listing)}
+                    disabled={contactingId === listing.id}
+                    className="btn-primary mt-4 w-full"
+                  >
+                    {contactingId === listing.id ? "Opening…" : "Contact"}
+                  </button>
+                )
               ) : (
                 <p className="mt-3 text-xs text-ink-soft">
                   Your listing · manage from Dashboard
@@ -432,7 +452,7 @@ export default function ListingsPage() {
                 onClick={openChat}
                 className="btn-primary flex-1"
               >
-                Open chat
+                Message
               </button>
             </div>
           </div>
