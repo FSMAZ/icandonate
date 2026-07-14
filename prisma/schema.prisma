@@ -1,13 +1,14 @@
-// Prisma schema — SQLite for local dev; swap DATABASE_URL to Postgres later.
-// Keep provider-agnostic types (no SQLite-only features) for easy migration.
+// Prisma schema — Postgres (Supabase) for local + Vercel.
+// DATABASE_URL = transaction pooler (6543); DIRECT_URL = session pooler (5432) for migrations.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
