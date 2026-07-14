@@ -1,0 +1,161 @@
+import { NextAuthOptions } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
+
+const googleConfigured =
+  Boolean(process.env.GOOGLE_CLIENT_ID?.replace(/['"]/g, "").trim()) &&
+  Boolean(process.env.GOOGLE_CLIENT_SECRET?.replace(/['"]/g, "").trim());
+
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.replace(/['"]/g, "").trim() ?? "";
+const googleClientSecret =
+  process.env.GOOGLE_CLIENT_SECRET?.replace(/['"]/g, "").trim() ?? "";
+
+export const authOptions: NextAuthOptions = {
+  secret: process.env.NEXTAUTH_SECRET,
+  session: {
+    strategy: "jwt",
+    maxAge: 30 * 24 * 60 * 60,
+  },
+  pages: {
+    signIn: "/login",
+    error: "/login",
+  },
+  providers: [
+    ...(googleConfigured
+      ? [
+          GoogleProvider({
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+            allowDangerousEmailAccountLinking: true,
+          }),
+        ]
+      : []),
+    CredentialsProvider({
+      id: "credentials",
+      name: "Credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          return null;
+        }
+
+        const email = credentials.email.toLowerCase().trim();
+        const user = await prisma.user.findUnique({
+          where: { email },
+        });
+
+        if (!user?.passwordHash || user.deletedAt) {
+          return null;
+        }
+
+        const valid = await bcrypt.compare(
+          credentials.password,
+          user.passwordHash
+        );
+
+        if (!valid) {
+          return null;
+        }
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        };
+      },
+    }),
+  ],
+  callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") {
+        return true;
+      }
+
+      const email = user.email?.toLowerCase().trim();
+      if (!email) {
+        return false;
+      }
+
+      const existing = await prisma.user.findUnique({ where: { email } });
+      if (existing?.deletedAt) {
+        return false;
+      }
+
+      if (!existing) {
+        await prisma.user.create({
+          data: {
+            email,
+            name: user.name?.trim() || "Google User",
+            phone: "",
+            passwordHash: null,
+            image: user.image ?? null,
+          },
+        });
+      } else {
+        await prisma.user.update({
+          where: { email },
+          data: {
+            image: user.image ?? existing.image,
+            name: existing.name || user.name || existing.name,
+          },
+        });
+      }
+
+      return true;
+    },
+    async jwt({ token, user, account }) {
+      // Credentials: user.id is already our DB cuid
+      // Google: look up by email so token.id maps to Prisma User
+      if (user?.email) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: user.email.toLowerCase().trim() },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+            phone: true,
+          },
+        });
+
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.name = dbUser.name;
+          token.email = dbUser.email;
+          token.picture = dbUser.image ?? token.picture;
+          token.needsPhone = !dbUser.phone;
+        } else if (user.id && account?.provider === "credentials") {
+          token.id = user.id;
+          token.name = user.name;
+          token.email = user.email;
+        }
+      } else if (user?.id) {
+        token.id = user.id;
+        token.name = user.name;
+        token.email = user.email;
+      }
+
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user && token.id) {
+        session.user.id = token.id as string;
+        if (token.name) session.user.name = token.name as string;
+        if (token.email) session.user.email = token.email as string;
+        if (token.picture) session.user.image = token.picture as string;
+        session.user.needsPhone = Boolean(token.needsPhone);
+      }
+      return session;
+    },
+  },
+};
+
+export function isGoogleAuthEnabled() {
+  return googleConfigured;
+}

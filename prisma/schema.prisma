@@ -1,0 +1,68 @@
+// Prisma schema — SQLite for local dev; swap DATABASE_URL to Postgres later.
+// Keep provider-agnostic types (no SQLite-only features) for easy migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  phone            String    @default("")
+  address          String    @default("")
+  passwordHash     String?
+  image            String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  listings         Listing[]
+  messagesSent     Message[] @relation("sender")
+  messagesReceived Message[] @relation("receiver")
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  type        String // "buy" | "sell"
+  priceType   String? // sell: "free" | "half_price"; buy: "free" | "half_price" | "either"
+  city        String        @default("Malir Cantt")
+  school      String // one of the 10 fixed schools
+  grade       String        @default("") // e.g. Class 6, O Levels
+  booksDetail String        @default("") // which books / what is needed or offered
+  condition   String? // sell only: "like_new" | "good" | "fair"
+  notes       String        @default("") // extra details
+  address     String // stored but NEVER exposed publicly by default
+  status      String        @default("active") // active | fulfilled | removed
+  createdAt   DateTime      @default(now())
+  views       ListingView[]
+  messages    Message[]
+}
+
+model ListingView {
+  id           String   @id @default(cuid())
+  listingId    String
+  listing      Listing  @relation(fields: [listingId], references: [id])
+  viewerUserId String
+  viewedAt     DateTime @default(now())
+
+  @@unique([listingId, viewerUserId])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  listingId  String
+  listing    Listing  @relation(fields: [listingId], references: [id])
+  senderId   String
+  sender     User     @relation("sender", fields: [senderId], references: [id])
+  receiverId String
+  receiver   User     @relation("receiver", fields: [receiverId], references: [id])
+  content    String
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}

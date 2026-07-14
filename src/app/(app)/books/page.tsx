@@ -1,0 +1,540 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  BOOK_CONDITIONS,
+  BOOK_SUBJECTS,
+  MALIR_CANTT_SCHOOLS,
+  SCHOOL_GRADES,
+} from "@/lib/config";
+
+const listingSchema = z
+  .object({
+    type: z.enum(["buy", "sell"]),
+    school: z.string().min(1, "Select a school"),
+    grade: z.string().min(1, "Select a class / grade"),
+    subjects: z.array(z.string()).min(1, "Select at least one subject"),
+    booksDetail: z
+      .string()
+      .min(8, "Describe the books in more detail (titles, editions, etc.)"),
+    condition: z.enum(["like_new", "good", "fair"]).optional(),
+    priceType: z.enum(["free", "half_price", "either"]).optional(),
+    notes: z.string().max(800).optional(),
+    phone: z.string().regex(/^03\d{9}$/, "Phone must be 03XXXXXXXXX"),
+    address: z.string().min(5, "Address needed for meetup coordination"),
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === "sell") {
+      if (!data.condition) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Select book condition",
+          path: ["condition"],
+        });
+      }
+      if (data.priceType !== "free" && data.priceType !== "half_price") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Select Free or Half Price",
+          path: ["priceType"],
+        });
+      }
+    } else if (
+      data.priceType !== "free" &&
+      data.priceType !== "half_price" &&
+      data.priceType !== "either"
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Select a preferred option",
+        path: ["priceType"],
+      });
+    }
+  });
+
+type ListingForm = z.infer<typeof listingSchema>;
+type Step = 1 | 2 | 3 | 4 | 5;
+
+export default function BooksPage() {
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const [serverError, setServerError] = useState("");
+  const [step, setStep] = useState<Step>(1);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    trigger,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm<ListingForm>({
+    resolver: zodResolver(listingSchema),
+    defaultValues: {
+      type: "buy",
+      school: "",
+      grade: "",
+      subjects: [],
+      booksDetail: "",
+      notes: "",
+      phone: "",
+      address: "",
+    },
+  });
+
+  const listingType = watch("type");
+  const selectedSubjects = watch("subjects") ?? [];
+
+  useEffect(() => {
+    async function loadProfile() {
+      if (!session?.user) return;
+      try {
+        const res = await fetch("/api/me");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.phone) setValue("phone", data.phone);
+        if (data.address) setValue("address", data.address);
+      } catch {
+        // leave blank for user
+      }
+    }
+    loadProfile();
+  }, [session, setValue]);
+
+  const steps = useMemo(() => {
+    return [
+      { n: 1 as Step, label: "Buy / Sell" },
+      { n: 2 as Step, label: "School" },
+      { n: 3 as Step, label: "Books" },
+      { n: 4 as Step, label: listingType === "sell" ? "Offer" : "Need" },
+      { n: 5 as Step, label: "Meetup" },
+    ];
+  }, [listingType]);
+
+  function toggleSubject(subject: string) {
+    const current = getValues("subjects") ?? [];
+    if (current.includes(subject)) {
+      setValue(
+        "subjects",
+        current.filter((s) => s !== subject),
+        { shouldValidate: true }
+      );
+    } else {
+      setValue("subjects", [...current, subject], { shouldValidate: true });
+    }
+  }
+
+  async function goNext() {
+    setServerError("");
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      const ok = await trigger(["school", "grade"]);
+      if (ok) setStep(3);
+      return;
+    }
+    if (step === 3) {
+      const ok = await trigger(["subjects", "booksDetail"]);
+      if (ok) setStep(4);
+      return;
+    }
+    if (step === 4) {
+      const ok = await trigger(
+        listingType === "sell"
+          ? ["condition", "priceType", "notes"]
+          : ["priceType", "notes"]
+      );
+      if (ok) setStep(5);
+      return;
+    }
+    if (step === 5) {
+      handleSubmit(onSubmit)();
+    }
+  }
+
+  async function onSubmit(data: ListingForm) {
+    setServerError("");
+    const detailBlock = [
+      `Subjects: ${data.subjects.join(", ")}`,
+      data.booksDetail.trim(),
+    ].join("\n");
+
+    const res = await fetch("/api/listings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: data.type,
+        priceType: data.priceType,
+        school: data.school,
+        grade: data.grade,
+        booksDetail: detailBlock,
+        condition: data.type === "sell" ? data.condition : null,
+        notes: data.notes?.trim() || "",
+        address: data.address,
+        phone: data.phone,
+      }),
+    });
+
+    const json = await res.json();
+    if (!res.ok) {
+      setServerError(json.error ?? "Could not create listing");
+      return;
+    }
+
+    router.push("/books/feed");
+  }
+
+  if (status === "loading") {
+    return <main className="page muted">Loading…</main>;
+  }
+
+  return (
+    <main className="page">
+      <div className="fade-up">
+        <Link href="/home" className="link-quiet">
+          ← Back to options
+        </Link>
+        <div className="mt-4 mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
+        <h1 className="font-display text-3xl font-semibold text-wall">
+          School books
+        </h1>
+        <p className="brand-sub">
+          {listingType === "sell"
+            ? "Tell neighbours exactly what you are offering."
+            : "Tell neighbours exactly what you need."}
+        </p>
+      </div>
+
+      <ol className="mt-5 flex flex-wrap gap-x-2 gap-y-1 text-xs text-ink-soft fade-up-delay">
+        {steps.map((s, i) => (
+          <li key={s.n} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden>→</span>}
+            <span className={step === s.n ? "font-semibold text-wall" : ""}>
+              {s.n}. {s.label}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <form
+        className="panel mt-6 fade-up-delay-2"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        {step === 1 && (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm font-medium text-ink">
+              What do you want to do?
+            </p>
+            <label className="choice">
+              <input type="radio" value="buy" {...register("type")} />
+              <span>
+                <span className="block text-base font-medium">I want to buy</span>
+                <span className="block text-xs text-ink-muted">
+                  Looking for books for a class
+                </span>
+              </span>
+            </label>
+            <label className="choice">
+              <input type="radio" value="sell" {...register("type")} />
+              <span>
+                <span className="block text-base font-medium">I want to sell / give</span>
+                <span className="block text-xs text-ink-muted">
+                  Offering books free or at half price
+                </span>
+              </span>
+            </label>
+            <button type="button" onClick={goNext} className="btn-primary mt-4">
+              Continue
+            </button>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="flex flex-col gap-4">
+            <p className="text-sm font-medium text-ink">
+              School and class
+            </p>
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="label-text">School</span>
+              <select {...register("school")} className="input">
+                <option value="">Select school</option>
+                {MALIR_CANTT_SCHOOLS.map((school) => (
+                  <option key={school} value={school}>
+                    {school}
+                  </option>
+                ))}
+              </select>
+              {errors.school && (
+                <span className="error-text">{errors.school.message}</span>
+              )}
+            </label>
+
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="label-text">Class / grade</span>
+              <select {...register("grade")} className="input">
+                <option value="">Select class</option>
+                {SCHOOL_GRADES.map((grade) => (
+                  <option key={grade} value={grade}>
+                    {grade}
+                  </option>
+                ))}
+              </select>
+              {errors.grade && (
+                <span className="error-text">{errors.grade.message}</span>
+              )}
+            </label>
+
+            <div className="mt-2 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="btn-secondary flex-1"
+              >
+                Back
+              </button>
+              <button type="button" onClick={goNext} className="btn-primary flex-1">
+                Continue
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="flex flex-col gap-4">
+            <div>
+              <p className="text-sm font-medium text-ink">
+                {listingType === "sell"
+                  ? "Which books are you offering?"
+                  : "Which books do you need?"}
+              </p>
+              <p className="mt-1 text-xs text-ink-soft">
+                Select subjects, then add titles / editions in the box below.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {BOOK_SUBJECTS.map((subject) => {
+                const active = selectedSubjects.includes(subject);
+                return (
+                  <button
+                    key={subject}
+                    type="button"
+                    onClick={() => toggleSubject(subject)}
+                    className={`rounded-lg border px-3 py-1.5 text-sm transition ${
+                      active
+                        ? "border-wall bg-wall/10 font-semibold text-wall"
+                        : "border-border bg-surface text-ink-muted hover:border-brown"
+                    }`}
+                  >
+                    {subject}
+                  </button>
+                );
+              })}
+            </div>
+            {errors.subjects && (
+              <span className="error-text">{errors.subjects.message}</span>
+            )}
+
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="label-text">
+                {listingType === "sell"
+                  ? "Book titles / set details"
+                  : "Exactly what you need"}
+              </span>
+              <textarea
+                {...register("booksDetail")}
+                rows={4}
+                className="input min-h-[100px] resize-y"
+                placeholder={
+                  listingType === "sell"
+                    ? "Example: English Cambridge coursebook + workbook 2024, Maths PTB textbook, Urdu reader"
+                    : "Example: Need Class 7 Science complete set, preferably latest edition"
+                }
+              />
+              {errors.booksDetail && (
+                <span className="error-text">{errors.booksDetail.message}</span>
+              )}
+            </label>
+
+            <div className="mt-2 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="btn-secondary flex-1"
+              >
+                Back
+              </button>
+              <button type="button" onClick={goNext} className="btn-primary flex-1">
+                Continue
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="flex flex-col gap-4">
+            {listingType === "sell" ? (
+              <>
+                <p className="text-sm font-medium text-ink">Condition</p>
+                {BOOK_CONDITIONS.map((c) => (
+                  <label key={c.value} className="choice">
+                    <input
+                      type="radio"
+                      value={c.value}
+                      {...register("condition")}
+                    />
+                    <span className="text-base">{c.label}</span>
+                  </label>
+                ))}
+                {errors.condition && (
+                  <span className="error-text">{errors.condition.message}</span>
+                )}
+
+                <p className="mt-2 text-sm font-medium text-ink">Price</p>
+                <label className="choice">
+                  <input type="radio" value="free" {...register("priceType")} />
+                  <span className="text-base">Free</span>
+                </label>
+                <label className="choice">
+                  <input
+                    type="radio"
+                    value="half_price"
+                    {...register("priceType")}
+                  />
+                  <span className="text-base">Half price</span>
+                </label>
+                {errors.priceType && (
+                  <span className="error-text">{errors.priceType.message}</span>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-medium text-ink">
+                  Preferred offer
+                </p>
+                <label className="choice">
+                  <input type="radio" value="free" {...register("priceType")} />
+                  <span className="text-base">Prefer free</span>
+                </label>
+                <label className="choice">
+                  <input
+                    type="radio"
+                    value="half_price"
+                    {...register("priceType")}
+                  />
+                  <span className="text-base">Okay with half price</span>
+                </label>
+                <label className="choice">
+                  <input
+                    type="radio"
+                    value="either"
+                    {...register("priceType")}
+                  />
+                  <span className="text-base">Either is fine</span>
+                </label>
+                {errors.priceType && (
+                  <span className="error-text">{errors.priceType.message}</span>
+                )}
+              </>
+            )}
+
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="label-text">Extra notes (optional)</span>
+              <textarea
+                {...register("notes")}
+                rows={3}
+                className="input min-h-[80px] resize-y"
+                placeholder={
+                  listingType === "sell"
+                    ? "Example: Ready after Friday prayers, some pages highlighted"
+                    : "Example: Need before new term starts, can collect anytime"
+                }
+              />
+              {errors.notes && (
+                <span className="error-text">{errors.notes.message}</span>
+              )}
+            </label>
+
+            <div className="mt-2 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="btn-secondary flex-1"
+              >
+                Back
+              </button>
+              <button type="button" onClick={goNext} className="btn-primary flex-1">
+                Continue
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 5 && (
+          <div className="flex flex-col gap-4">
+            <p className="text-sm font-medium text-ink">Meetup details</p>
+            <p className="text-xs text-ink-soft">
+              Phone and address stay private. Used only to coordinate after you
+              match.
+            </p>
+
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="label-text">Phone</span>
+              <input
+                {...register("phone")}
+                type="tel"
+                className="input"
+                placeholder="03XXXXXXXXX"
+              />
+              {errors.phone && (
+                <span className="error-text">{errors.phone.message}</span>
+              )}
+            </label>
+
+            <label className="flex flex-col gap-1.5 text-sm">
+              <span className="label-text">Meetup address</span>
+              <textarea
+                {...register("address")}
+                rows={3}
+                className="input min-h-[88px] resize-y"
+                placeholder="Street / block / landmark"
+              />
+              {errors.address && (
+                <span className="error-text">{errors.address.message}</span>
+              )}
+            </label>
+
+            {serverError && <p className="error-text">{serverError}</p>}
+
+            <div className="mt-2 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="btn-secondary flex-1"
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                disabled={isSubmitting}
+                className="btn-primary flex-1"
+              >
+                {isSubmitting ? "Publishing…" : "Publish listing"}
+              </button>
+            </div>
+          </div>
+        )}
+      </form>
+    </main>
+  );
+}

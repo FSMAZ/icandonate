@@ -1,0 +1,163 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { getSession, signIn } from "next-auth/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { AuthShell } from "@/components/AuthShell";
+import {
+  AuthDivider,
+  GoogleSignInButton,
+} from "@/components/GoogleSignInButton";
+
+const loginSchema = z.object({
+  email: z.string().email("Valid email required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type LoginForm = z.infer<typeof loginSchema>;
+
+const ERROR_MAP: Record<string, string> = {
+  OAuthAccountNotLinked:
+    "This email is already registered. Login with email/password, or use the same Google account.",
+  OAuthSignin: "Could not start Google sign-in. Check Google credentials.",
+  OAuthCallback: "Google callback failed. Check redirect URI in Google Cloud.",
+  AccessDenied: "Access denied. Try another account.",
+  Configuration:
+    "Auth is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env",
+  CredentialsSignin: "Invalid email or password",
+  Default: "Could not sign in. Please try again.",
+};
+
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const registered = searchParams.get("registered") === "1";
+  const authError = searchParams.get("error");
+  const [serverError, setServerError] = useState(
+    authError ? ERROR_MAP[authError] || ERROR_MAP.Default : ""
+  );
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  async function onSubmit(data: LoginForm) {
+    setServerError("");
+
+    try {
+      const result = await signIn("credentials", {
+        email: data.email.toLowerCase().trim(),
+        password: data.password,
+        redirect: false,
+        callbackUrl: "/dashboard",
+      });
+
+      if (!result) {
+        setServerError("Login failed. Please try again.");
+        return;
+      }
+
+      if (result.error) {
+        setServerError(ERROR_MAP[result.error] || ERROR_MAP.Default);
+        return;
+      }
+
+      const session = await getSession();
+      if (!session?.user) {
+        setServerError("Session could not be created. Please try again.");
+        return;
+      }
+
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setServerError("Network error. Is the server running?");
+    }
+  }
+
+  return (
+    <AuthShell title="Welcome back" subtitle="Login with Google or email.">
+      {registered && (
+        <p className="mb-4 rounded-xl border border-moss bg-sand-deep px-3 py-2 text-sm text-moss">
+          Account created. Please log in.
+        </p>
+      )}
+
+      <GoogleSignInButton label="Continue with Google" />
+      <AuthDivider />
+
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="label-text">Email</span>
+          <input
+            {...register("email")}
+            type="email"
+            className="input"
+            placeholder="you@email.com"
+            autoComplete="email"
+          />
+          {errors.email && (
+            <span className="error-text">{errors.email.message}</span>
+          )}
+        </label>
+
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="label-text">Password</span>
+          <input
+            {...register("password")}
+            type="password"
+            className="input"
+            placeholder="Your password"
+            autoComplete="current-password"
+          />
+          {errors.password && (
+            <span className="error-text">{errors.password.message}</span>
+          )}
+        </label>
+
+        {serverError && (
+          <p className="error-text" role="alert">
+            {serverError}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="btn-primary mt-1"
+        >
+          {isSubmitting ? "Logging in…" : "Login with email"}
+        </button>
+      </form>
+
+      <p className="mt-5 text-center text-sm text-ink-muted">
+        New here?{" "}
+        <Link href="/signup" className="font-semibold text-wall underline">
+          Create account
+        </Link>
+      </p>
+    </AuthShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center muted">
+          Loading…
+        </main>
+      }
+    >
+      <LoginForm />
+    </Suspense>
+  );
+}
