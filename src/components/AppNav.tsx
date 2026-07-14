@@ -6,10 +6,10 @@ import { signOut } from "next-auth/react";
 import { NotificationBell } from "@/components/NotificationBell";
 
 const links = [
+  { href: "/home", label: "Home" },
+  { href: "/books/feed", label: "Books" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/messages", label: "Messages" },
-  { href: "/books/feed", label: "Books" },
-  { href: "/home", label: "Hub" },
   { href: "/settings", label: "Settings" },
 ];
 
@@ -20,7 +20,7 @@ export function AppNav() {
     <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
-          href="/dashboard"
+          href="/home"
           className="shrink-0 font-display text-lg font-semibold tracking-tight text-wall sm:text-xl"
         >
           icandonate
@@ -32,8 +32,7 @@ export function AppNav() {
               pathname === link.href ||
               (link.href !== "/home" &&
                 link.href !== "/dashboard" &&
-                pathname.startsWith(link.href)) ||
-              (link.href === "/dashboard" && pathname === "/dashboard");
+                pathname.startsWith(link.href));
             return (
               <Link
                 key={link.href}

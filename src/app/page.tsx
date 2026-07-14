@@ -89,7 +89,7 @@ export default function LandingPage() {
                 Get started free
               </Link>
               <Link href="/login" className="btn-secondary px-7">
-                Login to dashboard
+                Login
               </Link>
             </div>
           </div>
