@@ -1,26 +1,27 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 
-// Load local .env for `npm run build` (Vercel already injects env vars)
+// Load local .env for `npm run build` (Vercel injects env vars; no .env file there)
 try {
   require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 } catch {
-  // dotenv optional if env already present (e.g. Vercel)
+  // ignore
 }
 
-/**
- * Vercel often has only DATABASE_URL set.
- * Prisma requires DIRECT_URL when declared in schema — fall back so builds don't fail.
- * Prefer setting DIRECT_URL explicitly to the Supabase session pooler (port 5432).
- */
-if (!process.env.DIRECT_URL && process.env.DATABASE_URL) {
+const PLACEHOLDER =
+  "postgresql://build:build@127.0.0.1:5432/build?schema=public";
+
+const hasDatabaseUrl = Boolean(process.env.DATABASE_URL?.trim());
+
+if (!hasDatabaseUrl) {
+  console.warn(
+    "DATABASE_URL not set — skipping prisma migrate. Using a placeholder so `next build` can finish. Add DATABASE_URL + DIRECT_URL on Vercel before going live."
+  );
+  process.env.DATABASE_URL = PLACEHOLDER;
+  process.env.DIRECT_URL = PLACEHOLDER;
+} else if (!process.env.DIRECT_URL?.trim()) {
   process.env.DIRECT_URL = process.env.DATABASE_URL;
   console.log("DIRECT_URL not set; using DATABASE_URL as fallback for Prisma.");
-}
-
-if (!process.env.DATABASE_URL) {
-  console.error("DATABASE_URL is required for build.");
-  process.exit(1);
 }
 
 function run(command, args) {
@@ -35,5 +36,11 @@ function run(command, args) {
 }
 
 run("npx", ["prisma", "generate"]);
-run("npx", ["prisma", "migrate", "deploy"]);
+
+if (hasDatabaseUrl) {
+  run("npx", ["prisma", "migrate", "deploy"]);
+} else {
+  console.warn("Skipped: prisma migrate deploy (no DATABASE_URL).");
+}
+
 run("npx", ["next", "build"]);
