@@ -28,7 +28,6 @@ type Person = {
   kind: "view" | "contact";
   phone?: string;
   email?: string;
-  address?: string;
 };
 
 export default function DashboardPage() {
@@ -319,7 +318,6 @@ export default function DashboardPage() {
                           <div className="mt-2 space-y-0.5 text-sm text-ink-muted">
                             {person.phone && <p>Phone: {person.phone}</p>}
                             {person.email && <p>Email: {person.email}</p>}
-                            {person.address && <p>Address: {person.address}</p>}
                           </div>
                         )}
                       </div>

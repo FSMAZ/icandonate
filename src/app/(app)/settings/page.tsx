@@ -11,7 +11,6 @@ const profileSchema = z.object({
   phone: z
     .string()
     .regex(/^03\d{9}$/, "Phone must be Pakistani format: 03XXXXXXXXX"),
-  address: z.string().max(500).optional(),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
@@ -45,7 +44,6 @@ export default function SettingsPage() {
         reset({
           name: json.user.name,
           phone: json.user.phone,
-          address: json.user.address ?? "",
         });
       } catch {
         setError("Failed to load settings");
@@ -138,23 +136,6 @@ export default function SettingsPage() {
             <input {...register("phone")} className="input" type="tel" />
             {errors.phone && (
               <span className="error-text">{errors.phone.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Address</span>
-            <textarea
-              {...register("address")}
-              rows={3}
-              className="input min-h-[88px] resize-y"
-              placeholder="Optional meetup address for your profile"
-            />
-            <span className="text-xs text-ink-soft">
-              Stored on your profile. Public reveal still controlled by global
-              REVEAL_CONTACT_IN_LIST (currently false).
-            </span>
-            {errors.address && (
-              <span className="error-text">{errors.address.message}</span>
             )}
           </label>
 

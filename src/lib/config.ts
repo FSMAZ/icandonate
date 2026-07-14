@@ -51,3 +51,21 @@ export const BOOK_CONDITIONS = [
   { value: "good", label: "Good" },
   { value: "fair", label: "Fair / used" },
 ] as const;
+
+export const MEETUP_METHODS = [
+  {
+    value: "school",
+    label: "Meet at school",
+    hint: "Hand over inside / outside the school gate",
+  },
+  {
+    value: "pickup",
+    label: "Pickup",
+    hint: "Buyer collects from a chosen public spot",
+  },
+  {
+    value: "deliver",
+    label: "Deliver",
+    hint: "Seller can drop books to the other person",
+  },
+] as const;

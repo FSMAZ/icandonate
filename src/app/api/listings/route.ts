@@ -5,11 +5,18 @@ import { authOptions } from "@/lib/auth";
 import {
   MALIR_CANTT_SCHOOLS,
   SCHOOL_GRADES,
+  MEETUP_METHODS,
 } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+
+const meetupValues = MEETUP_METHODS.map((m) => m.value) as [
+  "school",
+  "pickup",
+  "deliver",
+];
 
 const createListingSchema = z
   .object({
@@ -33,7 +40,7 @@ const createListingSchema = z
       .optional()
       .nullable(),
     notes: z.string().max(800).optional().nullable(),
-    address: z.string().min(5, "Address is required for meetup coordination"),
+    meetupMethod: z.enum(meetupValues),
     phone: z
       .string()
       .regex(/^03\d{9}$/, "Phone must be 03XXXXXXXXX")
@@ -145,6 +152,7 @@ export async function GET(request: Request) {
         booksDetail: true,
         condition: true,
         notes: true,
+        meetupMethod: true,
         city: true,
         createdAt: true,
         userId: true,
@@ -167,6 +175,7 @@ export async function GET(request: Request) {
       booksDetail: listing.booksDetail,
       condition: listing.condition,
       notes: listing.notes,
+      meetupMethod: listing.meetupMethod,
       city: listing.city,
       createdAt: listing.createdAt,
       ownerFirstName: listing.user.name.split(" ")[0],
@@ -211,7 +220,7 @@ export async function POST(request: Request) {
       booksDetail,
       condition,
       notes,
-      address,
+      meetupMethod,
       phone,
     } = parsed.data;
 
@@ -239,7 +248,8 @@ export async function POST(request: Request) {
         booksDetail: booksDetail.trim(),
         condition: type === "sell" ? condition ?? null : null,
         notes: (notes ?? "").trim(),
-        address: address.trim(),
+        meetupMethod,
+        address: "",
         city: "Malir Cantt",
         status: "active",
       },
@@ -252,6 +262,7 @@ export async function POST(request: Request) {
         grade: true,
         booksDetail: true,
         condition: true,
+        meetupMethod: true,
         city: true,
         status: true,
         createdAt: true,

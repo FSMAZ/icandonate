@@ -124,7 +124,6 @@ export async function GET() {
         name: true,
         phone: true,
         email: true,
-        address: true,
         listings: {
           where: { status: "active" },
           take: 1,
@@ -152,7 +151,6 @@ export async function GET() {
             ? {
                 phone: u.phone,
                 email: u.email,
-                address: u.address || undefined,
               }
             : {}),
         };

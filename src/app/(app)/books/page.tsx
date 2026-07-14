@@ -11,6 +11,7 @@ import {
   BOOK_CONDITIONS,
   BOOK_SUBJECTS,
   MALIR_CANTT_SCHOOLS,
+  MEETUP_METHODS,
   SCHOOL_GRADES,
 } from "@/lib/config";
 
@@ -27,8 +28,8 @@ const listingSchema = z
     priceType: z.enum(["free", "priced", "either"]).optional(),
     priceAmount: z.string().optional(),
     notes: z.string().max(800).optional(),
+    meetupMethod: z.enum(["school", "pickup", "deliver"]),
     phone: z.string().regex(/^03\d{9}$/, "Phone must be 03XXXXXXXXX"),
-    address: z.string().min(5, "Address needed for meetup coordination"),
   })
   .superRefine((data, ctx) => {
     if (data.type === "sell") {
@@ -96,8 +97,8 @@ export default function BooksPage() {
       booksDetail: "",
       notes: "",
       phone: "",
-      address: "",
       priceAmount: "",
+      meetupMethod: "school",
     },
   });
 
@@ -113,7 +114,6 @@ export default function BooksPage() {
         if (!res.ok) return;
         const data = await res.json();
         if (data.phone) setValue("phone", data.phone);
-        if (data.address) setValue("address", data.address);
       } catch {
         // leave blank for user
       }
@@ -170,7 +170,8 @@ export default function BooksPage() {
       return;
     }
     if (step === 5) {
-      handleSubmit(onSubmit)();
+      const ok = await trigger(["phone", "meetupMethod"]);
+      if (ok) handleSubmit(onSubmit)();
     }
   }
 
@@ -194,7 +195,7 @@ export default function BooksPage() {
         booksDetail: detailBlock,
         condition: data.type === "sell" ? data.condition : null,
         notes: data.notes?.trim() || "",
-        address: data.address,
+        meetupMethod: data.meetupMethod,
         phone: data.phone,
       }),
     });
@@ -542,18 +543,36 @@ export default function BooksPage() {
               )}
             </label>
 
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="label-text">Meetup address</span>
-              <textarea
-                {...register("address")}
-                rows={3}
-                className="input min-h-[88px] resize-y"
-                placeholder="Street / block / landmark"
-              />
-              {errors.address && (
-                <span className="error-text">{errors.address.message}</span>
+            <div>
+              <p className="text-sm font-medium text-ink">How to hand over?</p>
+              <p className="mt-1 text-xs text-ink-soft">
+                No home address needed. Pick a safe handover option.
+              </p>
+              <div className="mt-3 flex flex-col gap-2">
+                {MEETUP_METHODS.map((method) => (
+                  <label key={method.value} className="choice">
+                    <input
+                      type="radio"
+                      value={method.value}
+                      {...register("meetupMethod")}
+                    />
+                    <span>
+                      <span className="block text-base font-medium">
+                        {method.label}
+                      </span>
+                      <span className="block text-xs text-ink-muted">
+                        {method.hint}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {errors.meetupMethod && (
+                <span className="error-text">
+                  {errors.meetupMethod.message}
+                </span>
               )}
-            </label>
+            </div>
 
             {serverError && <p className="error-text">{serverError}</p>}
 

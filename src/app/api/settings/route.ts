@@ -11,7 +11,6 @@ const updateSchema = z.object({
   phone: z
     .string()
     .regex(/^03\d{9}$/, "Phone must be Pakistani format: 03XXXXXXXXX"),
-  address: z.string().max(500).optional(),
 });
 
 export async function GET() {
@@ -27,7 +26,6 @@ export async function GET() {
       name: true,
       email: true,
       phone: true,
-      address: true,
     },
   });
 
@@ -59,14 +57,12 @@ export async function PATCH(request: Request) {
       data: {
         name: parsed.data.name.trim(),
         phone: parsed.data.phone,
-        address: parsed.data.address?.trim() ?? "",
       },
       select: {
         id: true,
         name: true,
         email: true,
         phone: true,
-        address: true,
       },
     });
 

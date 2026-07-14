@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { MALIR_CANTT_SCHOOLS, SCHOOL_GRADES } from "@/lib/config";
+import { MALIR_CANTT_SCHOOLS, MEETUP_METHODS, SCHOOL_GRADES } from "@/lib/config";
 import { formatRelativeTime } from "@/lib/messages";
 
 type FeedListing = {
@@ -17,6 +17,7 @@ type FeedListing = {
   booksDetail: string;
   condition: string | null;
   notes: string;
+  meetupMethod: string;
   city: string;
   createdAt: string;
   ownerFirstName: string;
@@ -57,6 +58,10 @@ function conditionLabel(value: string | null) {
   if (value === "good") return "Good";
   if (value === "fair") return "Fair / used";
   return null;
+}
+
+function meetupLabel(value: string) {
+  return MEETUP_METHODS.find((m) => m.value === value)?.label ?? value;
 }
 
 const emptyFilters: Filters = {
@@ -325,6 +330,11 @@ export default function ListingsPage() {
                 </span>
                 {price && <span className="badge-soft">{price}</span>}
                 {condition && <span className="badge-soft">{condition}</span>}
+                {listing.meetupMethod && (
+                  <span className="badge-soft">
+                    {meetupLabel(listing.meetupMethod)}
+                  </span>
+                )}
                 {isOwn && <span className="badge-live">Yours</span>}
               </div>
 

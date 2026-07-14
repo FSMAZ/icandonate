@@ -39,7 +39,8 @@ model Listing {
   booksDetail String        @default("") // which books / what is needed or offered
   condition   String? // sell only: "like_new" | "good" | "fair"
   notes       String        @default("") // extra details
-  address     String // stored but NEVER exposed publicly by default
+  meetupMethod String       @default("school") // school | pickup | deliver
+  address     String        @default("") // legacy; not collected as home address anymore
   status      String        @default("active") // active | fulfilled | removed
   createdAt   DateTime      @default(now())
   views       ListingView[]
