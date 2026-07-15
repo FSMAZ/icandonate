@@ -85,6 +85,8 @@ const trustPoints = [
   },
 ];
 
+const SHOW_MID_SECTIONS = false;
+
 export default function LandingPage() {
   return (
     <div id="top" className="min-h-screen text-ink">
@@ -121,8 +123,8 @@ export default function LandingPage() {
               >
                 Get started free
               </Link>
-              <a href="#problem" className="btn-secondary px-7">
-                Why we built this
+              <a href="#faq" className="btn-secondary px-7">
+                Read FAQ
               </a>
             </div>
           </div>
@@ -135,6 +137,9 @@ export default function LandingPage() {
 
       <ListingsPortal />
 
+      {/* Hidden for now: Problem through Trust & privacy. Set SHOW_MID_SECTIONS = true to restore. */}
+      {SHOW_MID_SECTIONS && (
+        <>
       {/* Problem */}
       <section id="problem" className="scroll-mt-24 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -362,6 +367,9 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+        </>
+      )}
 
       {/* FAQ */}
       <section

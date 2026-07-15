@@ -20,13 +20,21 @@ export function SocialIconLinks({
   className = "",
   iconClassName = "h-5 w-5",
   onNavigate,
+  size = "default",
 }: {
   className?: string;
   iconClassName?: string;
   onNavigate?: () => void;
+  size?: "default" | "compact";
 }) {
+  const buttonSize =
+    size === "compact" ? "h-9 w-9 rounded-lg" : "h-11 w-11 rounded-xl";
+  const iconSize = size === "compact" ? "h-4 w-4" : iconClassName;
+
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div
+      className={`flex flex-wrap items-center gap-1.5 sm:gap-2 ${className}`}
+    >
       {SOCIAL_LINKS.map((link) => (
         <a
           key={link.label}
@@ -36,11 +44,11 @@ export function SocialIconLinks({
           aria-label={link.label}
           title={link.label}
           onClick={onNavigate}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brown/30 bg-surface text-brown transition hover:-translate-y-0.5 hover:border-wall hover:bg-sand hover:text-wall hover:shadow-md"
+          className={`inline-flex items-center justify-center border border-brown/30 bg-surface text-brown transition hover:-translate-y-0.5 hover:border-wall hover:bg-sand hover:text-wall hover:shadow-md ${buttonSize}`}
         >
           <svg
             viewBox="0 0 24 24"
-            className={iconClassName}
+            className={iconSize}
             fill="currentColor"
             aria-hidden
           >

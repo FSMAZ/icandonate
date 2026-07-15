@@ -8,10 +8,9 @@ import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 const links = [
   { href: "#listings", label: "Listings" },
-  { href: "#problem", label: "Why us" },
-  { href: "#how", label: "How it works" },
   { href: "#faq", label: "FAQ" },
   { href: "#cta", label: "Join" },
+  { href: "/request-school", label: "Request a school" },
 ];
 
 export function LandingHeader() {
@@ -47,24 +46,31 @@ export function LandingHeader() {
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <a
-            href="#top"
-            className="inline-flex items-center"
-            aria-label="icandonate.com home"
-          >
-            <BrandLogo size="md" priority />
-          </a>
+      <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+        {/* 1. Country */}
+        <div className="shrink-0">
+          <CountrySelect compact />
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <CountrySelect compact />
-          </div>
+        {/* 2. Logo */}
+        <a
+          href="#top"
+          className="inline-flex min-w-0 shrink items-center"
+          aria-label="icandonate.com home"
+        >
+          <BrandLogo size="sm" priority />
+        </a>
+
+        {/* 3. Social icons (header + also in hamburger) */}
+        <div className="ml-auto flex min-w-0 items-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <SocialIconLinks size="compact" className="flex-nowrap" />
+        </div>
+
+        {/* 4. Buttons + hamburger */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:ml-1">
           <Link
             href="/login"
-            className="hidden min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md md:inline-flex"
+            className="hidden min-h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md lg:inline-flex"
           >
             <span
               className="flex h-6 w-6 items-center justify-center rounded-full bg-wall text-[11px] text-sand"
@@ -76,14 +82,14 @@ export function LandingHeader() {
           </Link>
           <Link
             href="/signup"
-            className="hidden min-h-11 items-center rounded-xl bg-moss px-4 text-sm font-semibold text-sand transition hover:-translate-y-0.5 hover:bg-wall hover:shadow-lg md:inline-flex"
+            className="hidden min-h-10 items-center rounded-xl bg-moss px-3 text-sm font-semibold text-sand transition hover:-translate-y-0.5 hover:bg-wall hover:shadow-lg lg:inline-flex"
           >
             Sign up
           </Link>
 
           <button
             type="button"
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition sm:h-11 sm:w-11 ${
               open
                 ? "border-wall bg-wall text-sand shadow-md"
                 : "border-border bg-surface text-wall hover:border-brown"
@@ -95,9 +101,7 @@ export function LandingHeader() {
             <div className="flex w-5 flex-col gap-1.5">
               <span
                 className={`h-0.5 w-full transition duration-300 ${
-                  open
-                    ? "translate-y-2 rotate-45 bg-sand"
-                    : "bg-wall"
+                  open ? "translate-y-2 rotate-45 bg-sand" : "bg-wall"
                 }`}
               />
               <span
@@ -107,9 +111,7 @@ export function LandingHeader() {
               />
               <span
                 className={`h-0.5 w-full transition duration-300 ${
-                  open
-                    ? "-translate-y-2 -rotate-45 bg-sand"
-                    : "bg-wall"
+                  open ? "-translate-y-2 -rotate-45 bg-sand" : "bg-wall"
                 }`}
               />
             </div>
@@ -151,7 +153,7 @@ export function LandingHeader() {
                     ))}
                   </nav>
 
-                  <div className="mt-6 grid grid-cols-2 gap-3 md:hidden">
+                  <div className="mt-6 grid grid-cols-2 gap-3 lg:hidden">
                     <Link
                       href="/login"
                       className="btn-secondary text-sm"
@@ -166,10 +168,6 @@ export function LandingHeader() {
                     >
                       Sign up
                     </Link>
-                  </div>
-
-                  <div className="mt-5 sm:hidden">
-                    <CountrySelect />
                   </div>
                 </div>
 
