@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +22,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function RequestSchoolPage() {
+  const router = useRouter();
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState("");
   const {
@@ -31,6 +33,14 @@ export default function RequestSchoolPage() {
     resolver: zodResolver(schema),
     defaultValues: { board: "", mapLocation: "" },
   });
+
+  function goBack() {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push("/");
+  }
 
   async function onSubmit(data: FormData) {
     setServerError("");
@@ -49,9 +59,19 @@ export default function RequestSchoolPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-lg px-4 py-10 sm:px-6">
-      <Link href="/" className="inline-block">
-        <BrandLogo size="md" />
-      </Link>
+      <div className="flex flex-col gap-4">
+        <button
+          type="button"
+          onClick={goBack}
+          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-wall"
+        >
+          <span aria-hidden>←</span>
+          Back
+        </button>
+        <Link href="/" className="inline-block" aria-label="icandonate.com home">
+          <BrandLogo size="md" />
+        </Link>
+      </div>
       <div className="mt-8">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
         <h1 className="font-display text-3xl font-semibold text-wall">
