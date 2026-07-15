@@ -68,7 +68,7 @@ export default function RequestSchoolPage() {
           <span aria-hidden>←</span>
           Back
         </button>
-        <Link href="/" className="inline-block" aria-label="icandonate.com home">
+        <Link href="/" className="inline-block" aria-label="icandonate home">
           <BrandLogo size="md" />
         </Link>
       </div>

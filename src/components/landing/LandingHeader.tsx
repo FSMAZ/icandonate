@@ -104,7 +104,7 @@ export function LandingHeader() {
           <a
             href="#top"
             className="inline-flex min-w-0 items-center"
-            aria-label="icandonate.com home"
+            aria-label="icandonate home"
           >
             <BrandLogo size="sm" priority />
           </a>

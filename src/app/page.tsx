@@ -106,7 +106,6 @@ export default function LandingPage() {
             </p>
             <h1 className="mt-5 font-display text-5xl font-bold tracking-tight text-wall sm:text-6xl">
               icandonate
-              <span className="text-wall">.com</span>
             </h1>
             <p className="mt-4 text-display-md font-semibold text-brown">
               Share school books with{" "}
