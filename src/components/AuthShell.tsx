@@ -23,7 +23,7 @@ export function AuthShell({
             Back
           </Link>
           <Link href="/" className="inline-flex" aria-label="icandonate home">
-            <BrandLogo size="md" onDark priority />
+            <BrandLogo size="lg" onDark priority />
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-sand/75">
             Neighbourhood help: school books first, privacy by default.

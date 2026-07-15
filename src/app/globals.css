@@ -785,3 +785,54 @@ body {
   border-color: var(--moss);
   box-shadow: 0 22px 40px -22px rgba(101, 67, 33, 0.5);
 }
+
+/* Landing listings portal — continuous vertical marquee */
+.listings-portal-col {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.listings-portal-slide-up {
+  animation-name: listings-portal-up;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.listings-portal-slide-down {
+  animation-name: listings-portal-down;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes listings-portal-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes listings-portal-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listings-portal-slide-up,
+  .listings-portal-slide-down {
+    animation: none;
+    transform: none;
+  }
+}

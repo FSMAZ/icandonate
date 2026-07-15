@@ -6,7 +6,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { CountrySelect } from "@/components/CountrySelect";
 
 const links = [
-  { href: "#browse", label: "Browse" },
+  { href: "#listings", label: "Listings" },
   { href: "#how", label: "How it works" },
   { href: "#about", label: "About" },
   { href: "#cta", label: "Join" },
@@ -31,14 +31,14 @@ export function LandingHeader() {
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <a
             href="#top"
             className="inline-flex items-center"
             aria-label="icandonate home"
           >
-            <BrandLogo size="sm" priority />
+            <BrandLogo size="md" priority />
           </a>
         </div>
 

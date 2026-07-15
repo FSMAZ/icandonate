@@ -10,6 +10,31 @@ import {
 
 const STORAGE_KEY = "icandonate_country";
 
+function FlagImg({
+  code,
+  name,
+  className = "",
+}: {
+  code: string;
+  name: string;
+  className?: string;
+}) {
+  const src = `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
+  const src2x = `https://flagcdn.com/w80/${code.toLowerCase()}.png`;
+  return (
+    <img
+      src={src}
+      srcSet={`${src} 1x, ${src2x} 2x`}
+      width={22}
+      height={16}
+      alt={`${name} flag`}
+      loading="lazy"
+      decoding="async"
+      className={`inline-block shrink-0 rounded-[2px] object-cover shadow-sm ring-1 ring-black/10 ${className}`}
+    />
+  );
+}
+
 export function CountrySelect({
   className = "",
   compact = false,
@@ -83,9 +108,7 @@ export function CountrySelect({
         onClick={() => setOpen((v) => !v)}
         className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md"
       >
-        <span className="text-base leading-none" aria-hidden>
-          {selected.flag}
-        </span>
+        <FlagImg code={selected.code} name={selected.name} />
         {compact ? (
           <span>{selected.code}</span>
         ) : (
@@ -128,9 +151,7 @@ export function CountrySelect({
                         : "text-ink hover:bg-sand"
                     }`}
                   >
-                    <span className="text-base leading-none" aria-hidden>
-                      {country.flag}
-                    </span>
+                    <FlagImg code={country.code} name={country.name} />
                     <span className="flex-1 truncate">{country.name}</span>
                     <span className="text-xs text-ink-soft">{country.code}</span>
                   </button>

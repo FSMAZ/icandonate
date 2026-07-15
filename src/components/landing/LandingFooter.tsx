@@ -7,7 +7,7 @@ export function LandingFooter() {
     <footer className="border-t border-border bg-wall text-sand">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <BrandLogo size="md" onDark />
+          <BrandLogo size="lg" onDark />
           <p
             className="mt-3 max-w-sm text-sm leading-relaxed"
             style={{ color: "rgba(243,235,224,0.8)" }}
@@ -26,8 +26,8 @@ export function LandingFooter() {
           </p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <a href="#browse" className="transition hover:text-white">
-                Browse
+              <a href="#listings" className="transition hover:text-white">
+                Listings
               </a>
             </li>
             <li>

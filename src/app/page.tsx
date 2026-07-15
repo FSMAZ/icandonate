@@ -1,40 +1,9 @@
 import Link from "next/link";
 import { AnimatedBookshelf } from "@/components/landing/AnimatedBookshelf";
-import { BrandLogo } from "@/components/BrandLogo";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
+import { ListingsPortal } from "@/components/landing/ListingsPortal";
 import { Reveal } from "@/components/landing/Reveal";
-
-const browse = [
-  {
-    title: "School Books",
-    count: "Live now",
-    body: "Buy or sell textbooks by your school area.",
-    href: "/signup",
-    live: true,
-  },
-  {
-    title: "Blood Donation",
-    count: "Soon",
-    body: "Match donors in your neighbourhood when urgent.",
-    href: "#",
-    live: false,
-  },
-  {
-    title: "NGO Help",
-    count: "Soon",
-    body: "Local drives and ways to contribute nearby.",
-    href: "#",
-    live: false,
-  },
-  {
-    title: "Safe Chat",
-    count: "Live",
-    body: "Message after contact. Phone & email reveal when Contact is tapped.",
-    href: "/signup",
-    live: true,
-  },
-];
 
 const steps = [
   {
@@ -71,9 +40,8 @@ export default function LandingPage() {
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
               Sharing is Caring is Real
             </p>
-            <h1 className="mt-5">
-              <span className="sr-only">icandonate</span>
-              <BrandLogo size="xl" priority />
+            <h1 className="mt-5 font-display text-5xl font-bold tracking-tight text-wall sm:text-6xl">
+              icandonate
             </h1>
             <p className="mt-4 text-display-md font-semibold text-brown">
               Share school books with{" "}
@@ -102,65 +70,20 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Browse */}
-      <section id="browse" className="scroll-mt-24 border-y border-border/70 bg-surface/55 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-moss">
-                  Browse by need
-                </p>
-                <h2 className="mt-2 text-display-lg font-bold text-wall">
-                  What can you do today?
-                </h2>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {browse.map((item, i) => (
-              <Reveal key={item.title} delay={i * 80}>
-                <article
-                  className={`group h-full rounded-2xl border border-border bg-surface p-5 transition duration-300 hover:-translate-y-1.5 hover:border-moss hover:shadow-[0_22px_44px_-26px_rgba(101,67,33,0.55)] ${
-                    !item.live ? "opacity-75" : ""
-                  }`}
-                >
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-sand text-wall transition group-hover:bg-wall group-hover:text-sand">
-                    <span className="text-lg font-bold tracking-tight">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                    {item.count}
-                  </p>
-                  <h3 className="mt-1 text-xl font-bold tracking-tight text-ink">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                    {item.body}
-                  </p>
-                  {item.live && (
-                    <Link
-                      href={item.href}
-                      className="mt-4 inline-flex text-sm font-semibold text-wall transition group-hover:text-moss"
-                    >
-                      Open →
-                    </Link>
-                  )}
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ListingsPortal />
 
       {/* Promo band */}
       <section className="py-10 sm:py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
             <div className="relative overflow-hidden rounded-[1.75rem] border border-border bg-gradient-to-r from-sand via-surface to-sand-deep px-6 py-10 sm:px-10 sm:py-12">
-              <div className="pointer-events-none absolute -right-8 top-0 h-40 w-40 rounded-full blur-3xl" style={{ background: "color-mix(in srgb, var(--moss) 25%, transparent)" }} />
+              <div
+                className="pointer-events-none absolute -right-8 top-0 h-40 w-40 rounded-full blur-3xl"
+                style={{
+                  background:
+                    "color-mix(in srgb, var(--moss) 25%, transparent)",
+                }}
+              />
               <div className="relative grid gap-6 lg:grid-cols-[1.4fr_auto] lg:items-center">
                 <div>
                   <h2 className="text-display-lg font-bold text-wall">
@@ -180,10 +103,7 @@ export default function LandingPage() {
                   >
                     Start listing
                   </Link>
-                  <a
-                    href="#how"
-                    className="btn-secondary px-6"
-                  >
+                  <a href="#how" className="btn-secondary px-6">
                     How it works
                   </a>
                 </div>
@@ -194,7 +114,10 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-24 border-y border-border/70 bg-surface/55 py-16 sm:py-20">
+      <section
+        id="how"
+        className="scroll-mt-24 border-y border-border/70 bg-surface/55 py-16 sm:py-20"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-moss">
@@ -255,7 +178,9 @@ export default function LandingPage() {
           <Reveal delay={120}>
             <div className="rounded-[1.75rem] bg-wall p-1 shadow-[0_28px_50px_-28px_rgba(101,67,33,0.75)]">
               <div className="rounded-[1.55rem] bg-gradient-to-br from-[#7a5230] via-wall to-[#3d2814] p-8 text-sand">
-                <p className="text-2xl font-bold tracking-tight">Dashboard ready</p>
+                <p className="text-2xl font-bold tracking-tight">
+                  Dashboard ready
+                </p>
                 <p className="mt-3 text-sm leading-relaxed text-sand/80">
                   Track listing views, message people who contacted you, edit
                   your profile, and manage soft-delete privacy, all in one
@@ -280,11 +205,17 @@ export default function LandingPage() {
             <div className="relative overflow-hidden rounded-[1.75rem] bg-wall px-6 py-14 text-center sm:px-12">
               <div
                 className="pointer-events-none absolute -left-10 top-0 h-44 w-44 rounded-full blur-3xl"
-                style={{ background: "color-mix(in srgb, var(--moss) 45%, transparent)" }}
+                style={{
+                  background:
+                    "color-mix(in srgb, var(--moss) 45%, transparent)",
+                }}
               />
               <div
                 className="pointer-events-none absolute -right-8 bottom-0 h-48 w-48 rounded-full blur-3xl"
-                style={{ background: "color-mix(in srgb, var(--brown) 50%, transparent)" }}
+                style={{
+                  background:
+                    "color-mix(in srgb, var(--brown) 50%, transparent)",
+                }}
               />
               <div className="relative">
                 <h2 className="text-display-xl font-bold text-sand">
