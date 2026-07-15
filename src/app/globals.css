@@ -859,26 +859,26 @@ body {
   background:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--surface) 96%, white),
-      color-mix(in srgb, var(--sand) 88%, var(--surface))
+      color-mix(in srgb, var(--surface) 98%, white),
+      color-mix(in srgb, var(--sand) 92%, var(--surface))
     );
-  backdrop-filter: blur(18px);
-  box-shadow: 0 28px 50px -28px rgba(101, 67, 33, 0.55);
-  animation: hamburger-panel-in 0.35s var(--ease-smooth) both;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 24px 48px -24px rgba(101, 67, 33, 0.5);
+  animation: hamburger-panel-in 0.3s var(--ease-smooth) both;
 }
 
 .hamburger-backdrop {
-  animation: hamburger-fade-in 0.25s ease both;
+  animation: hamburger-fade-in 0.2s ease both;
 }
 
 .hamburger-link {
-  animation: hamburger-link-in 0.4s var(--ease-smooth) both;
+  animation: hamburger-link-in 0.35s var(--ease-smooth) both;
 }
 
 @keyframes hamburger-panel-in {
   from {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
@@ -898,7 +898,7 @@ body {
 @keyframes hamburger-link-in {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(-6px);
   }
   to {
     opacity: 1;

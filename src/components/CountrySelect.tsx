@@ -22,15 +22,17 @@ function FlagImg({
   const src = `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
   const src2x = `https://flagcdn.com/w80/${code.toLowerCase()}.png`;
   return (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       srcSet={`${src} 1x, ${src2x} 2x`}
       width={22}
       height={16}
-      alt={`${name} flag`}
+      alt=""
+      title={`${name} flag`}
       loading="lazy"
       decoding="async"
-      className={`inline-block shrink-0 rounded-[2px] object-cover shadow-sm ring-1 ring-black/10 ${className}`}
+      className={`inline-block h-4 w-[22px] shrink-0 rounded-[2px] object-cover shadow-sm ring-1 ring-black/10 ${className}`}
     />
   );
 }
@@ -38,10 +40,12 @@ function FlagImg({
 export function CountrySelect({
   className = "",
   compact = false,
+  /** Dropdown opens to this side of the trigger */
+  menuAlign = "left",
 }: {
   className?: string;
-  /** Show flag + short code only (for tight header space) */
   compact?: boolean;
+  menuAlign?: "left" | "right";
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -72,9 +76,7 @@ export function CountrySelect({
   }, []);
 
   useEffect(() => {
-    if (open) {
-      searchRef.current?.focus();
-    }
+    if (open) searchRef.current?.focus();
   }, [open]);
 
   const filtered = useMemo(() => {
@@ -99,28 +101,38 @@ export function CountrySelect({
   }
 
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
+    <div ref={rootRef} className={`relative z-[70] ${className}`}>
       <button
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Country: ${selected.name}`}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md"
+        className={`inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface font-semibold text-ink transition hover:border-brown hover:shadow-md ${
+          compact
+            ? "h-10 min-h-10 px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm"
+            : "min-h-11 px-3 text-sm"
+        }`}
       >
         <FlagImg code={selected.code} name={selected.name} />
         {compact ? (
-          <span>{selected.code}</span>
+          <span className="leading-none">{selected.code}</span>
         ) : (
-          <span className="max-w-[7.5rem] truncate">{selected.name}</span>
+          <span className="max-w-[7.5rem] truncate leading-none">
+            {selected.name}
+          </span>
         )}
-        <span className="text-[10px] text-ink-soft" aria-hidden>
+        <span className="text-[10px] leading-none text-ink-soft" aria-hidden>
           ▾
         </span>
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[calc(100%+0.4rem)] z-[60] w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-20px_rgba(101,67,33,0.55)]">
+        <div
+          className={`absolute top-[calc(100%+0.45rem)] z-[80] w-[min(17.5rem,calc(100vw-1.25rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-18px_rgba(101,67,33,0.55)] ${
+            menuAlign === "right" ? "right-0" : "left-0"
+          }`}
+        >
           <div className="border-b border-border p-2">
             <input
               ref={searchRef}
@@ -134,7 +146,7 @@ export function CountrySelect({
           <ul
             role="listbox"
             aria-label="Countries"
-            className="max-h-64 overflow-y-auto py-1"
+            className="max-h-60 overflow-y-auto overscroll-contain py-1"
           >
             {filtered.map((country) => {
               const active = country.code === selected.code;
@@ -145,15 +157,19 @@ export function CountrySelect({
                     role="option"
                     aria-selected={active}
                     onClick={() => pick(country)}
-                    className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition ${
+                    className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm transition ${
                       active
                         ? "bg-wall/10 font-semibold text-wall"
                         : "text-ink hover:bg-sand"
                     }`}
                   >
                     <FlagImg code={country.code} name={country.name} />
-                    <span className="flex-1 truncate">{country.name}</span>
-                    <span className="text-xs text-ink-soft">{country.code}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {country.name}
+                    </span>
+                    <span className="shrink-0 text-xs text-ink-soft">
+                      {country.code}
+                    </span>
                   </button>
                 </li>
               );

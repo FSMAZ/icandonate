@@ -42,17 +42,14 @@ export function LandingHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition duration-300 ${
         scrolled || open
-          ? "border-b border-border bg-surface/90 shadow-[0_10px_30px_-20px_rgba(101,67,33,0.5)] backdrop-blur-xl"
+          ? "border-b border-border bg-surface/95 shadow-[0_10px_30px_-20px_rgba(101,67,33,0.5)] backdrop-blur-xl"
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[4.75rem] max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
-        {/* 1. Country */}
-        <div className="shrink-0">
-          <CountrySelect compact />
-        </div>
+      {/* Top bar only — overflow visible so country menu is not clipped */}
+      <div className="relative z-[60] mx-auto flex h-[4.75rem] max-w-6xl items-center gap-2 overflow-visible px-3 sm:gap-3 sm:px-6">
+        <CountrySelect compact menuAlign="left" />
 
-        {/* 2. Logo */}
         <a
           href="#top"
           className="inline-flex min-w-0 shrink items-center"
@@ -61,35 +58,27 @@ export function LandingHeader() {
           <BrandLogo size="sm" priority />
         </a>
 
-        {/* 3. Social icons (header + also in hamburger) */}
-        <div className="ml-auto flex min-w-0 items-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <SocialIconLinks size="compact" className="flex-nowrap" />
-        </div>
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <div className="hidden min-w-0 items-center sm:flex">
+            <SocialIconLinks size="compact" className="flex-nowrap" />
+          </div>
 
-        {/* 4. Buttons + hamburger */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:ml-1">
           <Link
             href="/login"
-            className="hidden min-h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md lg:inline-flex"
+            className="hidden h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-ink transition hover:border-brown hover:shadow-md lg:inline-flex"
           >
-            <span
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-wall text-[11px] text-sand"
-              aria-hidden
-            >
-              ⌂
-            </span>
             Login
           </Link>
           <Link
             href="/signup"
-            className="hidden min-h-10 items-center rounded-xl bg-moss px-3 text-sm font-semibold text-sand transition hover:-translate-y-0.5 hover:bg-wall hover:shadow-lg lg:inline-flex"
+            className="hidden h-10 items-center rounded-xl bg-moss px-3 text-sm font-semibold text-sand transition hover:bg-wall lg:inline-flex"
           >
             Sign up
           </Link>
 
           <button
             type="button"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition sm:h-11 sm:w-11 ${
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
               open
                 ? "border-wall bg-wall text-sand shadow-md"
                 : "border-border bg-surface text-wall hover:border-brown"
@@ -98,10 +87,10 @@ export function LandingHeader() {
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            <div className="flex w-5 flex-col gap-1.5">
+            <div className="flex w-4 flex-col gap-1">
               <span
                 className={`h-0.5 w-full transition duration-300 ${
-                  open ? "translate-y-2 rotate-45 bg-sand" : "bg-wall"
+                  open ? "translate-y-[6px] rotate-45 bg-sand" : "bg-wall"
                 }`}
               />
               <span
@@ -111,7 +100,7 @@ export function LandingHeader() {
               />
               <span
                 className={`h-0.5 w-full transition duration-300 ${
-                  open ? "-translate-y-2 -rotate-45 bg-sand" : "bg-wall"
+                  open ? "-translate-y-[6px] -rotate-45 bg-sand" : "bg-wall"
                 }`}
               />
             </div>
@@ -124,36 +113,41 @@ export function LandingHeader() {
           <button
             type="button"
             aria-label="Close menu overlay"
-            className="hamburger-backdrop fixed inset-0 top-[4.75rem] z-[45] bg-ink/35 backdrop-blur-[2px]"
+            className="hamburger-backdrop fixed inset-0 z-[40] bg-ink/40"
             onClick={() => setOpen(false)}
           />
-          <div className="hamburger-panel relative z-[55] border-t border-border">
-            <div className="hamburger-panel-inner mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-              <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-                <div>
+          <div
+            className="hamburger-panel fixed inset-x-0 top-[4.75rem] z-[50] max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-contain border-t border-border"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+          >
+            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+              <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+                <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss">
                     Menu
                   </p>
-                  <nav className="mt-4 flex flex-col gap-1.5">
+                  <nav className="mt-4 flex flex-col gap-1">
                     {links.map((link, i) => (
                       <a
                         key={link.href}
                         href={link.href}
-                        className="hamburger-link group flex items-center gap-4 rounded-2xl border border-transparent px-3 py-3 transition hover:border-border hover:bg-sand/80"
+                        className="hamburger-link group flex min-h-12 items-center gap-3 rounded-2xl border border-transparent px-3 py-2.5 transition hover:border-border hover:bg-sand/80"
                         onClick={() => setOpen(false)}
-                        style={{ animationDelay: `${i * 55}ms` }}
+                        style={{ animationDelay: `${i * 45}ms` }}
                       >
-                        <span className="font-display text-sm font-semibold text-brown transition group-hover:text-wall">
+                        <span className="w-7 shrink-0 font-display text-sm font-semibold text-brown">
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span className="text-xl font-semibold tracking-tight text-ink transition group-hover:text-wall sm:text-2xl">
+                        <span className="min-w-0 truncate text-lg font-semibold tracking-tight text-ink group-hover:text-wall sm:text-xl">
                           {link.label}
                         </span>
                       </a>
                     ))}
                   </nav>
 
-                  <div className="mt-6 grid grid-cols-2 gap-3 lg:hidden">
+                  <div className="mt-5 grid grid-cols-2 gap-3 lg:hidden">
                     <Link
                       href="/login"
                       className="btn-secondary text-sm"
@@ -169,23 +163,27 @@ export function LandingHeader() {
                       Sign up
                     </Link>
                   </div>
+
+                  <div className="mt-5 border-t border-border pt-5 sm:hidden">
+                    <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-brown">
+                      Social
+                    </p>
+                    <SocialIconLinks onNavigate={() => setOpen(false)} />
+                  </div>
                 </div>
 
-                <div className="rounded-[1.5rem] border border-border bg-gradient-to-br from-sand via-surface to-sand-deep p-5 shadow-[0_28px_50px_-28px_rgba(101,67,33,0.45)] sm:p-6">
+                <div className="min-w-0 rounded-[1.35rem] border border-border bg-gradient-to-br from-sand via-surface to-sand-deep p-5 sm:p-6">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brown">
                     Connect
                   </p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-wall">
+                  <h3 className="mt-2 font-display text-xl font-semibold tracking-tight text-wall sm:text-2xl">
                     Follow icandonate
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                     Stay close for local school-book updates and community tips.
                   </p>
                   <div className="mt-5">
-                    <SocialIconLinks
-                      onNavigate={() => setOpen(false)}
-                      className="[&_a]:border-brown/35 [&_a]:bg-surface [&_a]:text-brown [&_a]:hover:border-wall [&_a]:hover:bg-sand [&_a]:hover:text-wall"
-                    />
+                    <SocialIconLinks onNavigate={() => setOpen(false)} />
                   </div>
                   <Link
                     href="/signup"
