@@ -22,7 +22,7 @@ model User {
   emailVerifyToken   String?
   emailVerifyExpires DateTime?
   emailFrequency     String    @default("weekly") // daily | weekly
-  contactPriority    String    @default("message_only") // message_only | show_email | show_phone
+  contactPriority    String    @default("message_only") // CSV: message_only,show_email,show_phone
   deletedAt          DateTime?
   createdAt          DateTime  @default(now())
   listings           Listing[]

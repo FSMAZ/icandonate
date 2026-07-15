@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
-import { CONTACT_PRIORITIES, EMAIL_FREQUENCIES } from "@/lib/config";
+import {
+  CONTACT_PRIORITIES,
+  EMAIL_FREQUENCIES,
+  parseContactChannels,
+  serializeContactChannels,
+  type ContactChannel,
+} from "@/lib/config";
 import { normalizePakistanPhone } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
@@ -13,16 +19,17 @@ const emailFreqValues = EMAIL_FREQUENCIES.map((e) => e.value) as [
   "weekly",
 ];
 const contactValues = CONTACT_PRIORITIES.map((c) => c.value) as [
-  "message_only",
-  "show_email",
-  "show_phone",
+  ContactChannel,
+  ...ContactChannel[],
 ];
 
 const updateSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   phone: z.string().min(10, "Phone required"),
   emailFrequency: z.enum(emailFreqValues),
-  contactPriority: z.enum(contactValues),
+  contactPriority: z
+    .array(z.enum(contactValues))
+    .min(1, "Select at least one contact option"),
 });
 
 export async function GET() {
@@ -47,7 +54,12 @@ export async function GET() {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ user });
+  return NextResponse.json({
+    user: {
+      ...user,
+      contactPriority: parseContactChannels(user.contactPriority),
+    },
+  });
 }
 
 export async function PATCH(request: Request) {
@@ -62,7 +74,7 @@ export async function PATCH(request: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -70,9 +82,13 @@ export async function PATCH(request: Request) {
     if (!phone) {
       return NextResponse.json(
         { error: "Phone must be a valid Pakistani mobile" },
-        { status: 400 }
+        { status: 400 },
       );
     }
+
+    const contactPriority = serializeContactChannels(
+      parsed.data.contactPriority,
+    );
 
     const user = await prisma.user.update({
       where: { id: session.user.id },
@@ -80,7 +96,7 @@ export async function PATCH(request: Request) {
         name: parsed.data.name.trim(),
         phone,
         emailFrequency: parsed.data.emailFrequency,
-        contactPriority: parsed.data.contactPriority,
+        contactPriority,
       },
       select: {
         id: true,
@@ -92,12 +108,17 @@ export async function PATCH(request: Request) {
       },
     });
 
-    return NextResponse.json({ user });
+    return NextResponse.json({
+      user: {
+        ...user,
+        contactPriority: parseContactChannels(user.contactPriority),
+      },
+    });
   } catch (error) {
     console.error("Update profile error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -133,7 +154,7 @@ export async function DELETE() {
     console.error("Delete account error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

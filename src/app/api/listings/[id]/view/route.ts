@@ -1,17 +1,22 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import {
+  contactShowsEmail,
+  contactShowsPhone,
+  parseContactChannels,
+} from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Contact intent: log the view and return owner details
- * according to the owner's contactPriority setting.
+ * according to the owner's contactPriority settings (checkboxes).
  */
 export async function POST(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -52,7 +57,7 @@ export async function POST(
     if (listing.userId === session.user.id) {
       return NextResponse.json(
         { error: "Cannot contact your own listing" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -72,15 +77,15 @@ export async function POST(
       },
     });
 
-    const priority = listing.user.contactPriority || "message_only";
-    const showEmail = priority === "show_email";
-    const showPhone = priority === "show_phone";
+    const channels = parseContactChannels(listing.user.contactPriority);
+    const showEmail = contactShowsEmail(listing.user.contactPriority);
+    const showPhone = contactShowsPhone(listing.user.contactPriority);
 
     return NextResponse.json({
       view,
       ownerId: listing.user.id,
       listingId: listing.id,
-      contactPriority: priority,
+      contactPriority: channels,
       owner: {
         name: listing.user.name,
         email: showEmail ? listing.user.email : null,
@@ -91,7 +96,7 @@ export async function POST(
     console.error("Log listing view error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

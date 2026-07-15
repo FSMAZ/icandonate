@@ -30,7 +30,7 @@ type RevealedOwner = {
   name: string;
   email: string | null;
   phone: string | null;
-  contactPriority?: string;
+  contactPriority?: string[];
 };
 
 type Filters = {
@@ -148,7 +148,9 @@ export default function ListingsPage() {
           name: json.owner?.name ?? listing.ownerFirstName,
           email: json.owner?.email ?? null,
           phone: json.owner?.phone ?? null,
-          contactPriority: json.contactPriority,
+          contactPriority: Array.isArray(json.contactPriority)
+            ? json.contactPriority
+            : undefined,
         },
       });
     } catch {
@@ -365,9 +367,9 @@ export default function ListingsPage() {
               Contact details
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              {revealed.owner.contactPriority === "message_only"
+              {!revealed.owner.email && !revealed.owner.phone
                 ? "Owner prefers messaging only · "
-                : "Revealed before chat · "}
+                : "Details shared per owner settings · "}
               {revealed.listing.school}
             </p>
             <div className="mt-4 space-y-2 rounded-xl bg-sand-deep/60 px-4 py-3 text-sm">

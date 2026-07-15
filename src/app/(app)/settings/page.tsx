@@ -5,7 +5,11 @@ import { signOut } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CONTACT_PRIORITIES, EMAIL_FREQUENCIES } from "@/lib/config";
+import {
+  CONTACT_PRIORITIES,
+  EMAIL_FREQUENCIES,
+  type ContactChannel,
+} from "@/lib/config";
 
 function nationalFromStored(phone: string) {
   const raw = phone.replace(/[\s-]/g, "");
@@ -15,13 +19,20 @@ function nationalFromStored(phone: string) {
   return raw;
 }
 
+const contactValues = CONTACT_PRIORITIES.map((c) => c.value) as [
+  ContactChannel,
+  ...ContactChannel[],
+];
+
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   phone: z
     .string()
     .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
   emailFrequency: z.enum(["daily", "weekly"]),
-  contactPriority: z.enum(["message_only", "show_email", "show_phone"]),
+  contactPriority: z
+    .array(z.enum(contactValues))
+    .min(1, "Select at least one contact option"),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
@@ -37,14 +48,18 @@ export default function SettingsPage() {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       emailFrequency: "weekly",
-      contactPriority: "message_only",
+      contactPriority: ["message_only"],
     },
   });
+
+  const selectedContacts = watch("contactPriority") ?? [];
 
   useEffect(() => {
     async function load() {
@@ -56,11 +71,14 @@ export default function SettingsPage() {
           return;
         }
         setEmail(json.user.email);
+        const channels = Array.isArray(json.user.contactPriority)
+          ? json.user.contactPriority
+          : ["message_only"];
         reset({
           name: json.user.name,
           phone: nationalFromStored(json.user.phone || ""),
           emailFrequency: json.user.emailFrequency || "weekly",
-          contactPriority: json.user.contactPriority || "message_only",
+          contactPriority: channels,
         });
       } catch {
         setError("Failed to load settings");
@@ -70,6 +88,14 @@ export default function SettingsPage() {
     }
     load();
   }, [reset]);
+
+  function toggleContact(value: ContactChannel) {
+    const current = selectedContacts;
+    const next = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    setValue("contactPriority", next, { shouldValidate: true, shouldDirty: true });
+  }
 
   async function onSubmit(data: ProfileForm) {
     setMessage("");
@@ -89,7 +115,7 @@ export default function SettingsPage() {
 
   async function deleteAccount() {
     const ok = window.confirm(
-      "Delete your account? Listings will be removed; message history is kept soft-deleted. This cannot be undone from the app."
+      "Delete your account? Listings will be removed; message history is kept soft-deleted. This cannot be undone from the app.",
     );
     if (!ok) return;
 
@@ -114,9 +140,7 @@ export default function SettingsPage() {
     <main className="page max-w-lg">
       <div className="fade-up">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-        <h1 className="page-title">
-          Settings
-        </h1>
+        <h1 className="page-title">Settings</h1>
         <p className="brand-sub">Profile, email, and contact preferences.</p>
       </div>
 
@@ -198,19 +222,23 @@ export default function SettingsPage() {
           <fieldset className="flex flex-col gap-2">
             <legend className="label-text">Contact priority</legend>
             <p className="text-xs text-ink-soft">
-              What neighbours see when they tap Contact on your listing.
+              What neighbours see when they tap Contact on your listing. Select
+              one or more.
             </p>
             <div className="mt-1 flex flex-col gap-2">
-              {CONTACT_PRIORITIES.map((opt) => (
-                <label key={opt.value} className="choice">
-                  <input
-                    type="radio"
-                    value={opt.value}
-                    {...register("contactPriority")}
-                  />
-                  <span className="font-medium">{opt.label}</span>
-                </label>
-              ))}
+              {CONTACT_PRIORITIES.map((opt) => {
+                const checked = selectedContacts.includes(opt.value);
+                return (
+                  <label key={opt.value} className="choice">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleContact(opt.value)}
+                    />
+                    <span className="font-medium">{opt.label}</span>
+                  </label>
+                );
+              })}
             </div>
             {errors.contactPriority && (
               <span className="error-text">

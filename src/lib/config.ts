@@ -91,6 +91,35 @@ export const CONTACT_PRIORITIES = [
   { value: "show_phone", label: "Show phone number" },
 ] as const;
 
+export type ContactChannel = (typeof CONTACT_PRIORITIES)[number]["value"];
+
+export function parseContactChannels(
+  value: string | null | undefined,
+): ContactChannel[] {
+  if (!value?.trim()) return ["message_only"];
+  const allowed = new Set(
+    CONTACT_PRIORITIES.map((c) => c.value as string),
+  );
+  const parts = value
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s): s is ContactChannel => allowed.has(s));
+  return parts.length > 0 ? parts : ["message_only"];
+}
+
+export function serializeContactChannels(values: ContactChannel[]): string {
+  const unique = [...new Set(values)];
+  return unique.length > 0 ? unique.join(",") : "message_only";
+}
+
+export function contactShowsEmail(value: string | null | undefined) {
+  return parseContactChannels(value).includes("show_email");
+}
+
+export function contactShowsPhone(value: string | null | undefined) {
+  return parseContactChannels(value).includes("show_phone");
+}
+
 export const DONATION_RESPECT_MESSAGE =
   "Always be respectful and responsible while donating. Make sure you are donating into the right hands. You can ask for a school card while giving books.";
 
