@@ -31,13 +31,18 @@ export function LandingFooter() {
               </a>
             </li>
             <li>
+              <a href="#problem" className="transition hover:text-white">
+                Why us
+              </a>
+            </li>
+            <li>
               <a href="#how" className="transition hover:text-white">
                 How it works
               </a>
             </li>
             <li>
-              <a href="#about" className="transition hover:text-white">
-                About
+              <a href="#faq" className="transition hover:text-white">
+                FAQ
               </a>
             </li>
             <li>

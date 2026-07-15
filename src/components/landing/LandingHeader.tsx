@@ -8,8 +8,9 @@ import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 const links = [
   { href: "#listings", label: "Listings" },
+  { href: "#problem", label: "Why us" },
   { href: "#how", label: "How it works" },
-  { href: "#about", label: "About" },
+  { href: "#faq", label: "FAQ" },
   { href: "#cta", label: "Join" },
 ];
 
