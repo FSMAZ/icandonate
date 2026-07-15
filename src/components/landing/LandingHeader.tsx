@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CountrySelect } from "@/components/CountrySelect";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
@@ -15,6 +15,8 @@ const links = [
 export function LandingHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -25,15 +27,29 @@ export function LandingHeader() {
 
   useEffect(() => {
     if (!open) return;
+
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
     }
+
+    function onPointerDown(e: MouseEvent | TouchEvent) {
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (menuBtnRef.current?.contains(target)) return;
+      setOpen(false);
+    }
+
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown, { passive: true });
+
     return () => {
       document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
     };
   }, [open]);
 
@@ -76,6 +92,7 @@ export function LandingHeader() {
           </Link>
 
           <button
+            ref={menuBtnRef}
             type="button"
             className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
               open
@@ -109,14 +126,17 @@ export function LandingHeader() {
 
       {open && (
         <>
+          {/* Full-screen dim — click anywhere here closes menu */}
           <button
             type="button"
-            aria-label="Close menu overlay"
-            className="hamburger-backdrop fixed inset-0 z-[40] bg-ink/40"
+            aria-label="Close menu"
+            className="hamburger-backdrop fixed inset-0 z-[55] cursor-default border-0 bg-ink/45 p-0"
             onClick={() => setOpen(false)}
           />
+
           <div
-            className="hamburger-panel fixed inset-x-0 top-[4.75rem] z-[50] max-h-[calc(100dvh-4.75rem)] overflow-y-auto overscroll-contain border-t border-border"
+            ref={panelRef}
+            className="hamburger-panel fixed inset-x-0 top-[4.75rem] z-[56] max-h-[min(32rem,calc(100dvh-5.25rem))] overflow-y-auto overscroll-contain border-t border-border sm:max-h-[calc(100dvh-5.5rem)]"
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
