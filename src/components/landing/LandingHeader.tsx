@@ -12,11 +12,17 @@ const links = [
   { href: "/request-school", label: "Request a school" },
 ];
 
+/** Menu open/close animation duration (ms) */
+const MENU_MS = 350;
+
 export function LandingHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const closingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -24,6 +30,31 @@ export function LandingHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (closingTimer.current) {
+      clearTimeout(closingTimer.current);
+      closingTimer.current = null;
+    }
+
+    if (open) {
+      setMounted(true);
+      const id = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setShown(true));
+      });
+      return () => cancelAnimationFrame(id);
+    }
+
+    setShown(false);
+    closingTimer.current = setTimeout(() => {
+      setMounted(false);
+      closingTimer.current = null;
+    }, MENU_MS);
+
+    return () => {
+      if (closingTimer.current) clearTimeout(closingTimer.current);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -56,7 +87,7 @@ export function LandingHeader() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition duration-300 ${
-        scrolled || open
+        scrolled || open || mounted
           ? "border-b border-border bg-surface/95 shadow-[0_10px_30px_-20px_rgba(101,67,33,0.5)] backdrop-blur-xl"
           : "bg-transparent"
       }`}
@@ -94,7 +125,7 @@ export function LandingHeader() {
           <button
             ref={menuBtnRef}
             type="button"
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition duration-300 ${
               open
                 ? "border-wall bg-wall text-sand shadow-md"
                 : "border-border bg-surface text-wall hover:border-brown"
@@ -105,17 +136,17 @@ export function LandingHeader() {
           >
             <div className="flex w-4 flex-col gap-1">
               <span
-                className={`h-0.5 w-full transition duration-300 ${
+                className={`h-0.5 w-full transition duration-300 ease-out ${
                   open ? "translate-y-[6px] rotate-45 bg-sand" : "bg-wall"
                 }`}
               />
               <span
-                className={`h-0.5 w-full transition duration-300 ${
+                className={`h-0.5 w-full transition duration-300 ease-out ${
                   open ? "opacity-0 bg-sand" : "bg-wall"
                 }`}
               />
               <span
-                className={`h-0.5 w-full transition duration-300 ${
+                className={`h-0.5 w-full transition duration-300 ease-out ${
                   open ? "-translate-y-[6px] -rotate-45 bg-sand" : "bg-wall"
                 }`}
               />
@@ -124,19 +155,22 @@ export function LandingHeader() {
         </div>
       </div>
 
-      {open && (
+      {mounted && (
         <>
-          {/* Full-screen dim — click anywhere here closes menu */}
           <button
             type="button"
             aria-label="Close menu"
-            className="hamburger-backdrop fixed inset-0 z-[55] cursor-default border-0 bg-ink/45 p-0"
+            className={`hamburger-backdrop fixed inset-0 z-[55] cursor-default border-0 bg-ink/45 p-0 ${
+              shown ? "is-open" : ""
+            }`}
             onClick={() => setOpen(false)}
           />
 
           <div
             ref={panelRef}
-            className="hamburger-panel fixed inset-x-0 top-[4.75rem] z-[56] max-h-[min(32rem,calc(100dvh-5.25rem))] overflow-y-auto overscroll-contain border-t border-border sm:max-h-[calc(100dvh-5.5rem)]"
+            className={`hamburger-panel fixed inset-x-0 top-[4.75rem] z-[56] max-h-[min(32rem,calc(100dvh-5.25rem))] overflow-y-auto overscroll-contain border-t border-border sm:max-h-[calc(100dvh-5.5rem)] ${
+              shown ? "is-open" : ""
+            }`}
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
@@ -154,7 +188,7 @@ export function LandingHeader() {
                         href={link.href}
                         className="hamburger-link group flex min-h-12 items-center gap-3 rounded-2xl border border-transparent px-4 py-2.5 transition hover:border-border hover:bg-sand/80"
                         onClick={() => setOpen(false)}
-                        style={{ animationDelay: `${i * 45}ms` }}
+                        style={{ transitionDelay: shown ? `${i * 40}ms` : "0ms" }}
                       >
                         <span className="w-7 shrink-0 font-display text-sm font-semibold text-brown">
                           {String(i + 1).padStart(2, "0")}

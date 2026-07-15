@@ -864,46 +864,44 @@ body {
     );
   backdrop-filter: blur(16px);
   box-shadow: 0 24px 48px -24px rgba(101, 67, 33, 0.5);
-  animation: hamburger-panel-in 0.3s var(--ease-smooth) both;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 0.35s var(--ease-smooth),
+    transform 0.35s var(--ease-smooth);
+  pointer-events: none;
+}
+
+.hamburger-panel.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
 .hamburger-backdrop {
-  animation: hamburger-fade-in 0.2s ease both;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-smooth);
+  pointer-events: none;
+}
+
+.hamburger-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .hamburger-link {
-  animation: hamburger-link-in 0.35s var(--ease-smooth) both;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.35s var(--ease-smooth),
+    transform 0.35s var(--ease-smooth),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
-@keyframes hamburger-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes hamburger-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes hamburger-link-in {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.hamburger-panel.is-open .hamburger-link {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -914,6 +912,9 @@ body {
   .hamburger-backdrop,
   .hamburger-link {
     animation: none;
+    transition: none;
     transform: none;
+    opacity: 1;
+    pointer-events: auto;
   }
 }
