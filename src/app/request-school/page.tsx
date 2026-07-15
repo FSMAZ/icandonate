@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -23,6 +24,7 @@ type FormData = z.infer<typeof schema>;
 
 export default function RequestSchoolPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState("");
   const {
@@ -34,27 +36,34 @@ export default function RequestSchoolPage() {
     defaultValues: { board: "", mapLocation: "" },
   });
 
+  const signedIn = status === "authenticated" && !!session?.user;
+
   function goBack() {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
       return;
     }
-    router.push("/");
+    router.push(signedIn ? "/books" : "/");
   }
 
   async function onSubmit(data: FormData) {
     setServerError("");
-    const res = await fetch("/api/school-requests", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setServerError(json.error ?? "Could not submit request");
-      return;
+    try {
+      const res = await fetch("/api/school-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setServerError(json.error ?? "Could not submit request");
+        return;
+      }
+      setDone(true);
+    } catch {
+      setServerError("Could not submit request");
     }
-    setDone(true);
   }
 
   return (
@@ -68,15 +77,17 @@ export default function RequestSchoolPage() {
           <span aria-hidden>←</span>
           Back
         </button>
-        <Link href="/" className="inline-block" aria-label="icandonate home">
+        <Link
+          href={signedIn ? "/dashboard" : "/"}
+          className="inline-block"
+          aria-label="icandonate home"
+        >
           <BrandLogo size="md" />
         </Link>
       </div>
       <div className="mt-8">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-        <h1 className="page-title">
-          Request to add a school
-        </h1>
+        <h1 className="page-title">Request to add a school</h1>
         <p className="brand-sub">
           Tell us the school details. We review requests before adding them to
           the list.
@@ -89,12 +100,31 @@ export default function RequestSchoolPage() {
             Request received
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            Thanks. We will review your school and add it if it fits our
-            local school list.
+            Thanks. We will review your school and add it if it fits our local
+            school list.
           </p>
-          <Link href="/" className="btn-primary mt-5 inline-flex">
-            Back home
-          </Link>
+          {signedIn ? (
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => router.push("/books")}
+                className="btn-primary"
+              >
+                Back to new listing
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/dashboard")}
+                className="btn-secondary"
+              >
+                Dashboard
+              </button>
+            </div>
+          ) : (
+            <Link href="/" className="btn-primary mt-5 inline-flex">
+              Back home
+            </Link>
+          )}
         </div>
       ) : (
         <form
@@ -172,16 +202,6 @@ export default function RequestSchoolPage() {
           <button type="submit" disabled={isSubmitting} className="btn-primary">
             {isSubmitting ? "Submitting…" : "Submit request"}
           </button>
-
-          <p className="text-center text-sm text-ink-muted">
-            <Link href="/signup" className="font-semibold text-wall underline">
-              Sign up
-            </Link>{" "}
-            ·{" "}
-            <Link href="/login" className="font-semibold text-wall underline">
-              Login
-            </Link>
-          </p>
         </form>
       )}
     </main>
