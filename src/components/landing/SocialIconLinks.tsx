@@ -36,7 +36,7 @@ export function SocialIconLinks({
           aria-label={link.label}
           title={link.label}
           onClick={onNavigate}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface text-wall transition hover:-translate-y-0.5 hover:border-brown hover:bg-sand hover:shadow-md"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brown/30 bg-surface text-brown transition hover:-translate-y-0.5 hover:border-wall hover:bg-sand hover:text-wall hover:shadow-md"
         >
           <svg
             viewBox="0 0 24 24"

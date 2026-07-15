@@ -57,18 +57,6 @@ export function LandingHeader() {
           </a>
         </div>
 
-        <nav className="hidden items-center gap-6 lg:flex">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-ink-muted transition hover:text-wall"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
         <div className="flex items-center gap-2">
           <div className="hidden sm:block">
             <CountrySelect compact />
@@ -152,7 +140,7 @@ export function LandingHeader() {
                         onClick={() => setOpen(false)}
                         style={{ animationDelay: `${i * 55}ms` }}
                       >
-                        <span className="font-display text-sm font-semibold text-sand-deep transition group-hover:text-wall">
+                        <span className="font-display text-sm font-semibold text-brown transition group-hover:text-wall">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span className="text-xl font-semibold tracking-tight text-ink transition group-hover:text-wall sm:text-2xl">
@@ -184,26 +172,26 @@ export function LandingHeader() {
                   </div>
                 </div>
 
-                <div className="rounded-[1.5rem] border border-border bg-gradient-to-br from-wall via-brown to-[#3d2814] p-5 text-sand shadow-[0_28px_50px_-28px_rgba(101,67,33,0.7)] sm:p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sand/60">
+                <div className="rounded-[1.5rem] border border-border bg-gradient-to-br from-sand via-surface to-sand-deep p-5 shadow-[0_28px_50px_-28px_rgba(101,67,33,0.45)] sm:p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brown">
                     Connect
                   </p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">
+                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-wall">
                     Follow icandonate
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-sand/75">
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                     Stay close for local school-book updates and community tips.
                   </p>
                   <div className="mt-5">
                     <SocialIconLinks
                       onNavigate={() => setOpen(false)}
-                      className="[&_a]:border-sand/25 [&_a]:bg-sand/10 [&_a]:text-sand [&_a]:hover:border-sand/55 [&_a]:hover:bg-sand/20"
+                      className="[&_a]:border-brown/35 [&_a]:bg-surface [&_a]:text-brown [&_a]:hover:border-wall [&_a]:hover:bg-sand [&_a]:hover:text-wall"
                     />
                   </div>
                   <Link
                     href="/signup"
                     onClick={() => setOpen(false)}
-                    className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-sand px-5 text-sm font-semibold text-wall transition hover:bg-white"
+                    className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-wall px-5 text-sm font-semibold text-sand transition hover:bg-brown"
                   >
                     Create free account
                   </Link>
