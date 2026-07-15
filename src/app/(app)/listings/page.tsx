@@ -445,7 +445,7 @@ export default function ListingsPage() {
               ) : null}
               {!revealed.owner.email && !revealed.owner.phone && (
                 <p className="text-ink-muted">
-                  Continue with Message to coordinate hand‑over.
+                  Continue with Message to coordinate hand-over.
                 </p>
               )}
             </div>

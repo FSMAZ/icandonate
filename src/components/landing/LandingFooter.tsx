@@ -12,7 +12,7 @@ export function LandingFooter() {
             className="mt-3 max-w-sm text-sm leading-relaxed"
             style={{ color: "rgba(243,235,224,0.8)" }}
           >
-            Neighbourhood help: school books first, more community tools coming
+            Local help: school books first, more community tools coming
             soon.
           </p>
         </div>

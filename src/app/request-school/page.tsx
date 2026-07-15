@@ -69,8 +69,8 @@ export default function RequestSchoolPage() {
             Request received
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            Thanks — we will review your school and add it if it fits our
-            neighbourhood list.
+            Thanks. We will review your school and add it if it fits our
+            local school list.
           </p>
           <Link href="/" className="btn-primary mt-5 inline-flex">
             Back home

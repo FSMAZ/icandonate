@@ -9,7 +9,7 @@ const steps = [
   {
     n: "01",
     title: "Create your account",
-    body: "Name, email, phone. One signup for neighbourhood help.",
+    body: "Name, email, phone. One signup for local school-book help.",
   },
   {
     n: "02",
@@ -224,7 +224,7 @@ export default function LandingPage() {
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-sm text-sand/80 sm:text-base">
                   Create an account in under a minute. Premium experience,
-                  neighbourhood purpose.
+                  local purpose.
                 </p>
                 <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                   <Link

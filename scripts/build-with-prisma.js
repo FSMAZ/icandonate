@@ -15,7 +15,7 @@ const hasDatabaseUrl = Boolean(process.env.DATABASE_URL?.trim());
 
 if (!hasDatabaseUrl) {
   console.warn(
-    "DATABASE_URL not set — skipping prisma migrate. Using a placeholder so `next build` can finish. Add DATABASE_URL + DIRECT_URL on Vercel before going live."
+    "DATABASE_URL not set: skipping prisma migrate. Using a placeholder so `next build` can finish. Add DATABASE_URL + DIRECT_URL on Vercel before going live."
   );
   process.env.DATABASE_URL = PLACEHOLDER;
   process.env.DIRECT_URL = PLACEHOLDER;

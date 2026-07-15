@@ -49,7 +49,7 @@ export async function sendAppEmail({
     return { sent: true };
   }
 
-  console.info("[icandonate email — configure RESEND_API_KEY to send]", {
+  console.info("[icandonate email: configure RESEND_API_KEY to send]", {
     to,
     subject,
   });

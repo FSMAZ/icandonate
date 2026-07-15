@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "icandonate",
-  description: "Neighbourhood help: school books, blood donation, and NGOs.",
+  description: "Local help: school books, blood donation, and NGOs.",
   icons: {
     icon: "/favicon.png",
     apple: "/favicon.png",
