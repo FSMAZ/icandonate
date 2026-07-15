@@ -94,7 +94,7 @@ export function LandingFooter() {
           className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6"
           style={{ color: "rgba(243,235,224,0.65)" }}
         >
-          <p>icandonate.com</p>
+          <p>Sharing is Caring in Real</p>
           <p>© {new Date().getFullYear()} icandonate. Built for local trust.</p>
         </div>
       </div>
