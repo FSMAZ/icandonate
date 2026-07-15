@@ -102,18 +102,14 @@ export default function LandingPage() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:pb-24">
           <div className="fade-up max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-moss">
-              Sharing is Caring in Real
+              Sharing is Caring. Verified. Trusted. Local.
             </p>
             <h1 className="mt-5 font-display text-display-xl font-semibold text-wall">
-              icandonate
+              Give books a second life.
             </h1>
-            <p className="mt-4 text-display-sm font-semibold text-brown">
-              Share school books with{" "}
-              <span className="text-moss">neighbours</span>, not strangers online.
-            </p>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-              A quiet, privacy-first marketplace for local families. Free or
-              priced textbooks, school by school.
+              Buy, sell, or donate used books with verified local community. Save
+              money, reduce waste, and help another person succeed.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link

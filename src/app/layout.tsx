@@ -20,7 +20,8 @@ const bricolageGrotesque = Bricolage_Grotesque({
 
 export const metadata: Metadata = {
   title: "icandonate",
-  description: "Local help: school books, blood donation, and NGOs.",
+  description:
+    "Buy, sell, or donate used books with verified local community. Save money, reduce waste, and help another person succeed.",
   icons: {
     icon: "/favicon.png",
     apple: "/favicon.png",

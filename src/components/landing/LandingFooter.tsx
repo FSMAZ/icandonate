@@ -12,8 +12,7 @@ export function LandingFooter() {
             className="mt-3 max-w-sm text-sm leading-relaxed"
             style={{ color: "rgba(243,235,224,0.8)" }}
           >
-            Local help: school books first, more community tools coming
-            soon.
+            Local help: used books first, more community tools coming soon.
           </p>
         </div>
 
@@ -89,7 +88,7 @@ export function LandingFooter() {
           className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6"
           style={{ color: "rgba(243,235,224,0.65)" }}
         >
-          <p>Sharing is Caring in Real</p>
+          <p>Sharing is Caring. Verified. Trusted. Local.</p>
           <p>© {new Date().getFullYear()} icandonate. Built for local trust.</p>
         </div>
       </div>

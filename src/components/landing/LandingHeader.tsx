@@ -244,7 +244,7 @@ export function LandingHeader() {
                     Follow icandonate
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                    Stay close for local school-book updates and community tips.
+                    Stay close for local book updates and community tips.
                   </p>
                   <div className="mt-5">
                     <SocialIconLinks onNavigate={() => setOpen(false)} />

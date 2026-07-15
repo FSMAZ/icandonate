@@ -563,7 +563,7 @@ export function AnimatedBookshelf({ compact = false }: { compact?: boolean }) {
           <ShelfPlank />
 
           <p className="mt-3 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-sand/65">
-            School books · shared next door
+            Books · shared next door
           </p>
         </div>
       </div>

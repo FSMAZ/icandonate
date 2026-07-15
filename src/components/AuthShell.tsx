@@ -26,7 +26,7 @@ export function AuthShell({
             <BrandLogo size="lg" onDark priority />
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-sand/75">
-            Local help: school books first, privacy by default.
+            Local help: used books first, privacy by default.
           </p>
         </div>
 

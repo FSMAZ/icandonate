@@ -95,7 +95,7 @@ function chunkIntoColumns(items: PortalListing[], cols: number) {
 }
 
 function ListingCard({ listing }: { listing: PortalListing }) {
-  const detail = listing.booksDetail.split("\n")[0]?.trim() || "School books";
+  const detail = listing.booksDetail.split("\n")[0]?.trim() || "Books";
   return (
     <article className="listings-portal-card group shrink-0 rounded-2xl border border-border/70 bg-gradient-to-br from-surface via-surface to-sand/40 px-3.5 py-3 shadow-[0_12px_28px_-18px_rgba(101,67,33,0.55)] transition duration-300 hover:border-moss/50 hover:shadow-[0_18px_36px_-18px_rgba(101,67,33,0.55)]">
       <div className="flex items-center justify-between gap-2">
@@ -224,11 +224,11 @@ export function ListingsPortal() {
                 Live listings
               </p>
               <h2 className="mt-2 text-display-lg font-semibold text-wall">
-                School books moving now
+                Books moving now
               </h2>
               <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-                A peek at random posts from local schools. Sign up to contact
-                and chat.
+                A peek at random posts from the local community. Sign up to
+                contact and chat.
               </p>
             </div>
             <Link

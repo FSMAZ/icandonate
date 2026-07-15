@@ -232,7 +232,7 @@ export default function BooksPage() {
         </Link>
         <div className="mt-4 mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
         <h1 className="page-title">
-          School books
+          Books
         </h1>
         <p className="brand-sub">
           {listingType === "sell"

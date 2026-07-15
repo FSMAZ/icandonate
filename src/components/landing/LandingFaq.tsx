@@ -4,12 +4,12 @@ import { useState } from "react";
 
 const FAQS = [
   {
-    q: "Is icandonate only for school books?",
+    q: "Is icandonate only for books?",
     a: "Books are live today. Blood donation and NGO tools are planned next. One account will cover each local help category as we open them.",
   },
   {
     q: "Will my full address show on the public feed?",
-    a: "No. Listings show school, class, and book details. Home address is never published on the public feed.",
+    a: "No. Listings show area, class, and book details. Home address is never published on the public feed.",
   },
   {
     q: "How does Contact work?",

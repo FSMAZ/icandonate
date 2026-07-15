@@ -193,7 +193,7 @@ export default function DashboardPage() {
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <Link href="/books" className="panel block transition hover:-translate-y-0.5 hover:border-brown">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-bold text-ink">School books</p>
+              <p className="font-bold text-ink">Books</p>
               <span className="badge-live">Open</span>
             </div>
             <p className="mt-1 text-sm text-ink-muted">
