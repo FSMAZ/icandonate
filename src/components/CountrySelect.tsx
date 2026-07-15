@@ -108,15 +108,15 @@ export function CountrySelect({
         aria-expanded={open}
         aria-label={`Country: ${selected.name}`}
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface font-semibold text-ink transition hover:border-brown hover:shadow-md ${
+        className={`inline-flex items-center justify-center gap-1.5 border border-border bg-surface font-semibold text-ink transition hover:border-brown hover:shadow-md ${
           compact
-            ? "h-10 min-h-10 px-2 text-xs sm:h-10 sm:px-2.5 sm:text-xs"
-            : "min-h-11 px-3 text-sm"
+            ? "h-10 min-h-10 rounded-xl px-3 text-sm"
+            : "min-h-11 rounded-xl px-3 text-sm"
         }`}
       >
         <FlagImg code={selected.code} name={selected.name} />
         {compact ? (
-          <span className="hidden leading-none sm:inline">{selected.code}</span>
+          <span className="leading-none">{selected.code}</span>
         ) : (
           <span className="max-w-[7.5rem] truncate leading-none">
             {selected.name}
