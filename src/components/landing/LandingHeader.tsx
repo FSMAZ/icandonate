@@ -92,8 +92,8 @@ export function LandingHeader() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-[70] transition duration-300 ${
-        scrolled || open || mounted
+      className={`fixed inset-x-0 top-0 z-50 transition duration-300 ${
+        scrolled
           ? "border-b border-border bg-surface/95 shadow-[0_10px_30px_-20px_rgba(101,67,33,0.5)] backdrop-blur-xl"
           : "bg-transparent"
       }`}
@@ -131,31 +131,15 @@ export function LandingHeader() {
           <button
             ref={menuBtnRef}
             type="button"
-            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition duration-300 ${
-              open
-                ? "border-wall bg-wall text-sand shadow-md"
-                : "border-border bg-surface text-wall hover:border-brown"
-            }`}
-            aria-label={open ? "Close menu" : "Open menu"}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-wall transition duration-300 hover:border-brown"
+            aria-label="Open menu"
             aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => setOpen(true)}
           >
             <div className="flex w-4 flex-col gap-1">
-              <span
-                className={`h-0.5 w-full transition duration-300 ease-out ${
-                  open ? "translate-y-[6px] rotate-45 bg-sand" : "bg-wall"
-                }`}
-              />
-              <span
-                className={`h-0.5 w-full transition duration-300 ease-out ${
-                  open ? "opacity-0 bg-sand" : "bg-wall"
-                }`}
-              />
-              <span
-                className={`h-0.5 w-full transition duration-300 ease-out ${
-                  open ? "-translate-y-[6px] -rotate-45 bg-sand" : "bg-wall"
-                }`}
-              />
+              <span className="h-0.5 w-full bg-wall" />
+              <span className="h-0.5 w-full bg-wall" />
+              <span className="h-0.5 w-full bg-wall" />
             </div>
           </button>
         </div>
@@ -168,7 +152,7 @@ export function LandingHeader() {
             <button
               type="button"
               aria-label="Close menu"
-              className={`hamburger-backdrop fixed inset-0 z-[55] cursor-default border-0 bg-ink/40 p-0 ${
+              className={`hamburger-backdrop fixed inset-0 z-[80] cursor-default border-0 bg-ink/45 p-0 ${
                 shown ? "is-open" : ""
               }`}
               onClick={() => setOpen(false)}
@@ -176,18 +160,39 @@ export function LandingHeader() {
 
             <div
               ref={panelRef}
-              className={`hamburger-panel fixed bottom-0 right-0 top-0 z-[56] flex w-[min(22rem,100vw)] flex-col overflow-y-auto overscroll-contain border-l border-border sm:w-[24rem] ${
+              className={`hamburger-panel fixed inset-y-0 right-0 z-[90] flex w-[min(22rem,100vw)] flex-col overflow-y-auto overscroll-contain border-l border-border sm:w-[24rem] ${
                 shown ? "is-open" : ""
               }`}
               role="dialog"
               aria-modal="true"
               aria-label="Site menu"
             >
-              <div className="flex min-h-full flex-col px-5 pb-8 pt-[5.25rem] sm:px-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss">
-                  Menu
-                </p>
-                <nav className="mt-4 flex flex-col gap-1">
+              <div className="flex min-h-full flex-col px-5 pb-8 pt-5 sm:px-6 sm:pt-6">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss">
+                    Menu
+                  </p>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-wall transition hover:border-brown hover:bg-sand"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      aria-hidden
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <nav className="mt-5 flex flex-col gap-1">
                   {links.map((link, i) => (
                     <a
                       key={link.href}
