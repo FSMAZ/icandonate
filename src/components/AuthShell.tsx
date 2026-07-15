@@ -26,17 +26,13 @@ export function AuthShell({
             <BrandLogo size="lg" onDark priority />
           </Link>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-sand/75">
-            Local help: used books first, privacy by default.
+            Sharing is Caring. Verified. Trusted. Local.
           </p>
         </div>
 
         <div className="auth-visual-shelf mx-auto w-full min-h-0 flex-1 overflow-hidden py-4">
           <AnimatedBookshelf compact />
         </div>
-
-        <p className="shrink-0 text-xs tracking-wide text-sand/55">
-          Premium local product · Wall & moss theme
-        </p>
       </aside>
 
       <section className="auth-form">

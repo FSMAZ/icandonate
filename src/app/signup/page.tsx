@@ -65,8 +65,8 @@ export default function SignupPage() {
 
   return (
     <AuthShell
-      title="Join icandonate"
-      subtitle="Sign up with Google or email in under a minute."
+      title="Join a Community That Cares"
+      subtitle="Connect with verified people, support meaningful causes, and make a real impact through trusted giving"
     >
       <GoogleSignInButton label="Sign up with Google" />
       <AuthDivider />

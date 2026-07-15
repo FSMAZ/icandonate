@@ -106,7 +106,7 @@ function LoginForm() {
   }
 
   return (
-    <AuthShell title="Welcome back" subtitle="Login with Google or email.">
+    <AuthShell title="Continue Making a Difference" subtitle="Login with Google or email.">
       {verify === "sent" && (
         <p className="mb-4 rounded-xl border border-moss bg-sand-deep px-3 py-2 text-sm text-moss">
           Check your email and click the verification link, then log in.
