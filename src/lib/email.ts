@@ -6,7 +6,7 @@ export function createEmailVerifyToken() {
 
 export function normalizePakistanPhone(input: string): string | null {
   const raw = input.replace(/[\s-]/g, "").trim();
-  let digits = raw.startsWith("+92")
+  const digits = raw.startsWith("+92")
     ? raw.slice(3)
     : raw.startsWith("92") && raw.length >= 12
       ? raw.slice(2)
