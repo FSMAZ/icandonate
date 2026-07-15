@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { CountrySelect } from "@/components/CountrySelect";
 
 const links = [
   { href: "#browse", label: "Browse" },
@@ -29,20 +31,18 @@ export function LandingHeader() {
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           <a
             href="#top"
-            className="text-xl font-bold tracking-tight text-wall sm:text-2xl"
+            className="inline-flex items-center"
+            aria-label="icandonate home"
           >
-            icandonate
+            <BrandLogo size="sm" priority />
           </a>
-          <span className="hidden rounded-full border border-border bg-sand px-3 py-1 text-[11px] font-semibold text-moss sm:inline-flex">
-            Books · Live
-          </span>
         </div>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {links.map((link) => (
             <a
               key={link.href}
@@ -55,6 +55,7 @@ export function LandingHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <CountrySelect compact />
           <Link
             href="/login"
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md"
@@ -75,25 +76,28 @@ export function LandingHeader() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface md:hidden"
-          aria-label="Menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <div className="flex w-5 flex-col gap-1.5">
-            <span
-              className={`h-0.5 w-full bg-wall transition ${open ? "translate-y-2 rotate-45" : ""}`}
-            />
-            <span
-              className={`h-0.5 w-full bg-wall transition ${open ? "opacity-0" : ""}`}
-            />
-            <span
-              className={`h-0.5 w-full bg-wall transition ${open ? "-translate-y-2 -rotate-45" : ""}`}
-            />
-          </div>
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <CountrySelect compact />
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface"
+            aria-label="Menu"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <div className="flex w-5 flex-col gap-1.5">
+              <span
+                className={`h-0.5 w-full bg-wall transition ${open ? "translate-y-2 rotate-45" : ""}`}
+              />
+              <span
+                className={`h-0.5 w-full bg-wall transition ${open ? "opacity-0" : ""}`}
+              />
+              <span
+                className={`h-0.5 w-full bg-wall transition ${open ? "-translate-y-2 -rotate-45" : ""}`}
+              />
+            </div>
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -110,10 +114,18 @@ export function LandingHeader() {
               </a>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <Link href="/login" className="btn-secondary text-sm" onClick={() => setOpen(false)}>
+              <Link
+                href="/login"
+                className="btn-secondary text-sm"
+                onClick={() => setOpen(false)}
+              >
                 Login
               </Link>
-              <Link href="/signup" className="btn-primary text-sm" onClick={() => setOpen(false)}>
+              <Link
+                href="/signup"
+                className="btn-primary text-sm"
+                onClick={() => setOpen(false)}
+              >
                 Sign up
               </Link>
             </div>

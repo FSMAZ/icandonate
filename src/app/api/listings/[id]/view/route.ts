@@ -6,8 +6,8 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 /**
- * Contact intent: log the view and return the listing owner's phone + email
- * so the viewer can see them before opening chat.
+ * Contact intent: log the view and return owner details
+ * according to the owner's contactPriority setting.
  */
 export async function POST(
   _request: Request,
@@ -28,18 +28,24 @@ export async function POST(
         id: true,
         userId: true,
         status: true,
+        expiresAt: true,
         user: {
           select: {
             id: true,
             name: true,
             email: true,
             phone: true,
+            contactPriority: true,
           },
         },
       },
     });
 
-    if (!listing || listing.status !== "active") {
+    if (
+      !listing ||
+      listing.status !== "active" ||
+      (listing.expiresAt && listing.expiresAt.getTime() <= Date.now())
+    ) {
       return NextResponse.json({ error: "Listing not found" }, { status: 404 });
     }
 
@@ -66,14 +72,19 @@ export async function POST(
       },
     });
 
+    const priority = listing.user.contactPriority || "message_only";
+    const showEmail = priority === "show_email";
+    const showPhone = priority === "show_phone";
+
     return NextResponse.json({
       view,
       ownerId: listing.user.id,
       listingId: listing.id,
+      contactPriority: priority,
       owner: {
         name: listing.user.name,
-        email: listing.user.email,
-        phone: listing.user.phone || null,
+        email: showEmail ? listing.user.email : null,
+        phone: showPhone ? listing.user.phone || null : null,
       },
     });
   } catch (error) {

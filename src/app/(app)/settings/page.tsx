@@ -5,12 +5,23 @@ import { signOut } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { CONTACT_PRIORITIES, EMAIL_FREQUENCIES } from "@/lib/config";
+
+function nationalFromStored(phone: string) {
+  const raw = phone.replace(/[\s-]/g, "");
+  if (raw.startsWith("+92")) return raw.slice(3);
+  if (raw.startsWith("92") && raw.length >= 12) return raw.slice(2);
+  if (raw.startsWith("0")) return raw.slice(1);
+  return raw;
+}
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   phone: z
     .string()
-    .regex(/^03\d{9}$/, "Phone must be Pakistani format: 03XXXXXXXXX"),
+    .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
+  emailFrequency: z.enum(["daily", "weekly"]),
+  contactPriority: z.enum(["message_only", "show_email", "show_phone"]),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
@@ -29,6 +40,10 @@ export default function SettingsPage() {
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
+    defaultValues: {
+      emailFrequency: "weekly",
+      contactPriority: "message_only",
+    },
   });
 
   useEffect(() => {
@@ -43,7 +58,9 @@ export default function SettingsPage() {
         setEmail(json.user.email);
         reset({
           name: json.user.name,
-          phone: json.user.phone,
+          phone: nationalFromStored(json.user.phone || ""),
+          emailFrequency: json.user.emailFrequency || "weekly",
+          contactPriority: json.user.contactPriority || "message_only",
         });
       } catch {
         setError("Failed to load settings");
@@ -67,7 +84,7 @@ export default function SettingsPage() {
       setError(json.error ?? "Could not save");
       return;
     }
-    setMessage("Profile updated.");
+    setMessage("Settings updated.");
   }
 
   async function deleteAccount() {
@@ -100,7 +117,7 @@ export default function SettingsPage() {
         <h1 className="font-display text-3xl font-semibold text-wall">
           Settings
         </h1>
-        <p className="brand-sub">Update your profile details.</p>
+        <p className="brand-sub">Profile, email, and contact preferences.</p>
       </div>
 
       {loading ? (
@@ -133,11 +150,74 @@ export default function SettingsPage() {
 
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">Phone</span>
-            <input {...register("phone")} className="input" type="tel" />
+            <div className="flex gap-2">
+              <div
+                className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl border border-border bg-sand-deep px-3 text-sm font-semibold text-ink"
+                aria-hidden
+              >
+                <span className="text-base">🇵🇰</span>
+                <span>+92</span>
+              </div>
+              <input
+                {...register("phone")}
+                className="input"
+                type="tel"
+                placeholder="3XXXXXXXXX"
+                inputMode="numeric"
+              />
+            </div>
             {errors.phone && (
               <span className="error-text">{errors.phone.message}</span>
             )}
           </label>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="label-text">Email frequency</legend>
+            <p className="text-xs text-ink-soft">
+              How often you want update emails from icandonate.
+            </p>
+            <div className="mt-1 flex flex-col gap-2">
+              {EMAIL_FREQUENCIES.map((opt) => (
+                <label key={opt.value} className="choice">
+                  <input
+                    type="radio"
+                    value={opt.value}
+                    {...register("emailFrequency")}
+                  />
+                  <span className="font-medium">{opt.label}</span>
+                </label>
+              ))}
+            </div>
+            {errors.emailFrequency && (
+              <span className="error-text">
+                {errors.emailFrequency.message}
+              </span>
+            )}
+          </fieldset>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="label-text">Contact priority</legend>
+            <p className="text-xs text-ink-soft">
+              What neighbours see when they tap Contact on your listing.
+            </p>
+            <div className="mt-1 flex flex-col gap-2">
+              {CONTACT_PRIORITIES.map((opt) => (
+                <label key={opt.value} className="choice">
+                  <input
+                    type="radio"
+                    value={opt.value}
+                    {...register("contactPriority")}
+                  />
+                  <span className="font-medium">{opt.label}</span>
+                </label>
+              ))}
+            </div>
+            {errors.contactPriority && (
+              <span className="error-text">
+                {errors.contactPriority.message}
+              </span>
+            )}
+          </fieldset>
 
           {message && <p className="text-sm text-moss">{message}</p>}
           {error && (
@@ -162,8 +242,7 @@ export default function SettingsPage() {
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
           Soft-delete: your listings are marked removed and login is blocked.
-          Message rows stay for history integrity. Hard-delete is a pre-launch
-          product decision.
+          Message rows stay for history integrity.
         </p>
         <button
           type="button"

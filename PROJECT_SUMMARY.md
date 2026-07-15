@@ -1,8 +1,13 @@
-# icandonate - Project Summary (Final)
+# icandonate — Project Summary
 
-**Product:** Neighbourhood help platform for **Pakistan → Malir Cantt**  
-**First vertical:** School book buy/sell (Blood Donation & NGO - Coming Soon)  
-**Stack:** Next.js 14 App Router · TypeScript · Tailwind · Prisma (SQLite, Postgres-ready) · next-auth (Credentials + bcrypt) · Zod + React Hook Form  
+**Product:** Neighbourhood school-book sharing (Pakistan · Malir / APSACS network)  
+**Tagline:** Sharing is Caring is Real  
+**Live:** https://icandonate-3v6k-lime.vercel.app/  
+**Repo:** https://github.com/LoopVerses/icandonate  
+
+**Stack:** Next.js 14 App Router · TypeScript · Tailwind · Prisma + Supabase Postgres · next-auth (Credentials + Google) · Zod + React Hook Form · Resend (optional email)
+
+**No AI/LLM** in this product (by design).
 
 ---
 
@@ -10,49 +15,71 @@
 
 | Token | Hex | Role |
 |-------|-----|------|
-| Wall | `#654321` | Brand, primary surfaces, hero wood |
-| Dark Brown | `#6B492B` | Hover / secondary wood |
-| Moss | `#6E5E2C` | Live accents, primary CTAs |
+| Wall | `#654321` | Brand, primary CTA / surfaces |
+| Brown | `#6B492B` | Secondary wood / hover |
+| Moss | `#6E5E2C` | Accents / success CTAs |
 | Sand | warm parchment | Page atmosphere |
 
-Fonts: **Fraunces** (display) + **Karla** (UI)
+Fonts: **Arial** (UI). Logo: `public/images/Logo_icandonate_main.png` via `BrandLogo`. Favicon: `public/favicon.png`.
 
 ---
 
 ## What shipped
 
 ### Public
-- Premium **landing** with sticky header, Login / Sign up CTAs
-- **Animated wooden bookshelf** (two shelves, falling books with bounce, gloss, dust, stacked accents)
-- Sections: Browse · Promo · How it works · About / privacy · Final CTA · Footer
+- Landing with sticky header, country selector (default Pakistan), Login / Sign up
+- Hero line: **Sharing is Caring is Real** (no “Books Live” badge)
+- Footer: explore links, **Request a school**, social placeholders (`SOCIAL_LINKS` in config — replace with final URLs)
+- **`/request-school`** — request to add a school (name, address, map, board, classes)
 
 ### Auth
-- Elite **split-panel Login & Signup** (bookshelf visual + form)
-- Credentials auth, bcrypt hashing, session includes `id` / name / email
+- Credentials + **Google** OAuth
+- Signup: 🇵🇰 **+92** phone field; welcome popup → **verify email** link
+- Unverified email accounts cannot log in until they click the link
+- Google users auto-marked verified
 - Soft-deleted accounts (`deletedAt`) cannot log in
+- Email: `RESEND_API_KEY` + `EMAIL_FROM` (without key, verify link shown in signup popup for local/dev)
 
 ### App (post-login)
-- **App nav:** Dashboard · Messages · Books · Hub · Settings · Logout + **notification bell**
-- **`/home`** - Blood / NGO / Book Selling hub cards
-- **`/books`** - Buy/Sell wizard (schools from config, address private)
-- **`/books/feed`** - Active listings; **Contact** opens chat after view log
-- **`/dashboard`** - Premium hero + stats (views/contacts) + people list + Message
-- **`/messages`** - Thread list + bubbles; **5s polling** (swap to websockets later)
-- **`/settings`** - Edit name/phone/address; soft-delete account
-- Privacy flag: `REVEAL_CONTACT_IN_LIST = false` in `src/lib/config.ts`
+- Nav: **Dashboard · Listings · Messages · Settings**
+- **`/dashboard`** — Welcome greeting (no Assalam); listing stats; **Mark sold / Mark donated**; delete listing
+- **`/listings`** — OLX-style feed + filters; Contact respects owner **contact priority**; Message after contact
+- **`/books`** — Buy/Sell wizard; school list; respect / donate message; listings **expire after 30 days**
+- **`/messages`** — Threads + polling
+- **`/settings`** — name, +92 phone, **email frequency** (daily/weekly), **contact priority** (message only / show email / show phone), soft-delete account
 
-### Data (Prisma)
-`User` · `Listing` · `ListingView` · `Message`  
-SQLite file: `prisma/dev.db` - swap `DATABASE_URL` for Postgres later.
+### Schools (config)
+APSACS South / North / Cambridge / West / Gul Mohar / Degree College · Fazaia · F.G Public · Foundation Public (Malir) · Beaconhouse (Malir) · The Next School (Malir)
+
+### Data (Prisma · Postgres)
+`User` (verify + prefs) · `Listing` (`expiresAt`, status: active/sold/donated/expired/removed) · `ListingView` · `Message` · `SchoolRequest`
 
 ---
 
 ## Core user flow
 
-1. Land on `/` → Sign up / Login  
-2. Dashboard → create book listing → appear on feed  
-3. Another user **Contact** → chat thread + owner gets **unread badge**  
-4. Owner sees accurate **views / contacts** on dashboard  
+1. `/` → Sign up → welcome popup → verify email → Login  
+2. Dashboard → New listing → appears on Listings (30-day life)  
+3. Neighbour Contact → details by owner preference → Message  
+4. Owner marks **Sold** or **Donated**, or listing auto-expires  
+
+---
+
+## Env (local + Vercel)
+
+```
+DATABASE_URL=…          # Supabase pooler :6543
+DIRECT_URL=…            # Session/migrations :5432
+NEXTAUTH_URL=…          # Production URL on Vercel
+NEXTAUTH_SECRET=…
+GOOGLE_CLIENT_ID=…      # optional but recommended
+GOOGLE_CLIENT_SECRET=…
+RESEND_API_KEY=…        # optional — real verify emails
+EMAIL_FROM=icandonate <onboarding@resend.dev>
+```
+
+Google redirect: `{NEXTAUTH_URL}/api/auth/callback/google`  
+See `.env.example`. **Never commit `.env`.**
 
 ---
 
@@ -60,23 +87,21 @@ SQLite file: `prisma/dev.db` - swap `DATABASE_URL` for Postgres later.
 
 ```bash
 npm install
-npx prisma migrate dev
+npx prisma migrate deploy
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)  
-Env: `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET` (see `.env`)
+Open [http://localhost:3000](http://localhost:3000)
 
 ---
 
-## Pre-launch notes
+## Still open / next
 
-1. Replace placeholder **school names** in `MALIR_CANTT_SCHOOLS`
-2. Decide **hard-delete** vs keep soft-delete before real users
-3. Keep `REVEAL_CONTACT_IN_LIST` false unless legal/UX sign-off
-4. Replace message polling with websockets/Pusher if usage grows
-5. No AI/LLM calls in this codebase (by design)
+1. Paste final **social profile URLs** into `SOCIAL_LINKS`
+2. Production: verify a domain on Resend for reliable signup emails
+3. Soft-delete policy review before hard-delete
+4. Message polling → websockets/Pusher if scale needs it
 
 ---
 
-*Finalized as the Phase 1-2 foundation: landing, auth, books, chat, dashboard, notifications.*
+*Updated Jul 2026 — product task batch: schools, email verify, settings prefs, sold/donated, 30-day expiry, request-school, favicon, branding copy.*

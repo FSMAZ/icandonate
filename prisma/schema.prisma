@@ -1,5 +1,4 @@
 // Prisma schema — Postgres (Supabase) for local + Vercel.
-// DATABASE_URL = transaction pooler (6543); DIRECT_URL = session pooler (5432) for migrations.
 
 generator client {
   provider = "prisma-client-js"
@@ -12,39 +11,46 @@ datasource db {
 }
 
 model User {
-  id               String    @id @default(cuid())
-  name             String
-  email            String    @unique
-  phone            String    @default("")
-  address          String    @default("")
-  passwordHash     String?
-  image            String?
-  deletedAt        DateTime?
-  createdAt        DateTime  @default(now())
-  listings         Listing[]
-  messagesSent     Message[] @relation("sender")
-  messagesReceived Message[] @relation("receiver")
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  phone              String    @default("")
+  address            String    @default("")
+  passwordHash       String?
+  image              String?
+  emailVerifiedAt    DateTime?
+  emailVerifyToken   String?
+  emailVerifyExpires DateTime?
+  emailFrequency     String    @default("weekly") // daily | weekly
+  contactPriority    String    @default("message_only") // message_only | show_email | show_phone
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  listings           Listing[]
+  messagesSent       Message[] @relation("sender")
+  messagesReceived   Message[] @relation("receiver")
+  schoolRequests     SchoolRequest[]
 }
 
 model Listing {
-  id          String        @id @default(cuid())
-  userId      String
-  user        User          @relation(fields: [userId], references: [id])
-  type        String // "buy" | "sell"
-  priceType   String? // sell: "free" | "priced"; buy: "free" | "priced" | "either" (legacy: half_price)
-  priceAmount Int? // PKR amount when priceType = "priced"
-  city        String        @default("Malir Cantt")
-  school      String // one of the 10 fixed schools
-  grade       String        @default("") // e.g. Class 6, O Levels
-  booksDetail String        @default("") // which books / what is needed or offered
-  condition   String? // sell only: "like_new" | "good" | "fair"
-  notes       String        @default("") // extra details
-  meetupMethod String       @default("school") // school | pickup | deliver
-  address     String        @default("") // legacy; not collected as home address anymore
-  status      String        @default("active") // active | fulfilled | removed
-  createdAt   DateTime      @default(now())
-  views       ListingView[]
-  messages    Message[]
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id])
+  type         String // "buy" | "sell"
+  priceType    String?
+  priceAmount  Int?
+  city         String        @default("Malir Cantt")
+  school       String
+  grade        String        @default("")
+  booksDetail  String        @default("")
+  condition    String?
+  notes        String        @default("")
+  meetupMethod String        @default("school")
+  address      String        @default("")
+  status       String        @default("active") // active | sold | donated | fulfilled | removed | expired
+  createdAt    DateTime      @default(now())
+  expiresAt    DateTime?
+  views        ListingView[]
+  messages     Message[]
 }
 
 model ListingView {
@@ -68,4 +74,17 @@ model Message {
   content    String
   read       Boolean  @default(false)
   createdAt  DateTime @default(now())
+}
+
+model SchoolRequest {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  schoolName   String
+  address      String
+  mapLocation  String   @default("")
+  board        String
+  classesOffered String
+  status       String   @default("pending") // pending | approved | rejected
+  createdAt    DateTime @default(now())
 }

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -19,7 +18,7 @@ const signupSchema = z
     email: z.string().email("Valid email required"),
     phone: z
       .string()
-      .regex(/^03\d{9}$/, "Phone must be Pakistani format: 03XXXXXXXXX"),
+      .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
     password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string(),
   })
@@ -33,6 +32,9 @@ type SignupForm = z.infer<typeof signupSchema>;
 export default function SignupPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState("");
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [signedEmail, setSignedEmail] = useState("");
+  const [devVerifyUrl, setDevVerifyUrl] = useState("");
   const {
     register,
     handleSubmit,
@@ -56,21 +58,9 @@ export default function SignupPage() {
       return;
     }
 
-    // Auto-login after signup for smoother UX
-    const login = await signIn("credentials", {
-      email: data.email.toLowerCase().trim(),
-      password: data.password,
-      redirect: false,
-      callbackUrl: "/dashboard",
-    });
-
-    if (login?.ok) {
-      router.replace("/dashboard");
-      router.refresh();
-      return;
-    }
-
-    router.push("/login?registered=1");
+    setSignedEmail(data.email.toLowerCase().trim());
+    setDevVerifyUrl(json.verifyUrl ?? "");
+    setWelcomeOpen(true);
   }
 
   return (
@@ -102,13 +92,26 @@ export default function SignupPage() {
         </Field>
 
         <Field label="Phone" error={errors.phone?.message}>
-          <input
-            {...register("phone")}
-            type="tel"
-            className="input"
-            placeholder="Phone number (03XXXXXXXXX)"
-            autoComplete="tel"
-          />
+          <div className="flex gap-2">
+            <div
+              className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl border border-border bg-sand-deep px-3 text-sm font-semibold text-ink"
+              aria-hidden
+            >
+              <span className="text-base">🇵🇰</span>
+              <span>+92</span>
+            </div>
+            <input
+              {...register("phone")}
+              type="tel"
+              className="input"
+              placeholder="3XXXXXXXXX"
+              autoComplete="tel-national"
+              inputMode="numeric"
+            />
+          </div>
+          <span className="text-xs text-ink-soft">
+            Pakistan only · enter mobile without leading 0
+          </span>
         </Field>
 
         <Field label="Password" error={errors.password?.message}>
@@ -137,21 +140,52 @@ export default function SignupPage() {
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="btn-primary mt-1"
-        >
+        <button type="submit" disabled={isSubmitting} className="btn-primary">
           {isSubmitting ? "Creating account…" : "Create account"}
         </button>
+
+        <p className="text-center text-sm text-ink-muted">
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-wall underline">
+            Login
+          </Link>
+        </p>
       </form>
 
-      <p className="mt-5 text-center text-sm text-ink-muted">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-wall underline">
-          Login
-        </Link>
-      </p>
+      {welcomeOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-xl">
+            <h2 className="text-xl font-bold tracking-tight text-wall">
+              Welcome to icandonate
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              We sent a verification link to{" "}
+              <span className="font-semibold text-ink">{signedEmail}</span>.
+              Please check your email and click the link to activate your
+              account, then log in.
+            </p>
+            {devVerifyUrl && (
+              <p className="mt-3 break-all rounded-xl bg-sand-deep px-3 py-2 text-xs text-ink-muted">
+                Dev verify link:{" "}
+                <a href={devVerifyUrl} className="text-wall underline">
+                  {devVerifyUrl}
+                </a>
+              </p>
+            )}
+            <button
+              type="button"
+              className="btn-primary mt-5 w-full"
+              onClick={() => router.replace("/login?verify=sent")}
+            >
+              Go to login
+            </button>
+          </div>
+        </div>
+      )}
     </AuthShell>
   );
 }

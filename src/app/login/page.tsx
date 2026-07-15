@@ -29,6 +29,8 @@ const ERROR_MAP: Record<string, string> = {
   Configuration:
     "Auth is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env",
   CredentialsSignin: "Invalid email or password",
+  EMAIL_NOT_VERIFIED:
+    "Please verify your email first. Check your inbox for the verification link.",
   Default: "Could not sign in. Please try again.",
 };
 
@@ -36,6 +38,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "1";
+  const verify = searchParams.get("verify");
   const authError = searchParams.get("error");
   const [serverError, setServerError] = useState(
     authError ? ERROR_MAP[authError] || ERROR_MAP.Default : ""
@@ -66,6 +69,25 @@ function LoginForm() {
       }
 
       if (result.error) {
+        if (
+          result.error === "CredentialsSignin" ||
+          result.error === "EMAIL_NOT_VERIFIED"
+        ) {
+          try {
+            const check = await fetch("/api/auth/verify-status", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: data.email }),
+            });
+            const statusJson = await check.json();
+            if (statusJson.status === "unverified") {
+              setServerError(ERROR_MAP.EMAIL_NOT_VERIFIED);
+              return;
+            }
+          } catch {
+            // fall through
+          }
+        }
         setServerError(ERROR_MAP[result.error] || ERROR_MAP.Default);
         return;
       }
@@ -85,7 +107,23 @@ function LoginForm() {
 
   return (
     <AuthShell title="Welcome back" subtitle="Login with Google or email.">
-      {registered && (
+      {verify === "sent" && (
+        <p className="mb-4 rounded-xl border border-moss bg-sand-deep px-3 py-2 text-sm text-moss">
+          Check your email and click the verification link, then log in.
+        </p>
+      )}
+      {verify === "ok" && (
+        <p className="mb-4 rounded-xl border border-moss bg-sand-deep px-3 py-2 text-sm text-moss">
+          Email verified. You can log in now.
+        </p>
+      )}
+      {(verify === "invalid" || verify === "missing") && (
+        <p className="mb-4 rounded-xl border border-danger/40 bg-sand-deep px-3 py-2 text-sm text-danger">
+          Verification link is invalid or expired. Sign up again or contact
+          support.
+        </p>
+      )}
+      {registered && verify !== "ok" && verify !== "sent" && (
         <p className="mb-4 rounded-xl border border-moss bg-sand-deep px-3 py-2 text-sm text-moss">
           Account created. Please log in.
         </p>

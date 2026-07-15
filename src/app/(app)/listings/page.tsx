@@ -28,8 +28,9 @@ type FeedListing = {
 
 type RevealedOwner = {
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
+  contactPriority?: string;
 };
 
 type Filters = {
@@ -154,8 +155,9 @@ export default function ListingsPage() {
         listing: { ...listing, contacted: true },
         owner: {
           name: json.owner?.name ?? listing.ownerFirstName,
-          email: json.owner?.email ?? "",
+          email: json.owner?.email ?? null,
           phone: json.owner?.phone ?? null,
+          contactPriority: json.contactPriority,
         },
       });
     } catch {
@@ -409,35 +411,43 @@ export default function ListingsPage() {
               Contact details
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Revealed before chat · {revealed.listing.school}
+              {revealed.owner.contactPriority === "message_only"
+                ? "Owner prefers messaging only · "
+                : "Revealed before chat · "}
+              {revealed.listing.school}
             </p>
             <div className="mt-4 space-y-2 rounded-xl bg-sand-deep/60 px-4 py-3 text-sm">
               <p>
                 <span className="text-ink-soft">Name: </span>
                 <span className="font-medium">{revealed.owner.name}</span>
               </p>
-              <p>
-                <span className="text-ink-soft">Email: </span>
-                <a
-                  href={`mailto:${revealed.owner.email}`}
-                  className="font-medium text-wall underline"
-                >
-                  {revealed.owner.email || "Not set"}
-                </a>
-              </p>
-              <p>
-                <span className="text-ink-soft">Phone: </span>
-                {revealed.owner.phone ? (
+              {revealed.owner.email ? (
+                <p>
+                  <span className="text-ink-soft">Email: </span>
+                  <a
+                    href={`mailto:${revealed.owner.email}`}
+                    className="font-medium text-wall underline"
+                  >
+                    {revealed.owner.email}
+                  </a>
+                </p>
+              ) : null}
+              {revealed.owner.phone ? (
+                <p>
+                  <span className="text-ink-soft">Phone: </span>
                   <a
                     href={`tel:${revealed.owner.phone}`}
                     className="font-medium text-wall underline"
                   >
                     {revealed.owner.phone}
                   </a>
-                ) : (
-                  <span className="font-medium">Not set yet</span>
-                )}
-              </p>
+                </p>
+              ) : null}
+              {!revealed.owner.email && !revealed.owner.phone && (
+                <p className="text-ink-muted">
+                  Continue with Message to coordinate hand‑over.
+                </p>
+              )}
             </div>
             <div className="mt-5 flex gap-3">
               <button

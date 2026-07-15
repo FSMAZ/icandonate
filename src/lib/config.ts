@@ -1,17 +1,27 @@
-export const REVEAL_CONTACT_IN_LIST = true; // After Contact, phone/email show on feed reveal + on owner dashboard for people who contacted.
+export const REVEAL_CONTACT_IN_LIST = true;
 
+/** Fixed school dropdown for listings (Malir / APSACS network). */
 export const MALIR_CANTT_SCHOOLS = [
-  "PAF Chapter - North Wing",
-  "PAF Chapter - South Wing",
-  "Army Public School - East",
-  "Army Public School - West",
-  "Bahria College - Malir Cantt",
-  "Cadet College Prep - Malir",
-  "Askari School - North",
-  "Askari School - South",
-  "DHA Suffa School - Malir",
-  "Malir Cantt Public School",
-]; // Replace with the real 10 school names before launch - these are placeholders.
+  "APSACS - South",
+  "APSACS - North",
+  "APSACS - Cambridge",
+  "APSACS - West",
+  "APSACS - Gul Mohar",
+  "APSACS - Degree College",
+  "Fazaia - School and College",
+  "F.G Public School",
+  "Foundation Public School - Malir",
+  "Beaconhouse - Malir",
+  "The Next School - Malir",
+];
+
+export const SCHOOL_BOARDS = [
+  "Sindh Board",
+  "Cambridge / O Levels",
+  "Matric + O Levels (mixed)",
+  "FBISE",
+  "Other",
+] as const;
 
 export const SCHOOL_GRADES = [
   "Playgroup / Nursery",
@@ -69,3 +79,27 @@ export const MEETUP_METHODS = [
     hint: "Seller can drop books to the other person",
   },
 ] as const;
+
+export const EMAIL_FREQUENCIES = [
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+] as const;
+
+export const CONTACT_PRIORITIES = [
+  { value: "message_only", label: "Message only" },
+  { value: "show_email", label: "Show email" },
+  { value: "show_phone", label: "Show phone number" },
+] as const;
+
+export const DONATION_RESPECT_MESSAGE =
+  "Always be respectful and responsible while donating. Make sure you are donating into the right hands — you can ask for a school card while giving books.";
+
+/** Replace with real profile URLs when ready. */
+export const SOCIAL_LINKS = [
+  { label: "Instagram", href: "https://instagram.com/" },
+  { label: "Facebook", href: "https://facebook.com/" },
+  { label: "X / Twitter", href: "https://x.com/" },
+  { label: "WhatsApp", href: "https://wa.me/92" },
+] as const;
+
+export const LISTING_ACTIVE_DAYS = 30;

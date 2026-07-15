@@ -10,10 +10,19 @@ import { z } from "zod";
 import {
   BOOK_CONDITIONS,
   BOOK_SUBJECTS,
+  DONATION_RESPECT_MESSAGE,
   MALIR_CANTT_SCHOOLS,
   MEETUP_METHODS,
   SCHOOL_GRADES,
 } from "@/lib/config";
+
+function nationalFromStored(phone: string) {
+  const raw = phone.replace(/[\s-]/g, "");
+  if (raw.startsWith("+92")) return raw.slice(3);
+  if (raw.startsWith("92") && raw.length >= 12) return raw.slice(2);
+  if (raw.startsWith("0")) return raw.slice(1);
+  return raw;
+}
 
 const listingSchema = z
   .object({
@@ -29,7 +38,9 @@ const listingSchema = z
     priceAmount: z.string().optional(),
     notes: z.string().max(800).optional(),
     meetupMethod: z.enum(["school", "pickup", "deliver"]),
-    phone: z.string().regex(/^03\d{9}$/, "Phone must be 03XXXXXXXXX"),
+    phone: z
+      .string()
+      .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
   })
   .superRefine((data, ctx) => {
     if (data.type === "sell") {
@@ -113,7 +124,7 @@ export default function BooksPage() {
         const res = await fetch("/api/me");
         if (!res.ok) return;
         const data = await res.json();
-        if (data.phone) setValue("phone", data.phone);
+        if (data.phone) setValue("phone", nationalFromStored(data.phone));
       } catch {
         // leave blank for user
       }
@@ -292,6 +303,15 @@ export default function BooksPage() {
               {errors.school && (
                 <span className="error-text">{errors.school.message}</span>
               )}
+              <p className="text-xs text-ink-soft">
+                School missing?{" "}
+                <Link
+                  href="/request-school"
+                  className="font-semibold text-wall underline"
+                >
+                  Request to add a school
+                </Link>
+              </p>
             </label>
 
             <label className="flex flex-col gap-1.5 text-sm">
@@ -516,9 +536,12 @@ export default function BooksPage() {
         {step === 5 && (
           <div className="flex flex-col gap-4">
             <p className="text-sm font-medium text-ink">Meetup details</p>
+            <p className="rounded-xl border border-moss/30 bg-sand-deep/70 px-3 py-2.5 text-sm leading-relaxed text-ink">
+              {DONATION_RESPECT_MESSAGE}
+            </p>
             <p className="text-xs text-ink-soft">
-              When someone taps Contact on your listing, your phone and email
-              are shown to them before chat. Keep them accurate.
+              Contact details shown when someone taps Contact depend on your
+              Settings → Contact priority. Listings auto-expire after 30 days.
             </p>
 
             {session?.user?.email && (
@@ -532,12 +555,22 @@ export default function BooksPage() {
 
             <label className="flex flex-col gap-1.5 text-sm">
               <span className="label-text">Phone</span>
-              <input
-                {...register("phone")}
-                type="tel"
-                className="input"
-                placeholder="03XXXXXXXXX"
-              />
+              <div className="flex gap-2">
+                <div
+                  className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl border border-border bg-sand-deep px-3 text-sm font-semibold text-ink"
+                  aria-hidden
+                >
+                  <span className="text-base">🇵🇰</span>
+                  <span>+92</span>
+                </div>
+                <input
+                  {...register("phone")}
+                  type="tel"
+                  className="input"
+                  placeholder="3XXXXXXXXX"
+                  inputMode="numeric"
+                />
+              </div>
               {errors.phone && (
                 <span className="error-text">{errors.phone.message}</span>
               )}

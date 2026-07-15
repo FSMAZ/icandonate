@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { NotificationBell } from "@/components/NotificationBell";
 
 const links = [
@@ -20,9 +21,10 @@ export function AppNav() {
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
           href="/dashboard"
-          className="shrink-0 text-lg font-bold tracking-tight text-wall sm:text-xl"
+          className="inline-flex shrink-0 items-center"
+          aria-label="icandonate dashboard"
         >
-          icandonate
+          <BrandLogo size="sm" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

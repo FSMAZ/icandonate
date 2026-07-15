@@ -1,10 +1,36 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { REVEAL_CONTACT_IN_LIST } from "@/lib/config";
+import { LISTING_ACTIVE_DAYS, REVEAL_CONTACT_IN_LIST } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+
+async function expireStaleListingsForUser(userId: string) {
+  const now = new Date();
+  await prisma.listing.updateMany({
+    where: {
+      userId,
+      status: "active",
+      OR: [
+        { expiresAt: { lte: now } },
+        {
+          AND: [
+            { expiresAt: null },
+            {
+              createdAt: {
+                lte: new Date(
+                  now.getTime() - LISTING_ACTIVE_DAYS * 24 * 60 * 60 * 1000
+                ),
+              },
+            },
+          ],
+        },
+      ],
+    },
+    data: { status: "expired" },
+  });
+}
 
 export async function GET() {
   try {
@@ -14,6 +40,7 @@ export async function GET() {
     }
 
     const userId = session.user.id;
+    await expireStaleListingsForUser(userId);
 
     const listings = await prisma.listing.findMany({
       where: {

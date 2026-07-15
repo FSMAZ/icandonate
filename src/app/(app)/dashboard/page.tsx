@@ -39,6 +39,7 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [needsPhone, setNeedsPhone] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) {
@@ -111,6 +112,35 @@ export default function DashboardPage() {
     }
   }
 
+  async function setListingStatus(
+    listing: ListingStat,
+    status: "sold" | "donated" | "active"
+  ) {
+    setStatusUpdatingId(listing.id);
+    setError("");
+    try {
+      const res = await fetch(`/api/listings/${listing.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(json.error ?? "Could not update listing");
+        return;
+      }
+      setListings((prev) =>
+        prev.map((l) =>
+          l.id === listing.id ? { ...l, status: json.listing?.status ?? status } : l
+        )
+      );
+    } catch {
+      setError("Could not update listing");
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       {needsPhone && (
@@ -128,7 +158,7 @@ export default function DashboardPage() {
           Dashboard
         </p>
         <h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
-          Assalam o Alaikum, {firstName}
+          Welcome, {firstName}
         </h1>
         <p className="mt-2 max-w-xl text-sm text-sand/80">
           Track your listings, reply to neighbours, and keep school books
@@ -273,14 +303,49 @@ export default function DashboardPage() {
                           {listing.views} views, {listing.contacts} contacts
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => deleteListing(listing)}
-                        disabled={deletingId === listing.id}
-                        className="shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                      >
-                        {deletingId === listing.id ? "Deleting…" : "Delete"}
-                      </button>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        {listing.status === "active" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setListingStatus(listing, "sold")}
+                              disabled={statusUpdatingId === listing.id}
+                              className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                            >
+                              Mark sold
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setListingStatus(listing, "donated")
+                              }
+                              disabled={statusUpdatingId === listing.id}
+                              className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                            >
+                              Mark donated
+                            </button>
+                          </>
+                        )}
+                        {(listing.status === "sold" ||
+                          listing.status === "donated") && (
+                          <button
+                            type="button"
+                            onClick={() => setListingStatus(listing, "active")}
+                            disabled={statusUpdatingId === listing.id}
+                            className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                          >
+                            Relist
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => deleteListing(listing)}
+                          disabled={deletingId === listing.id}
+                          className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                        >
+                          {deletingId === listing.id ? "Deleting…" : "Delete"}
+                        </button>
+                      </div>
                     </div>
                   </li>
                 ))}

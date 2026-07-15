@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import {
+  createEmailVerifyToken,
+  normalizePakistanPhone,
+  sendAppEmail,
+  verificationEmailHtml,
+} from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +15,7 @@ const signupSchema = z
   .object({
     name: z.string().min(2, "Name must be at least 2 characters"),
     email: z.string().email("Valid email required"),
-    phone: z
-      .string()
-      .regex(/^03\d{9}$/, "Phone must be Pakistani format: 03XXXXXXXXX"),
+    phone: z.string().min(10, "Phone required"),
     password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string(),
   })
@@ -34,6 +38,14 @@ export async function POST(request: Request) {
 
     const { name, email, phone, password } = parsed.data;
     const normalizedEmail = email.toLowerCase().trim();
+    const normalizedPhone = normalizePakistanPhone(phone);
+
+    if (!normalizedPhone) {
+      return NextResponse.json(
+        { error: "Phone must be a valid Pakistani mobile (e.g. 3XXXXXXXXX)" },
+        { status: 400 }
+      );
+    }
 
     const existing = await prisma.user.findUnique({
       where: { email: normalizedEmail },
@@ -47,18 +59,41 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
+    const token = createEmailVerifyToken();
+    const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     const user = await prisma.user.create({
       data: {
         name: name.trim(),
         email: normalizedEmail,
-        phone,
+        phone: normalizedPhone,
         passwordHash,
+        emailVerifyToken: token,
+        emailVerifyExpires: expires,
       },
       select: { id: true, name: true, email: true },
     });
 
-    return NextResponse.json({ user }, { status: 201 });
+    const base =
+      process.env.NEXTAUTH_URL?.replace(/\/$/, "") || "http://localhost:3000";
+    const verifyUrl = `${base}/api/auth/verify-email?token=${token}`;
+
+    const mail = await sendAppEmail({
+      to: normalizedEmail,
+      subject: "Verify your icandonate email",
+      html: verificationEmailHtml(user.name, verifyUrl),
+    });
+
+    return NextResponse.json(
+      {
+        user,
+        needsVerification: true,
+        emailSent: mail.sent,
+        // Dev fallback when SMTP/Resend is not configured
+        verifyUrl: mail.sent ? undefined : verifyUrl,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Signup error:", error);
     return NextResponse.json(

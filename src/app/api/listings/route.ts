@@ -3,10 +3,12 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import {
+  LISTING_ACTIVE_DAYS,
   MALIR_CANTT_SCHOOLS,
   SCHOOL_GRADES,
   MEETUP_METHODS,
 } from "@/lib/config";
+import { normalizePakistanPhone } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 
@@ -41,10 +43,7 @@ const createListingSchema = z
       .nullable(),
     notes: z.string().max(800).optional().nullable(),
     meetupMethod: z.enum(meetupValues),
-    phone: z
-      .string()
-      .regex(/^03\d{9}$/, "Phone must be 03XXXXXXXXX")
-      .optional(),
+    phone: z.string().min(10).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.type === "sell") {
@@ -84,13 +83,40 @@ const createListingSchema = z
     }
   });
 
+async function expireStaleListings() {
+  const now = new Date();
+  await prisma.listing.updateMany({
+    where: {
+      status: "active",
+      OR: [
+        { expiresAt: { lte: now } },
+        {
+          AND: [
+            { expiresAt: null },
+            {
+              createdAt: {
+                lte: new Date(
+                  now.getTime() - LISTING_ACTIVE_DAYS * 24 * 60 * 60 * 1000
+                ),
+              },
+            },
+          ],
+        },
+      ],
+    },
+    data: { status: "expired" },
+  });
+}
+
 export async function GET(request: Request) {
   try {
+    await expireStaleListings();
+
     const { searchParams } = new URL(request.url);
     const school = searchParams.get("school")?.trim() || "";
     const grade = searchParams.get("grade")?.trim() || "";
     const type = searchParams.get("type")?.trim() || "";
-    const price = searchParams.get("price")?.trim() || ""; // free | priced | all
+    const price = searchParams.get("price")?.trim() || "";
     const q = searchParams.get("q")?.trim() || "";
     const mine = searchParams.get("mine") === "1";
 
@@ -99,6 +125,7 @@ export async function GET(request: Request) {
     const where: Prisma.ListingWhereInput = {
       status: "active",
       city: "Malir Cantt",
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
     };
 
     const and: Prisma.ListingWhereInput[] = [];
@@ -134,6 +161,7 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
       where.userId = session.user.id;
+      // Owners can still see their non-active items when filtering? Keep active-only for feed.
     }
     if (and.length) {
       where.AND = and;
@@ -154,7 +182,9 @@ export async function GET(request: Request) {
         notes: true,
         meetupMethod: true,
         city: true,
+        status: true,
         createdAt: true,
+        expiresAt: true,
         userId: true,
         user: {
           select: {
@@ -186,7 +216,9 @@ export async function GET(request: Request) {
       notes: listing.notes,
       meetupMethod: listing.meetupMethod,
       city: listing.city,
+      status: listing.status,
       createdAt: listing.createdAt,
+      expiresAt: listing.expiresAt,
       ownerFirstName: listing.user.name.split(" ")[0],
       ownerId: listing.user.id,
       isMine: session?.user?.id === listing.userId,
@@ -238,14 +270,25 @@ export async function POST(request: Request) {
     } = parsed.data;
 
     if (phone) {
+      const normalized = normalizePakistanPhone(phone);
+      if (!normalized) {
+        return NextResponse.json(
+          { error: "Phone must be a valid Pakistani mobile" },
+          { status: 400 }
+        );
+      }
       await prisma.user.update({
         where: { id: session.user.id },
-        data: { phone },
+        data: { phone: normalized },
       });
     }
 
     const normalizedPriceType =
       priceType === "half_price" ? "priced" : priceType ?? null;
+
+    const expiresAt = new Date(
+      Date.now() + LISTING_ACTIVE_DAYS * 24 * 60 * 60 * 1000
+    );
 
     const listing = await prisma.listing.create({
       data: {
@@ -265,6 +308,7 @@ export async function POST(request: Request) {
         address: "",
         city: "Malir Cantt",
         status: "active",
+        expiresAt,
       },
       select: {
         id: true,
@@ -278,6 +322,7 @@ export async function POST(request: Request) {
         meetupMethod: true,
         city: true,
         status: true,
+        expiresAt: true,
         createdAt: true,
       },
     });

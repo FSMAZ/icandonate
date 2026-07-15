@@ -2,15 +2,27 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
+import { CONTACT_PRIORITIES, EMAIL_FREQUENCIES } from "@/lib/config";
+import { normalizePakistanPhone } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+const emailFreqValues = EMAIL_FREQUENCIES.map((e) => e.value) as [
+  "daily",
+  "weekly",
+];
+const contactValues = CONTACT_PRIORITIES.map((c) => c.value) as [
+  "message_only",
+  "show_email",
+  "show_phone",
+];
+
 const updateSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
-  phone: z
-    .string()
-    .regex(/^03\d{9}$/, "Phone must be Pakistani format: 03XXXXXXXXX"),
+  phone: z.string().min(10, "Phone required"),
+  emailFrequency: z.enum(emailFreqValues),
+  contactPriority: z.enum(contactValues),
 });
 
 export async function GET() {
@@ -26,6 +38,8 @@ export async function GET() {
       name: true,
       email: true,
       phone: true,
+      emailFrequency: true,
+      contactPriority: true,
     },
   });
 
@@ -52,17 +66,29 @@ export async function PATCH(request: Request) {
       );
     }
 
+    const phone = normalizePakistanPhone(parsed.data.phone);
+    if (!phone) {
+      return NextResponse.json(
+        { error: "Phone must be a valid Pakistani mobile" },
+        { status: 400 }
+      );
+    }
+
     const user = await prisma.user.update({
       where: { id: session.user.id },
       data: {
         name: parsed.data.name.trim(),
-        phone: parsed.data.phone,
+        phone,
+        emailFrequency: parsed.data.emailFrequency,
+        contactPriority: parsed.data.contactPriority,
       },
       select: {
         id: true,
         name: true,
         email: true,
         phone: true,
+        emailFrequency: true,
+        contactPriority: true,
       },
     });
 
@@ -81,7 +107,6 @@ export async function PATCH(request: Request) {
  * - Mark all user listings as status = "removed"
  * - Set user.deletedAt so login is blocked
  * - Keep User + Message rows for chat history integrity
- * Switch to hard-delete only after product/legal review once real users exist.
  */
 export async function DELETE() {
   try {

@@ -53,6 +53,10 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        if (!user.emailVerifiedAt) {
+          return null;
+        }
+
         const valid = await bcrypt.compare(
           credentials.password,
           user.passwordHash
@@ -73,6 +77,10 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async signIn({ user, account }) {
+      if (account?.provider === "credentials") {
+        return true;
+      }
+
       if (account?.provider !== "google") {
         return true;
       }
@@ -95,6 +103,7 @@ export const authOptions: NextAuthOptions = {
             phone: "",
             passwordHash: null,
             image: user.image ?? null,
+            emailVerifiedAt: new Date(),
           },
         });
       } else {
@@ -103,6 +112,7 @@ export const authOptions: NextAuthOptions = {
           data: {
             image: user.image ?? existing.image,
             name: existing.name || user.name || existing.name,
+            emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
           },
         });
       }
