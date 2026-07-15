@@ -161,7 +161,7 @@ export default function DashboardPage() {
           Welcome, {firstName}
         </h1>
         <p className="mt-2 max-w-xl text-sm text-sand/80">
-          Track your listings, reply to neighbours, and keep school books
+          Track your listings, reply to neighbours, and keep books
           moving.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
