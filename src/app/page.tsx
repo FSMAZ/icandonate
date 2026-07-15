@@ -143,13 +143,12 @@ export default function LandingPage() {
               The problem
             </p>
             <h2 className="mt-2 max-w-3xl text-display-lg font-semibold text-wall">
-              School books pile up. Trust does not.
+              Books pile up. Trust does not.
             </h2>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
               Every new term, parents buy again while usable books stay idle.
               Groups and random ads are loud, messy, and hard to trust. We
-              built icandonate to answer that gap with calm, school-level
-              sharing.
+              built icandonate to answer that gap with calm, local sharing.
             </p>
           </Reveal>
 
