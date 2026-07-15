@@ -17,8 +17,16 @@
   --danger: #a33b2b;
   --background: var(--sand);
   --foreground: var(--ink);
-  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), system-ui, sans-serif;
+  }
 }
 
 html {
@@ -29,10 +37,11 @@ html {
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.625;
   letter-spacing: -0.011em;
+  font-feature-settings: "kern" 1, "liga" 1;
   color: var(--foreground);
   background-color: var(--sand);
   background-image:
@@ -57,12 +66,15 @@ body {
 
 @layer components {
   .brand {
-    @apply font-sans text-3xl font-bold tracking-tight text-wall;
-    letter-spacing: -0.03em;
+    @apply font-display text-display-md font-semibold text-wall;
   }
 
   .brand-sub {
-    @apply mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted;
+    @apply mt-1.5 text-base leading-relaxed text-ink-muted;
+  }
+
+  .page-title {
+    @apply font-display text-2xl font-semibold tracking-tight text-wall sm:text-3xl;
   }
 
   .page {
@@ -126,7 +138,7 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-wall px-5 py-3 text-[0.9375rem] font-semibold text-sand;
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-wall px-5 py-3 text-base font-semibold text-sand;
     letter-spacing: -0.01em;
     transition:
       background 0.3s var(--ease-smooth),
@@ -151,7 +163,7 @@ body {
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface px-5 py-3 text-[0.9375rem] font-semibold text-ink;
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface px-5 py-3 text-base font-semibold text-ink;
     letter-spacing: -0.01em;
     transition:
       border-color 0.3s var(--ease-smooth),
@@ -180,7 +192,7 @@ body {
   }
 
   .muted {
-    @apply text-[0.9375rem] leading-relaxed text-ink-muted;
+    @apply text-base leading-relaxed text-ink-muted;
   }
 
   .label-text {
@@ -192,25 +204,25 @@ body {
   }
 
   .badge-live {
-    @apply shrink-0 rounded-md bg-moss px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-sand;
+    @apply shrink-0 rounded-md bg-moss px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-sand;
   }
 
   .badge-soon {
-    @apply shrink-0 rounded-md bg-sand-deep px-2 py-0.5 text-[11px] font-medium text-ink-soft;
+    @apply shrink-0 rounded-md bg-sand-deep px-2 py-0.5 text-xs font-medium text-ink-soft;
   }
 
   .badge-sell {
-    @apply rounded-md px-2 py-0.5 text-[11px] font-semibold text-wall;
+    @apply rounded-md px-2 py-0.5 text-xs font-semibold text-wall;
     background: color-mix(in srgb, var(--wall) 15%, transparent);
   }
 
   .badge-buy {
-    @apply rounded-md px-2 py-0.5 text-[11px] font-semibold text-moss;
+    @apply rounded-md px-2 py-0.5 text-xs font-semibold text-moss;
     background: color-mix(in srgb, var(--moss) 15%, transparent);
   }
 
   .badge-soft {
-    @apply rounded-md bg-sand-deep px-2 py-0.5 text-[11px] font-medium text-ink-muted;
+    @apply rounded-md bg-sand-deep px-2 py-0.5 text-xs font-medium text-ink-muted;
   }
 
   .fade-up {

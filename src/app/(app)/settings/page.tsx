@@ -114,7 +114,7 @@ export default function SettingsPage() {
     <main className="page max-w-lg">
       <div className="fade-up">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-        <h1 className="font-display text-3xl font-semibold text-wall">
+        <h1 className="page-title">
           Settings
         </h1>
         <p className="brand-sub">Profile, email, and contact preferences.</p>

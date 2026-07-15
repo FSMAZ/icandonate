@@ -53,7 +53,7 @@ export function AuthShell({
               <BrandLogo size="md" />
             </div>
             <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-            <h1 className="font-display text-3xl font-semibold text-wall sm:text-[2rem]">
+            <h1 className="page-title sm:text-[2rem]">
               {title}
             </h1>
             <p className="mt-1.5 text-sm text-ink-muted">{subtitle}</p>

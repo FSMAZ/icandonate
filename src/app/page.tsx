@@ -101,24 +101,24 @@ export default function LandingPage() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:pb-24">
           <div className="fade-up max-w-xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-moss">
               Sharing is Caring in Real
             </p>
-            <h1 className="mt-5 font-display text-5xl font-bold tracking-tight text-wall sm:text-6xl">
+            <h1 className="mt-5 font-display text-display-xl font-semibold text-wall">
               icandonate
             </h1>
-            <p className="mt-4 text-display-md font-semibold text-brown">
+            <p className="mt-4 text-display-sm font-semibold text-brown">
               Share school books with{" "}
               <span className="text-moss">neighbours</span>, not strangers online.
             </p>
-            <p className="mt-4 max-w-lg text-[1.0625rem] leading-relaxed text-ink-muted sm:text-lg">
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
               A quiet, privacy-first marketplace for local families. Free or
               priced textbooks, school by school.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/signup"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-moss px-7 text-[0.9375rem] font-semibold tracking-tight text-sand shadow-[0_14px_28px_-14px_rgba(110,94,44,0.8)] transition duration-soft ease-smooth hover:-translate-y-0.5 hover:bg-wall"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-moss px-7 text-base font-semibold tracking-tight text-sand shadow-[0_14px_28px_-14px_rgba(110,94,44,0.8)] transition duration-soft ease-smooth hover:-translate-y-0.5 hover:bg-wall"
               >
                 Get started free
               </Link>
@@ -146,10 +146,10 @@ export default function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-moss">
               The problem
             </p>
-            <h2 className="mt-2 max-w-3xl text-display-lg font-bold text-wall">
+            <h2 className="mt-2 max-w-3xl text-display-lg font-semibold text-wall">
               School books pile up. Trust does not.
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
               Every new term, parents buy again while usable books stay idle.
               Groups and random ads are loud, messy, and hard to trust. We
               built icandonate to answer that gap with calm, school-level
@@ -165,7 +165,7 @@ export default function LandingPage() {
                   <p className="relative font-display text-sm font-semibold text-brown">
                     {String(i + 1).padStart(2, "0")}
                   </p>
-                  <h3 className="relative mt-3 text-xl font-bold tracking-tight text-ink">
+                  <h3 className="relative mt-3 font-display text-lg font-semibold tracking-tight text-ink">
                     {item.title}
                   </h3>
                   <p className="relative mt-2 text-sm leading-relaxed text-ink-muted">
@@ -188,7 +188,7 @@ export default function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-moss">
               How icandonate answers
             </p>
-            <h2 className="mt-2 max-w-3xl text-display-lg font-bold text-wall">
+            <h2 className="mt-2 max-w-3xl text-display-lg font-semibold text-wall">
               Built as a quiet market for school families.
             </h2>
           </Reveal>
@@ -197,11 +197,11 @@ export default function LandingPage() {
             {answers.map((item, i) => (
               <Reveal key={item.title} delay={i * 80}>
                 <article className="landing-answer group flex h-full gap-4 rounded-[1.35rem] border border-border bg-gradient-to-br from-surface via-surface to-sand/50 p-5 transition duration-300 hover:-translate-y-1 hover:border-wall hover:shadow-[0_22px_44px_-26px_rgba(101,67,33,0.55)] sm:p-6">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-wall text-sm font-bold text-sand transition duration-300 group-hover:scale-105 group-hover:bg-brown">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-wall text-sm font-semibold text-sand transition duration-300 group-hover:scale-105 group-hover:bg-brown">
                     {String(i + 1).padStart(2, "0")}
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold tracking-tight text-ink">
+                    <h3 className="font-display text-lg font-semibold tracking-tight text-ink">
                       {item.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -232,7 +232,7 @@ export default function LandingPage() {
               />
               <div className="relative grid gap-6 lg:grid-cols-[1.4fr_auto] lg:items-center">
                 <div>
-                  <h2 className="text-display-lg font-bold text-wall">
+                  <h2 className="text-display-lg font-semibold text-wall">
                     Books moving again:{" "}
                     <span className="text-moss">Free</span> or{" "}
                     <span className="text-moss">Set a price</span>
@@ -269,7 +269,7 @@ export default function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-moss">
               How it works
             </p>
-            <h2 className="mt-2 max-w-2xl text-display-lg font-bold text-wall">
+            <h2 className="mt-2 max-w-2xl text-display-lg font-semibold text-wall">
               Three calm steps. No open-market chaos.
             </h2>
           </Reveal>
@@ -277,10 +277,10 @@ export default function LandingPage() {
             {steps.map((step, i) => (
               <Reveal key={step.n} delay={i * 100}>
                 <article className="group relative h-full overflow-hidden rounded-2xl border border-border bg-surface p-6 transition duration-300 hover:-translate-y-1.5 hover:border-wall hover:shadow-[0_20px_40px_-24px_rgba(101,67,33,0.5)]">
-                  <p className="text-5xl font-bold tracking-tight text-sand-deep transition duration-300 group-hover:text-brown">
+                  <p className="font-display text-4xl font-semibold tracking-tight text-sand-deep transition duration-300 group-hover:text-brown">
                     {step.n}
                   </p>
-                  <h3 className="mt-3 text-xl font-bold tracking-tight text-ink">
+                  <h3 className="mt-3 font-display text-lg font-semibold tracking-tight text-ink">
                     {step.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -302,7 +302,7 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-moss">
                 Trust & privacy
               </p>
-              <h2 className="mt-2 text-display-lg font-bold text-wall">
+              <h2 className="mt-2 text-display-lg font-semibold text-wall">
                 Premium feel. Local trust. Private by default.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-ink-muted">
@@ -334,7 +334,7 @@ export default function LandingPage() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sand/60">
                     Inside the app
                   </p>
-                  <p className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+                  <p className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
                     Dashboard ready
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-white/90">
@@ -380,7 +380,7 @@ export default function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-moss">
               FAQ
             </p>
-            <h2 className="mt-2 text-display-lg font-bold text-wall">
+            <h2 className="mt-2 text-display-lg font-semibold text-wall">
               Questions parents usually ask
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
@@ -413,7 +413,7 @@ export default function LandingPage() {
                 }}
               />
               <div className="relative">
-                <h2 className="text-display-xl font-bold text-white">
+                <h2 className="text-display-xl font-semibold text-white">
                   Your shelf can help someone next door.
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-sm text-white sm:text-base">

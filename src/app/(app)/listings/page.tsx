@@ -183,7 +183,7 @@ export default function ListingsPage() {
       <div className="fade-up flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-          <h1 className="text-display-md font-bold text-wall">Listings</h1>
+          <h1 className="text-display-md font-semibold text-wall">Listings</h1>
           <p className="mt-1 muted">
             Browse all book posts · filter by school, class, free or price
           </p>

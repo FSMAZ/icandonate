@@ -36,7 +36,7 @@ export function AppNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
+                className={`rounded-xl px-3 py-2 text-[0.8125rem] font-medium transition ${
                   active
                     ? "bg-wall text-sand shadow-sm"
                     : "text-ink-muted hover:bg-sand hover:text-wall"
@@ -53,7 +53,7 @@ export function AppNav() {
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="rounded-xl border border-border bg-surface px-3 py-2 text-sm font-semibold text-ink transition hover:border-brown hover:bg-sand"
+            className="rounded-xl border border-border bg-surface px-3 py-2 text-[0.8125rem] font-semibold text-ink transition hover:border-brown hover:bg-sand"
           >
             Logout
           </button>
@@ -69,7 +69,7 @@ export function AppNav() {
             <Link
               key={link.href}
               href={link.href}
-              className={`shrink-0 rounded-xl px-3 py-2 text-sm font-medium ${
+              className={`shrink-0 rounded-xl px-3 py-2 text-[0.8125rem] font-medium ${
                 active ? "bg-wall text-sand" : "bg-sand text-ink-muted"
               }`}
             >

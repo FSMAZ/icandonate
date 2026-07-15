@@ -223,17 +223,17 @@ export function ListingsPortal() {
                 <span className="listings-live-dot" aria-hidden />
                 Live listings
               </p>
-              <h2 className="mt-2 text-display-lg font-bold text-wall">
+              <h2 className="mt-2 text-display-lg font-semibold text-wall">
                 School books moving now
               </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted">
+              <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
                 A peek at random posts from local schools. Sign up to contact
                 and chat.
               </p>
             </div>
             <Link
               href="/signup"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-wall px-5 text-sm font-semibold text-sand shadow-[0_14px_28px_-16px_rgba(101,67,33,0.7)] transition hover:-translate-y-0.5 hover:bg-brown"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-wall px-5 text-base font-semibold text-sand shadow-[0_14px_28px_-16px_rgba(101,67,33,0.7)] transition hover:-translate-y-0.5 hover:bg-brown"
             >
               Join to browse all
             </Link>

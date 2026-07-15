@@ -74,7 +74,7 @@ export default function RequestSchoolPage() {
       </div>
       <div className="mt-8">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-        <h1 className="font-display text-3xl font-semibold text-wall">
+        <h1 className="page-title">
           Request to add a school
         </h1>
         <p className="brand-sub">

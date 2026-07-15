@@ -157,7 +157,7 @@ export default function DashboardPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/65">
           Dashboard
         </p>
-        <h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
+        <h1 className="page-title">
           Welcome, {firstName}
         </h1>
         <p className="mt-2 max-w-xl text-sm text-sand/80">
@@ -231,7 +231,7 @@ export default function DashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
                 Active listings
               </p>
-              <p className="mt-2 font-display text-3xl font-semibold text-wall">
+              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
                 {totals.active}
               </p>
             </div>
@@ -239,7 +239,7 @@ export default function DashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
                 Total views
               </p>
-              <p className="mt-2 font-display text-3xl font-semibold text-wall">
+              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
                 {totals.views}
               </p>
             </div>
@@ -247,7 +247,7 @@ export default function DashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
                 Total contacts
               </p>
-              <p className="mt-2 font-display text-3xl font-semibold text-wall">
+              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
                 {totals.contacts}
               </p>
             </div>

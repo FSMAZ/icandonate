@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
+import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 const GA_ID = "G-VTHPNT52J4";
+
+const hankenGrotesk = Hanken_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "icandonate",
@@ -20,7 +33,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${hankenGrotesk.variable} ${bricolageGrotesque.variable}`}
+    >
       <body className="font-sans antialiased">
         {/* Google tag (gtag.js) */}
         <Script

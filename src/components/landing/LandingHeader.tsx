@@ -117,13 +117,13 @@ export function LandingHeader() {
 
           <Link
             href="/login"
-            className="hidden h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm font-semibold text-ink transition hover:border-brown hover:shadow-md lg:inline-flex"
+            className="hidden h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[0.8125rem] font-semibold text-ink transition hover:border-brown hover:shadow-md lg:inline-flex"
           >
             Login
           </Link>
           <Link
             href="/signup"
-            className="hidden h-10 items-center rounded-xl bg-moss px-3 text-sm font-semibold text-sand transition hover:bg-wall lg:inline-flex"
+            className="hidden h-10 items-center rounded-xl bg-moss px-3 text-[0.8125rem] font-semibold text-sand transition hover:bg-wall lg:inline-flex"
           >
             Join
           </Link>
@@ -169,7 +169,7 @@ export function LandingHeader() {
             >
               <div className="flex min-h-full flex-col px-5 pb-8 pt-5 sm:px-6 sm:pt-6">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-moss">
                     Menu
                   </p>
                   <button
@@ -237,7 +237,7 @@ export function LandingHeader() {
                   className="hamburger-link mt-auto rounded-[1.35rem] border border-border bg-gradient-to-br from-sand via-surface to-sand-deep p-5 pt-6"
                   style={{ transitionDelay: shown ? "240ms" : "0ms" }}
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brown">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brown">
                     Connect
                   </p>
                   <h3 className="mt-2 font-display text-xl font-semibold tracking-tight text-wall">

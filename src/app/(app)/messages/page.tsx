@@ -236,7 +236,7 @@ function MessagesInner() {
     <main className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-5xl flex-col px-4 py-4 sm:py-6">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-wall">
+          <h1 className="font-display text-2xl font-semibold text-wall sm:text-3xl">
             Messages
           </h1>
           <p className="muted">Chat about book listings with neighbours.</p>

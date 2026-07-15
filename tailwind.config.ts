@@ -28,31 +28,25 @@ const config: Config = {
         danger: "var(--danger)",
       },
       fontFamily: {
-        display: [
-          "Arial",
-          "Helvetica Neue",
-          "Helvetica",
-          "sans-serif",
-        ],
-        sans: [
-          "Arial",
-          "Helvetica Neue",
-          "Helvetica",
-          "sans-serif",
-        ],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       fontSize: {
         "display-xl": [
-          "clamp(2.5rem, 5vw, 3.75rem)",
-          { lineHeight: "1.08", letterSpacing: "-0.03em", fontWeight: "700" },
+          "clamp(2rem, 4.8vw, 3.5rem)",
+          { lineHeight: "1.06", letterSpacing: "-0.03em", fontWeight: "600" },
         ],
         "display-lg": [
-          "clamp(2rem, 3.5vw, 2.75rem)",
-          { lineHeight: "1.15", letterSpacing: "-0.025em", fontWeight: "700" },
+          "clamp(1.75rem, 3.5vw, 2.5rem)",
+          { lineHeight: "1.1", letterSpacing: "-0.025em", fontWeight: "600" },
         ],
         "display-md": [
-          "clamp(1.5rem, 2.5vw, 2rem)",
-          { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "600" },
+          "clamp(1.375rem, 2.2vw, 1.75rem)",
+          { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" },
+        ],
+        "display-sm": [
+          "clamp(1.125rem, 1.8vw, 1.375rem)",
+          { lineHeight: "1.2", letterSpacing: "-0.015em", fontWeight: "600" },
         ],
       },
       transitionTimingFunction: {
