@@ -34,12 +34,9 @@ type RevealedOwner = {
 };
 
 type Filters = {
-  q: string;
   school: string;
   grade: string;
-  type: string;
   price: string;
-  mine: boolean;
 };
 
 function priceBadge(listing: FeedListing) {
@@ -67,12 +64,9 @@ function meetupLabel(value: string) {
 }
 
 const emptyFilters: Filters = {
-  q: "",
   school: "",
   grade: "",
-  type: "",
   price: "",
-  mine: false,
 };
 
 export default function ListingsPage() {
@@ -91,12 +85,9 @@ export default function ListingsPage() {
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    if (filters.q) params.set("q", filters.q);
     if (filters.school) params.set("school", filters.school);
     if (filters.grade) params.set("grade", filters.grade);
-    if (filters.type) params.set("type", filters.type);
     if (filters.price) params.set("price", filters.price);
-    if (filters.mine) params.set("mine", "1");
     return params.toString();
   }, [filters]);
 
@@ -198,16 +189,6 @@ export default function ListingsPage() {
         className="panel mt-6 fade-up-delay space-y-3"
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="flex flex-col gap-1.5 text-sm sm:col-span-2 lg:col-span-3">
-            <span className="label-text">Search books</span>
-            <input
-              className="input"
-              value={draft.q}
-              onChange={(e) => setDraft((d) => ({ ...d, q: e.target.value }))}
-              placeholder="Subject, title, school…"
-            />
-          </label>
-
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">School / area</span>
             <select
@@ -245,21 +226,6 @@ export default function ListingsPage() {
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Buy / Sell</span>
-            <select
-              className="input"
-              value={draft.type}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, type: e.target.value }))
-              }
-            >
-              <option value="">All</option>
-              <option value="sell">Sell</option>
-              <option value="buy">Buy</option>
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">Free / Pricing</span>
             <select
               className="input"
@@ -272,18 +238,6 @@ export default function ListingsPage() {
               <option value="free">Free only</option>
               <option value="priced">With price</option>
             </select>
-          </label>
-
-          <label className="flex min-h-[52px] items-center gap-2 self-end rounded-xl border border-border bg-surface px-3 text-sm">
-            <input
-              type="checkbox"
-              checked={draft.mine}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, mine: e.target.checked }))
-              }
-              className="h-4 w-4"
-            />
-            <span className="font-medium text-ink">My listings only</span>
           </label>
         </div>
 
