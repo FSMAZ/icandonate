@@ -37,11 +37,9 @@ export default function LandingPage() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:pb-24">
           <div className="fade-up max-w-xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
-              Sharing is Caring is Real
-            </p>
-            <h1 className="mt-5 font-display text-5xl font-bold tracking-tight text-wall sm:text-6xl">
+            <h1 className="font-display text-5xl font-bold tracking-tight text-wall sm:text-6xl">
               icandonate
+              <span className="text-wall">.com</span>
             </h1>
             <p className="mt-4 text-display-md font-semibold text-brown">
               Share school books with{" "}

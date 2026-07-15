@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
-import { SOCIAL_LINKS } from "@/lib/config";
+import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 export function LandingFooter() {
   return (
@@ -81,26 +81,11 @@ export function LandingFooter() {
           >
             Social
           </p>
-          <ul className="mt-4 space-y-2 text-sm">
-            {SOCIAL_LINKS.map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition hover:text-white"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p
-            className="mt-3 text-xs"
-            style={{ color: "rgba(243,235,224,0.5)" }}
-          >
-            Links placeholders — send final URLs to update.
-          </p>
+          <div className="mt-4">
+            <SocialIconLinks
+              className="[&_a]:border-sand/25 [&_a]:bg-sand/10 [&_a]:text-sand [&_a]:hover:border-sand/50 [&_a]:hover:bg-sand/20"
+            />
+          </div>
         </div>
       </div>
 
@@ -109,7 +94,7 @@ export function LandingFooter() {
           className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6"
           style={{ color: "rgba(243,235,224,0.65)" }}
         >
-          <p>Sharing is Caring is Real</p>
+          <p>icandonate.com</p>
           <p>© {new Date().getFullYear()} icandonate. Built for local trust.</p>
         </div>
       </div>

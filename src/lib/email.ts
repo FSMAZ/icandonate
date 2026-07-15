@@ -29,7 +29,8 @@ export async function sendAppEmail({
 }): Promise<{ sent: boolean; previewHtml?: string }> {
   const key = process.env.RESEND_API_KEY?.trim();
   const from =
-    process.env.EMAIL_FROM?.trim() || "icandonate <onboarding@resend.dev>";
+    process.env.EMAIL_FROM?.trim() ||
+    "icandonate <faizan@icandonate.com>";
 
   if (key) {
     const res = await fetch("https://api.resend.com/emails", {

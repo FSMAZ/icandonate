@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CountrySelect } from "@/components/CountrySelect";
+import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 const links = [
   { href: "#listings", label: "Listings" },
@@ -23,6 +24,15 @@ export function LandingHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition duration-300 ${
@@ -36,7 +46,7 @@ export function LandingHeader() {
           <a
             href="#top"
             className="inline-flex items-center"
-            aria-label="icandonate home"
+            aria-label="icandonate.com home"
           >
             <BrandLogo size="md" priority />
           </a>
@@ -54,11 +64,13 @@ export function LandingHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <CountrySelect compact />
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:block">
+            <CountrySelect compact />
+          </div>
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md"
+            className="hidden min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-brown hover:shadow-md md:inline-flex"
           >
             <span
               className="flex h-6 w-6 items-center justify-center rounded-full bg-wall text-[11px] text-sand"
@@ -70,30 +82,33 @@ export function LandingHeader() {
           </Link>
           <Link
             href="/signup"
-            className="inline-flex min-h-11 items-center rounded-xl bg-moss px-4 text-sm font-semibold text-sand transition hover:-translate-y-0.5 hover:bg-wall hover:shadow-lg"
+            className="hidden min-h-11 items-center rounded-xl bg-moss px-4 text-sm font-semibold text-sand transition hover:-translate-y-0.5 hover:bg-wall hover:shadow-lg md:inline-flex"
           >
             Sign up
           </Link>
-        </div>
 
-        <div className="flex items-center gap-2 md:hidden">
-          <CountrySelect compact />
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface"
-            aria-label="Menu"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface"
+            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             <div className="flex w-5 flex-col gap-1.5">
               <span
-                className={`h-0.5 w-full bg-wall transition ${open ? "translate-y-2 rotate-45" : ""}`}
+                className={`h-0.5 w-full bg-wall transition ${
+                  open ? "translate-y-2 rotate-45" : ""
+                }`}
               />
               <span
-                className={`h-0.5 w-full bg-wall transition ${open ? "opacity-0" : ""}`}
+                className={`h-0.5 w-full bg-wall transition ${
+                  open ? "opacity-0" : ""
+                }`}
               />
               <span
-                className={`h-0.5 w-full bg-wall transition ${open ? "-translate-y-2 -rotate-45" : ""}`}
+                className={`h-0.5 w-full bg-wall transition ${
+                  open ? "-translate-y-2 -rotate-45" : ""
+                }`}
               />
             </div>
           </button>
@@ -101,19 +116,22 @@ export function LandingHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-border bg-surface/95 px-4 py-4 backdrop-blur-md md:hidden">
-          <div className="flex flex-col gap-2">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="rounded-lg px-2 py-2 text-base font-medium text-ink hover:bg-sand"
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="border-t border-border bg-surface/95 px-4 py-4 backdrop-blur-md sm:px-6">
+          <div className="mx-auto flex max-w-6xl flex-col gap-4">
+            <div className="flex flex-col gap-1 lg:hidden">
+              {links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="rounded-lg px-2 py-2 text-base font-medium text-ink hover:bg-sand"
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 md:hidden">
               <Link
                 href="/login"
                 className="btn-secondary text-sm"
@@ -128,6 +146,17 @@ export function LandingHeader() {
               >
                 Sign up
               </Link>
+            </div>
+
+            <div className="sm:hidden">
+              <CountrySelect />
+            </div>
+
+            <div className="border-t border-border pt-4">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">
+                Social
+              </p>
+              <SocialIconLinks onNavigate={() => setOpen(false)} />
             </div>
           </div>
         </div>
