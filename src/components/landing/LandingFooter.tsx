@@ -36,11 +36,6 @@ export function LandingFooter() {
               </a>
             </li>
             <li>
-              <a href="#cta" className="transition hover:text-white">
-                Join
-              </a>
-            </li>
-            <li>
               <Link href="/request-school" className="transition hover:text-white">
                 Request a school
               </Link>

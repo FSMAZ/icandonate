@@ -9,7 +9,6 @@ import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 const links = [
   { href: "#listings", label: "Listings" },
   { href: "#faq", label: "FAQ" },
-  { href: "#cta", label: "Join" },
   { href: "/request-school", label: "Request a school" },
 ];
 
@@ -73,7 +72,7 @@ export function LandingHeader() {
             href="/signup"
             className="hidden h-10 items-center rounded-xl bg-moss px-3 text-sm font-semibold text-sand transition hover:bg-wall lg:inline-flex"
           >
-            Sign up
+            Join
           </Link>
 
           <button
@@ -160,7 +159,7 @@ export function LandingHeader() {
                       className="btn-primary text-sm"
                       onClick={() => setOpen(false)}
                     >
-                      Sign up
+                      Join
                     </Link>
                   </div>
 
