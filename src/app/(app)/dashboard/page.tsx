@@ -30,6 +30,9 @@ type Person = {
   email?: string;
 };
 
+/** Hidden for now — set true to restore the viewers/contacts list */
+const SHOW_PEOPLE_SECTION = false;
+
 export default function DashboardPage() {
   const { data: session } = useSession();
   const [listings, setListings] = useState<ListingStat[]>([]);
@@ -353,51 +356,53 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="mt-10">
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              People who viewed/contacted your listings
-            </h2>
-            {people.length === 0 ? (
-              <p className="mt-3 muted">
-                Jab koi Contact karega, yahan dikhega.
-              </p>
-            ) : (
-              <ul className="mt-4 flex flex-col gap-3">
-                {people.map((person) => (
-                  <li
-                    key={`${person.listingId}-${person.userId}`}
-                    className="stat-tile !p-4"
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="font-display text-lg font-semibold text-ink">
-                          {person.name}
-                        </p>
-                        <p className="muted">{person.school}</p>
-                        <p className="mt-1 text-xs text-ink-soft">
-                          {person.kind === "contact" ? "Contacted" : "Viewed"} ·{" "}
-                          {person.listingSchool} ·{" "}
-                          {formatRelativeTime(person.at)}
-                        </p>
-                        {revealContact && (
-                          <div className="mt-2 space-y-0.5 text-sm text-ink-muted">
-                            {person.phone && <p>Phone: {person.phone}</p>}
-                            {person.email && <p>Email: {person.email}</p>}
-                          </div>
-                        )}
+          {SHOW_PEOPLE_SECTION && (
+            <section className="mt-10">
+              <h2 className="font-display text-2xl font-semibold text-ink">
+                People who viewed/contacted your listings
+              </h2>
+              {people.length === 0 ? (
+                <p className="mt-3 muted">
+                  Jab koi Contact karega, yahan dikhega.
+                </p>
+              ) : (
+                <ul className="mt-4 flex flex-col gap-3">
+                  {people.map((person) => (
+                    <li
+                      key={`${person.listingId}-${person.userId}`}
+                      className="stat-tile !p-4"
+                    >
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="font-display text-lg font-semibold text-ink">
+                            {person.name}
+                          </p>
+                          <p className="muted">{person.school}</p>
+                          <p className="mt-1 text-xs text-ink-soft">
+                            {person.kind === "contact" ? "Contacted" : "Viewed"} ·{" "}
+                            {person.listingSchool} ·{" "}
+                            {formatRelativeTime(person.at)}
+                          </p>
+                          {revealContact && (
+                            <div className="mt-2 space-y-0.5 text-sm text-ink-muted">
+                              {person.phone && <p>Phone: {person.phone}</p>}
+                              {person.email && <p>Email: {person.email}</p>}
+                            </div>
+                          )}
+                        </div>
+                        <Link
+                          href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
+                          className="btn-primary shrink-0 !min-h-10 !px-4 !py-2 text-sm"
+                        >
+                          Message
+                        </Link>
                       </div>
-                      <Link
-                        href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
-                        className="btn-primary shrink-0 !min-h-10 !px-4 !py-2 text-sm"
-                      >
-                        Message
-                      </Link>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </>
       )}
     </main>
