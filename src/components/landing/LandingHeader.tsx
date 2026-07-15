@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CountrySelect } from "@/components/CountrySelect";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
@@ -12,17 +13,22 @@ const links = [
   { href: "/request-school", label: "Request a school" },
 ];
 
-/** Menu open/close animation duration (ms) */
-const MENU_MS = 350;
+/** Side drawer open/close duration (ms) — keep in sync with CSS */
+const MENU_MS = 400;
 
 export function LandingHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [shown, setShown] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const closingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -86,13 +92,13 @@ export function LandingHeader() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition duration-300 ${
+      className={`fixed inset-x-0 top-0 z-[70] transition duration-300 ${
         scrolled || open || mounted
           ? "border-b border-border bg-surface/95 shadow-[0_10px_30px_-20px_rgba(101,67,33,0.5)] backdrop-blur-xl"
           : "bg-transparent"
       }`}
     >
-      <div className="relative z-[60] mx-auto flex h-[4.75rem] w-full max-w-6xl items-center gap-3 overflow-visible px-4 sm:gap-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex h-[4.75rem] w-full max-w-6xl items-center gap-3 overflow-visible px-4 sm:gap-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-4">
           <CountrySelect compact menuAlign="left" />
           <a
@@ -155,81 +161,81 @@ export function LandingHeader() {
         </div>
       </div>
 
-      {mounted && (
-        <>
-          <button
-            type="button"
-            aria-label="Close menu"
-            className={`hamburger-backdrop fixed inset-0 z-[55] cursor-default border-0 bg-ink/45 p-0 ${
-              shown ? "is-open" : ""
-            }`}
-            onClick={() => setOpen(false)}
-          />
+      {portalReady &&
+        mounted &&
+        createPortal(
+          <>
+            <button
+              type="button"
+              aria-label="Close menu"
+              className={`hamburger-backdrop fixed inset-0 z-[55] cursor-default border-0 bg-ink/40 p-0 ${
+                shown ? "is-open" : ""
+              }`}
+              onClick={() => setOpen(false)}
+            />
 
-          <div
-            ref={panelRef}
-            className={`hamburger-panel fixed inset-x-0 top-[4.75rem] z-[56] max-h-[min(32rem,calc(100dvh-5.25rem))] overflow-y-auto overscroll-contain border-t border-border sm:max-h-[calc(100dvh-5.5rem)] ${
-              shown ? "is-open" : ""
-            }`}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site menu"
-          >
-            <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-8">
-              <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
-                <div className="min-w-0 pl-1 sm:pl-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss">
-                    Menu
-                  </p>
-                  <nav className="mt-4 flex flex-col gap-1">
-                    {links.map((link, i) => (
-                      <a
-                        key={link.href}
-                        href={link.href}
-                        className="hamburger-link group flex min-h-12 items-center gap-3 rounded-2xl border border-transparent px-4 py-2.5 transition hover:border-border hover:bg-sand/80"
-                        onClick={() => setOpen(false)}
-                        style={{ transitionDelay: shown ? `${i * 40}ms` : "0ms" }}
-                      >
-                        <span className="w-7 shrink-0 font-display text-sm font-semibold text-brown">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className="min-w-0 truncate text-lg font-semibold tracking-tight text-ink group-hover:text-wall sm:text-xl">
-                          {link.label}
-                        </span>
-                      </a>
-                    ))}
-                  </nav>
-
-                  <div className="mt-5 grid grid-cols-2 gap-3 lg:hidden">
-                    <Link
-                      href="/login"
-                      className="btn-secondary text-sm"
+            <div
+              ref={panelRef}
+              className={`hamburger-panel fixed bottom-0 right-0 top-0 z-[56] flex w-[min(22rem,100vw)] flex-col overflow-y-auto overscroll-contain border-l border-border sm:w-[24rem] ${
+                shown ? "is-open" : ""
+              }`}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site menu"
+            >
+              <div className="flex min-h-full flex-col px-5 pb-8 pt-[5.25rem] sm:px-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss">
+                  Menu
+                </p>
+                <nav className="mt-4 flex flex-col gap-1">
+                  {links.map((link, i) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      className="hamburger-link group flex min-h-12 items-center gap-3 rounded-2xl border border-transparent px-4 py-2.5 transition hover:border-border hover:bg-sand/80"
                       onClick={() => setOpen(false)}
+                      style={{
+                        transitionDelay: shown ? `${80 + i * 45}ms` : "0ms",
+                      }}
                     >
-                      Login
-                    </Link>
-                    <Link
-                      href="/signup"
-                      className="btn-primary text-sm"
-                      onClick={() => setOpen(false)}
-                    >
-                      Join
-                    </Link>
-                  </div>
+                      <span className="w-7 shrink-0 font-display text-sm font-semibold text-brown">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="min-w-0 truncate text-lg font-semibold tracking-tight text-ink group-hover:text-wall">
+                        {link.label}
+                      </span>
+                    </a>
+                  ))}
+                </nav>
 
-                  <div className="mt-5 border-t border-border pt-5 sm:hidden">
-                    <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-brown">
-                      Social
-                    </p>
-                    <SocialIconLinks onNavigate={() => setOpen(false)} />
-                  </div>
+                <div
+                  className="hamburger-link mt-5 grid grid-cols-2 gap-3 lg:hidden"
+                  style={{ transitionDelay: shown ? "200ms" : "0ms" }}
+                >
+                  <Link
+                    href="/login"
+                    className="btn-secondary text-sm"
+                    onClick={() => setOpen(false)}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="btn-primary text-sm"
+                    onClick={() => setOpen(false)}
+                  >
+                    Join
+                  </Link>
                 </div>
 
-                <div className="min-w-0 rounded-[1.35rem] border border-border bg-gradient-to-br from-sand via-surface to-sand-deep p-5 sm:p-6">
+                <div
+                  className="hamburger-link mt-auto rounded-[1.35rem] border border-border bg-gradient-to-br from-sand via-surface to-sand-deep p-5 pt-6"
+                  style={{ transitionDelay: shown ? "240ms" : "0ms" }}
+                >
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brown">
                     Connect
                   </p>
-                  <h3 className="mt-2 font-display text-xl font-semibold tracking-tight text-wall sm:text-2xl">
+                  <h3 className="mt-2 font-display text-xl font-semibold tracking-tight text-wall">
                     Follow icandonate
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -241,16 +247,16 @@ export function LandingHeader() {
                   <Link
                     href="/signup"
                     onClick={() => setOpen(false)}
-                    className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-wall px-5 text-sm font-semibold text-sand transition hover:bg-brown"
+                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-wall px-5 text-sm font-semibold text-sand transition hover:bg-brown"
                   >
                     Create free account
                   </Link>
                 </div>
               </div>
             </div>
-          </div>
-        </>
-      )}
+          </>,
+          document.body,
+        )}
     </header>
   );
 }
