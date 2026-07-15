@@ -110,13 +110,13 @@ export function CountrySelect({
         onClick={() => setOpen((v) => !v)}
         className={`inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface font-semibold text-ink transition hover:border-brown hover:shadow-md ${
           compact
-            ? "h-10 min-h-10 px-2.5 text-xs sm:h-11 sm:px-3 sm:text-sm"
+            ? "h-10 min-h-10 px-2 text-xs sm:h-10 sm:px-2.5 sm:text-xs"
             : "min-h-11 px-3 text-sm"
         }`}
       >
         <FlagImg code={selected.code} name={selected.name} />
         {compact ? (
-          <span className="leading-none">{selected.code}</span>
+          <span className="hidden leading-none sm:inline">{selected.code}</span>
         ) : (
           <span className="max-w-[7.5rem] truncate leading-none">
             {selected.name}
@@ -129,9 +129,14 @@ export function CountrySelect({
 
       {open && (
         <div
-          className={`absolute top-[calc(100%+0.45rem)] z-[80] w-[min(17.5rem,calc(100vw-1.25rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-18px_rgba(101,67,33,0.55)] ${
+          className={`country-menu absolute top-[calc(100%+0.45rem)] z-[80] w-[min(17.5rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-18px_rgba(101,67,33,0.55)] ${
             menuAlign === "right" ? "right-0" : "left-0"
           }`}
+          style={
+            menuAlign === "left"
+              ? { left: 0, right: "auto" }
+              : { right: 0, left: "auto" }
+          }
         >
           <div className="border-b border-border p-2">
             <input

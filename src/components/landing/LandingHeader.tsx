@@ -46,20 +46,20 @@ export function LandingHeader() {
           : "bg-transparent"
       }`}
     >
-      {/* Top bar only — overflow visible so country menu is not clipped */}
-      <div className="relative z-[60] mx-auto flex h-[4.75rem] max-w-6xl items-center gap-2 overflow-visible px-3 sm:gap-3 sm:px-6">
-        <CountrySelect compact menuAlign="left" />
+      <div className="relative z-[60] mx-auto flex h-[4.75rem] w-full max-w-6xl items-center gap-3 overflow-visible px-4 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 shrink-0 items-center gap-3 sm:gap-4">
+          <CountrySelect compact menuAlign="left" />
+          <a
+            href="#top"
+            className="inline-flex min-w-0 items-center"
+            aria-label="icandonate.com home"
+          >
+            <BrandLogo size="sm" priority />
+          </a>
+        </div>
 
-        <a
-          href="#top"
-          className="inline-flex min-w-0 shrink items-center"
-          aria-label="icandonate.com home"
-        >
-          <BrandLogo size="sm" priority />
-        </a>
-
-        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-          <div className="hidden min-w-0 items-center sm:flex">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <div className="hidden items-center md:flex">
             <SocialIconLinks size="compact" className="flex-nowrap" />
           </div>
 
@@ -122,9 +122,9 @@ export function LandingHeader() {
             aria-modal="true"
             aria-label="Site menu"
           >
-            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-              <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-                <div className="min-w-0">
+            <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-8">
+              <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+                <div className="min-w-0 pl-1 sm:pl-2">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-moss">
                     Menu
                   </p>
@@ -133,7 +133,7 @@ export function LandingHeader() {
                       <a
                         key={link.href}
                         href={link.href}
-                        className="hamburger-link group flex min-h-12 items-center gap-3 rounded-2xl border border-transparent px-3 py-2.5 transition hover:border-border hover:bg-sand/80"
+                        className="hamburger-link group flex min-h-12 items-center gap-3 rounded-2xl border border-transparent px-4 py-2.5 transition hover:border-border hover:bg-sand/80"
                         onClick={() => setOpen(false)}
                         style={{ animationDelay: `${i * 45}ms` }}
                       >
