@@ -88,7 +88,7 @@ export function LandingFooter() {
           </p>
           <div className="mt-4">
             <SocialIconLinks
-              className="[&_a]:border-sand/25 [&_a]:bg-sand/10 [&_a]:text-sand [&_a]:hover:border-sand/50 [&_a]:hover:bg-sand/20"
+              className="[&_a]:border-sand/40 [&_a]:bg-sand [&_a]:text-brown [&_a]:hover:border-white [&_a]:hover:bg-white [&_a]:hover:text-wall"
             />
           </div>
         </div>
