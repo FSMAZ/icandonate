@@ -25,9 +25,6 @@ export function AuthShell({
           <Link href="/" className="inline-flex" aria-label="icandonate home">
             <BrandLogo size="lg" onDark priority />
           </Link>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-sand/75">
-            Sharing is Caring. Verified. Trusted. Local.
-          </p>
         </div>
 
         <div className="auth-visual-shelf mx-auto w-full min-h-0 flex-1 overflow-hidden py-4">
