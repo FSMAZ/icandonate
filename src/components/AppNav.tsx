@@ -12,13 +12,14 @@ const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/listings", label: "Listings" },
   { href: "/messages", label: "Messages" },
+  { href: "/support-us", label: "Support" },
+  { href: "/feedback", label: "Feedback" },
+  { href: "/future-plans", label: "Future Plans" },
 ];
 
 const menuLinks = [
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/settings", label: "Settings" },
-  { href: "/support-us", label: "Support us" },
-  { href: "/feedback", label: "Feedback" },
 ];
 
 export function AppNav() {
