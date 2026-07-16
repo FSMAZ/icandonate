@@ -1,43 +1,93 @@
-import type { Metadata } from "next";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Menu UI ref · icandonate",
-  robots: { index: false, follow: false },
-};
+import { useState, type ReactNode } from "react";
 
-/** Static design replica — not linked from site nav. Open: /ui-menu-ref */
+type MainId =
+  | "home"
+  | "messages"
+  | "integrations"
+  | "finance"
+  | "threads"
+  | "contacts"
+  | "explore";
+
+type SideId =
+  | "starred"
+  | "archive"
+  | "draft-1"
+  | "draft-2"
+  | "draft-3"
+  | "design"
+  | "duotone"
+  | "product"
+  | "books";
+
+const THREAD_CHILDREN = ["Fignuts", "Enlarz System", "Hugeicons"] as const;
+const INTEGRATION_CHILDREN = ["Google", "Resend", "Supabase"] as const;
+const EXPLORE_CHILDREN = ["Listings", "Future plans", "Support us"] as const;
+
+/** Interactive menu UI replica — not linked from site nav. Open: /ui-menu-ref */
 export default function MenuUiRefPage() {
+  const [rail, setRail] = useState("box");
+  const [activeMain, setActiveMain] = useState<MainId>("threads");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({
+    threads: true,
+    integrations: false,
+    explore: false,
+  });
+  const [activeThread, setActiveThread] = useState("Enlarz System");
+  const [activeIntegration, setActiveIntegration] = useState("Google");
+  const [activeExplore, setActiveExplore] = useState("Listings");
+  const [activeSide, setActiveSide] = useState<SideId>("duotone");
+
+  function toggleExpand(key: string, mainId: MainId) {
+    setActiveMain(mainId);
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
+
   return (
     <div className="menu-ref-page">
       <div className="menu-ref-shell">
-        {/* Slim icon rail */}
-        <aside className="menu-ref-rail" aria-hidden>
-          <span className="menu-ref-rail-btn">
-            <IconSpark />
-          </span>
-          <span className="menu-ref-rail-btn">
-            <IconHome />
-          </span>
-          <span className="menu-ref-rail-btn is-active">
-            <IconBox />
-          </span>
-          <span className="menu-ref-rail-btn">
-            <IconChat />
-          </span>
+        <aside className="menu-ref-rail" aria-label="Quick icons">
+          {(
+            [
+              ["spark", <IconSpark key="s" />],
+              ["home", <IconHome key="h" />],
+              ["box", <IconBox key="b" />],
+              ["chat", <IconChat key="c" />],
+            ] as const
+          ).map(([id, icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={`menu-ref-rail-btn ${rail === id ? "is-active" : ""}`}
+              onClick={() => setRail(id)}
+              aria-label={id}
+            >
+              {icon}
+            </button>
+          ))}
           <span className="menu-ref-rail-divider" />
-          <span className="menu-ref-rail-btn">
-            <IconGrid />
-          </span>
-          <span className="menu-ref-rail-btn">
-            <IconUser />
-          </span>
-          <span className="menu-ref-rail-btn">
-            <IconSearch />
-          </span>
+          {(
+            [
+              ["grid", <IconGrid key="g" />],
+              ["user", <IconUser key="u" />],
+              ["search", <IconSearch key="se" />],
+            ] as const
+          ).map(([id, icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={`menu-ref-rail-btn ${rail === id ? "is-active" : ""}`}
+              onClick={() => setRail(id)}
+              aria-label={id}
+            >
+              {icon}
+            </button>
+          ))}
         </aside>
 
-        {/* Primary menu pane */}
-        <nav className="menu-ref-pane menu-ref-pane-main">
+        <nav className="menu-ref-pane menu-ref-pane-main" aria-label="Main menu">
           <div className="menu-ref-pane-head">
             <IconSpark className="h-5 w-5 text-wall" />
             <span>Menu</span>
@@ -45,90 +95,108 @@ export default function MenuUiRefPage() {
 
           <ul className="menu-ref-list">
             <li>
-              <span className="menu-ref-item">
-                <IconHome />
-                Home
-              </span>
+              <MenuButton
+                active={activeMain === "home"}
+                onClick={() => setActiveMain("home")}
+                icon={<IconHome />}
+                label="Home"
+              />
             </li>
             <li>
-              <span className="menu-ref-item">
-                <IconChat />
-                Messages
-                <span className="menu-ref-badge">2</span>
-              </span>
+              <MenuButton
+                active={activeMain === "messages"}
+                onClick={() => setActiveMain("messages")}
+                icon={<IconChat />}
+                label="Messages"
+                badge="2"
+              />
             </li>
             <li>
-              <span className="menu-ref-item">
-                <IconPlug />
-                Integrations
-                <span className="menu-ref-plus">+</span>
-              </span>
+              <ExpandableItem
+                label="Integrations"
+                icon={<IconPlug />}
+                open={!!expanded.integrations}
+                active={activeMain === "integrations"}
+                onToggle={() => toggleExpand("integrations", "integrations")}
+                childrenItems={INTEGRATION_CHILDREN}
+                activeChild={activeIntegration}
+                onSelectChild={(name) => {
+                  setActiveMain("integrations");
+                  setActiveIntegration(name);
+                }}
+              />
             </li>
             <li>
-              <span className="menu-ref-item">
-                <IconWallet />
-                Finance
-              </span>
+              <MenuButton
+                active={activeMain === "finance"}
+                onClick={() => setActiveMain("finance")}
+                icon={<IconWallet />}
+                label="Finance"
+              />
             </li>
             <li>
-              <span className="menu-ref-item is-primary">
-                <IconThread />
-                Threads
-                <span className="menu-ref-chevron">−</span>
-              </span>
-              <ul className="menu-ref-sub">
-                <li>
-                  <span className="menu-ref-sub-item">
-                    <IconDot />
-                    Fignuts
-                  </span>
-                </li>
-                <li>
-                  <span className="menu-ref-sub-item is-active">
-                    <IconDot />
-                    Enlarz System
-                  </span>
-                </li>
-                <li>
-                  <span className="menu-ref-sub-item">
-                    <IconDot />
-                    Hugeicons
-                  </span>
-                </li>
-              </ul>
+              <ExpandableItem
+                label="Threads"
+                icon={<IconThread />}
+                open={!!expanded.threads}
+                active={activeMain === "threads"}
+                primaryWhenOpen
+                onToggle={() => toggleExpand("threads", "threads")}
+                childrenItems={THREAD_CHILDREN}
+                activeChild={activeThread}
+                onSelectChild={(name) => {
+                  setActiveMain("threads");
+                  setActiveThread(name);
+                }}
+              />
             </li>
             <li>
-              <span className="menu-ref-item">
-                <IconUsers />
-                Contacts
-              </span>
+              <MenuButton
+                active={activeMain === "contacts"}
+                onClick={() => setActiveMain("contacts")}
+                icon={<IconUsers />}
+                label="Contacts"
+              />
             </li>
             <li>
-              <span className="menu-ref-item">
-                <IconCompass />
-                Explore
-                <span className="menu-ref-plus">+</span>
-              </span>
+              <ExpandableItem
+                label="Explore"
+                icon={<IconCompass />}
+                open={!!expanded.explore}
+                active={activeMain === "explore"}
+                onToggle={() => toggleExpand("explore", "explore")}
+                childrenItems={EXPLORE_CHILDREN}
+                activeChild={activeExplore}
+                onSelectChild={(name) => {
+                  setActiveMain("explore");
+                  setActiveExplore(name);
+                }}
+              />
             </li>
           </ul>
         </nav>
 
-        {/* Secondary detail pane */}
-        <section className="menu-ref-pane menu-ref-pane-side">
+        <section className="menu-ref-pane menu-ref-pane-side" aria-label="Secondary">
           <div className="menu-ref-section">
             <p className="menu-ref-section-label">Archive / Favourites</p>
             <ul className="menu-ref-list">
               <li>
-                <span className="menu-ref-item">
-                  <IconStar />
-                  Starred
-                </span>
+                <MenuButton
+                  soft
+                  active={activeSide === "starred"}
+                  onClick={() => setActiveSide("starred")}
+                  icon={<IconStar />}
+                  label="Starred"
+                />
               </li>
               <li>
-                <span className="menu-ref-item">
-                  <IconArchive />
-                  Archive
-                </span>
+                <MenuButton
+                  soft
+                  active={activeSide === "archive"}
+                  onClick={() => setActiveSide("archive")}
+                  icon={<IconArchive />}
+                  label="Archive"
+                />
               </li>
             </ul>
           </div>
@@ -139,24 +207,23 @@ export default function MenuUiRefPage() {
               <IconPin className="ml-auto h-3.5 w-3.5 opacity-60" />
             </p>
             <ul className="menu-ref-list">
-              <li>
-                <span className="menu-ref-item">
-                  <IconDoc />
-                  Untitled note
-                </span>
-              </li>
-              <li>
-                <span className="menu-ref-item">
-                  <IconDoc />
-                  Outreach draft
-                </span>
-              </li>
-              <li>
-                <span className="menu-ref-item">
-                  <IconDoc />
-                  Listing copy
-                </span>
-              </li>
+              {(
+                [
+                  ["draft-1", "Untitled note"],
+                  ["draft-2", "Outreach draft"],
+                  ["draft-3", "Listing copy"],
+                ] as const
+              ).map(([id, label]) => (
+                <li key={id}>
+                  <MenuButton
+                    soft
+                    active={activeSide === id}
+                    onClick={() => setActiveSide(id)}
+                    icon={<IconDoc />}
+                    label={label}
+                  />
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -166,33 +233,129 @@ export default function MenuUiRefPage() {
               <IconFolder className="ml-auto h-3.5 w-3.5 opacity-60" />
             </p>
             <ul className="menu-ref-list">
-              <li>
-                <span className="menu-ref-item">
-                  <IconFolder />
-                  Design
-                </span>
-              </li>
-              <li>
-                <span className="menu-ref-item is-soft">
-                  <IconFolder />
-                  Duotone
-                </span>
-              </li>
-              <li>
-                <span className="menu-ref-item">
-                  <IconFolder />
-                  Product
-                </span>
-              </li>
-              <li>
-                <span className="menu-ref-item">
-                  <IconFolder />
-                  Local books
-                </span>
-              </li>
+              {(
+                [
+                  ["design", "Design"],
+                  ["duotone", "Duotone"],
+                  ["product", "Product"],
+                  ["books", "Local books"],
+                ] as const
+              ).map(([id, label]) => (
+                <li key={id}>
+                  <MenuButton
+                    soft
+                    active={activeSide === id}
+                    onClick={() => setActiveSide(id)}
+                    icon={<IconFolder />}
+                    label={label}
+                  />
+                </li>
+              ))}
             </ul>
           </div>
         </section>
+      </div>
+    </div>
+  );
+}
+
+function MenuButton({
+  label,
+  icon,
+  active,
+  onClick,
+  badge,
+  soft = false,
+}: {
+  label: string;
+  icon: ReactNode;
+  active?: boolean;
+  onClick: () => void;
+  badge?: string;
+  soft?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={`menu-ref-item ${
+        active ? (soft ? "is-soft" : "is-primary") : ""
+      }`}
+      onClick={onClick}
+    >
+      {icon}
+      <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+      {badge ? <span className="menu-ref-badge">{badge}</span> : null}
+    </button>
+  );
+}
+
+function ExpandableItem({
+  label,
+  icon,
+  open,
+  active,
+  primaryWhenOpen = false,
+  onToggle,
+  childrenItems,
+  activeChild,
+  onSelectChild,
+}: {
+  label: string;
+  icon: ReactNode;
+  open: boolean;
+  active: boolean;
+  primaryWhenOpen?: boolean;
+  onToggle: () => void;
+  childrenItems: readonly string[];
+  activeChild: string;
+  onSelectChild: (name: string) => void;
+}) {
+  const parentActive = active && (primaryWhenOpen ? open : true);
+
+  return (
+    <div>
+      <button
+        type="button"
+        className={`menu-ref-item ${
+          parentActive && open && primaryWhenOpen
+            ? "is-primary"
+            : active && !open
+              ? "is-soft"
+              : active
+                ? "is-soft"
+                : ""
+        }`}
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        {icon}
+        <span className="min-w-0 flex-1 truncate text-left">{label}</span>
+        <span className={`menu-ref-chevron ${open ? "is-open" : ""}`}>
+          {open ? "−" : "+"}
+        </span>
+      </button>
+
+      <div
+        className={`menu-ref-sub-wrap ${open ? "is-open" : ""}`}
+        aria-hidden={!open}
+      >
+        <ul className="menu-ref-sub">
+          {childrenItems.map((name) => (
+            <li key={name}>
+              <button
+                type="button"
+                className={`menu-ref-sub-item ${
+                  activeChild === name && open ? "is-active" : ""
+                }`}
+                onClick={() => onSelectChild(name)}
+                tabIndex={open ? 0 : -1}
+              >
+                <span className="menu-ref-dot" aria-hidden />
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -303,10 +466,6 @@ function IconCompass() {
       <path d="m15.5 8.5-2 5-5 2 2-5 5-2z" strokeLinejoin="round" />
     </svg>
   );
-}
-
-function IconDot() {
-  return <span className="menu-ref-dot" aria-hidden />;
 }
 
 function IconStar() {
