@@ -256,7 +256,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section className="mt-10 fade-up-delay-2">
+          <section id="listings" className="mt-10 scroll-mt-24 fade-up-delay-2">
             <div className="mb-4 flex items-end justify-between gap-3">
               <h2 className="font-display text-2xl font-semibold text-ink">
                 Your listings

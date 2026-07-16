@@ -1,20 +1,58 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NotificationBell } from "@/components/NotificationBell";
 
-const links = [
+const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/listings", label: "Listings" },
   { href: "/messages", label: "Messages" },
+];
+
+const menuLinks = [
+  { href: "/dashboard#listings", label: "My listings" },
   { href: "/settings", label: "Settings" },
+  { href: "/support-us", label: "Support us" },
+  { href: "/feedback", label: "Feedback" },
 ];
 
 export function AppNav() {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
+
+    function onPointerDown(e: MouseEvent | TouchEvent) {
+      const target = e.target as Node;
+      if (menuRef.current?.contains(target)) return;
+      if (btnRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    }
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown, { passive: true });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+    };
+  }, [menuOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-xl">
@@ -28,7 +66,7 @@ export function AppNav() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {links.map((link) => {
+          {primaryLinks.map((link) => {
             const active =
               pathname === link.href ||
               (link.href !== "/dashboard" && pathname.startsWith(link.href));
@@ -50,18 +88,76 @@ export function AppNav() {
 
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <button
-            type="button"
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="rounded-xl border border-border bg-surface px-3 py-2 text-[0.8125rem] font-semibold text-ink transition hover:border-brown hover:bg-sand"
-          >
-            Logout
-          </button>
+          <div className="relative">
+            <button
+              ref={btnRef}
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
+                menuOpen
+                  ? "border-wall bg-wall text-sand"
+                  : "border-border bg-surface text-wall hover:border-brown"
+              }`}
+            >
+              <div className="flex w-4 flex-col gap-1">
+                <span
+                  className={`h-0.5 w-full transition ${
+                    menuOpen ? "translate-y-[6px] rotate-45 bg-sand" : "bg-wall"
+                  }`}
+                />
+                <span
+                  className={`h-0.5 w-full transition ${
+                    menuOpen ? "opacity-0 bg-sand" : "bg-wall"
+                  }`}
+                />
+                <span
+                  className={`h-0.5 w-full transition ${
+                    menuOpen
+                      ? "-translate-y-[6px] -rotate-45 bg-sand"
+                      : "bg-wall"
+                  }`}
+                />
+              </div>
+            </button>
+
+            {menuOpen && (
+              <div
+                ref={menuRef}
+                className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-52 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-20px_rgba(101,67,33,0.55)]"
+                role="menu"
+              >
+                <div className="flex flex-col p-1.5">
+                  {menuLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      role="menuitem"
+                      className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                  <div className="my-1 border-t border-border" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => signOut({ callbackUrl: "/" })}
+                    className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink transition hover:bg-sand hover:text-wall"
+                  >
+                    Logout
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:hidden">
-        {links.map((link) => {
+        {primaryLinks.map((link) => {
           const active =
             pathname === link.href ||
             (link.href !== "/dashboard" && pathname.startsWith(link.href));

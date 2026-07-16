@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { FEEDBACK_TO_EMAIL } from "@/lib/config";
+import { sendAppEmail } from "@/lib/email";
+
+export const dynamic = "force-dynamic";
+
+const schema = z.object({
+  name: z.string().min(2).max(80),
+  email: z.string().email(),
+  message: z.string().min(10).max(2000),
+});
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Invalid input" },
+        { status: 400 },
+      );
+    }
+
+    const { name, email, message } = parsed.data;
+    const html = `
+      <div style="font-family:Arial,sans-serif;line-height:1.5;color:#2a1c12">
+        <h2>New feedback from icandonate</h2>
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Message:</strong></p>
+        <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
+      </div>
+    `;
+
+    const result = await sendAppEmail({
+      to: FEEDBACK_TO_EMAIL,
+      subject: `Feedback from ${name}`,
+      html,
+    });
+
+    if (!result.sent && process.env.NODE_ENV === "production") {
+      // Still accept the request so UX stays calm if email provider is unset;
+      // log payload for ops.
+      console.info("[feedback received]", { name, email, message });
+    }
+
+    return NextResponse.json({ ok: true, emailed: result.sent });
+  } catch (error) {
+    console.error("Feedback error:", error);
+    return NextResponse.json(
+      { error: "Something went wrong" },
+      { status: 500 },
+    );
+  }
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}

@@ -108,7 +108,7 @@ export function parseContactChannels(
 }
 
 export function serializeContactChannels(values: ContactChannel[]): string {
-  const unique = [...new Set(values)];
+  const unique = Array.from(new Set(values));
   return unique.length > 0 ? unique.join(",") : "message_only";
 }
 
@@ -128,7 +128,15 @@ export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://instagram.com/" },
   { label: "Facebook", href: "https://facebook.com/" },
   { label: "X / Twitter", href: "https://x.com/" },
-  { label: "WhatsApp", href: "https://wa.me/92" },
+  { label: "LinkedIn", href: "https://linkedin.com/" },
 ] as const;
+
+export const SUPPORT_BANK = {
+  name: "MUHAMMAD FAIZAN",
+  iban: "PK77FAYS0281006900025808",
+  branch: "IBB SHAHRAH-E-FAISAL, KARACHI",
+} as const;
+
+export const FEEDBACK_TO_EMAIL = "icandonatecom@gmail.com";
 
 export const LISTING_ACTIVE_DAYS = 30;
