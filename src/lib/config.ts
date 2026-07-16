@@ -126,7 +126,7 @@ export const DONATION_RESPECT_MESSAGE =
 /** Social profile links: update hrefs when final URLs are ready. */
 export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://instagram.com/" },
-  { label: "Facebook", href: "https://facebook.com/" },
+  { label: "Facebook", href: "https://www.facebook.com/ICanDonatecom" },
   { label: "X / Twitter", href: "https://x.com/icandonate_com" },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/icandonate.com/" },
 ] as const;
