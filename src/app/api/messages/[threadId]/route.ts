@@ -28,15 +28,21 @@ export async function GET(
       return NextResponse.json({ error: "Invalid thread" }, { status: 400 });
     }
 
-    const listing = await prisma.listing.findUnique({
-      where: { id: listingId },
-      select: {
-        id: true,
-        school: true,
-        type: true,
-        userId: true,
-      },
-    });
+    const [listing, other] = await Promise.all([
+      prisma.listing.findUnique({
+        where: { id: listingId },
+        select: {
+          id: true,
+          school: true,
+          type: true,
+          userId: true,
+        },
+      }),
+      prisma.user.findFirst({
+        where: { id: otherUserId, deletedAt: null },
+        select: { id: true, name: true },
+      }),
+    ]);
 
     if (!listing) {
       return NextResponse.json({ error: "Listing not found" }, { status: 404 });
@@ -48,11 +54,6 @@ export async function GET(
     if (!isOwner && !otherIsOwner) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-
-    const other = await prisma.user.findFirst({
-      where: { id: otherUserId, deletedAt: null },
-      select: { id: true, name: true },
-    });
 
     if (!other) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -77,6 +78,7 @@ export async function GET(
         ],
       },
       orderBy: { createdAt: "asc" },
+      take: 300,
       select: {
         id: true,
         content: true,

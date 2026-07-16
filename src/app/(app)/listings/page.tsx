@@ -95,15 +95,26 @@ export default function ListingsPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/listings${queryString ? `?${queryString}` : ""}`, {
-        cache: "no-store",
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error ?? "Failed to load listings");
-        return;
+      // Cursor pages keep each DB query bounded while still showing the full feed.
+      const all: FeedListing[] = [];
+      let cursor: string | null = null;
+      for (let page = 0; page < 20; page++) {
+        const params = new URLSearchParams(queryString);
+        params.set("limit", "50");
+        if (cursor) params.set("cursor", cursor);
+        const res = await fetch(`/api/listings?${params.toString()}`, {
+          cache: "no-store",
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          setError(json.error ?? "Failed to load listings");
+          return;
+        }
+        all.push(...(json.listings ?? []));
+        cursor = json.nextCursor ?? null;
+        if (!cursor) break;
       }
-      setListings(json.listings ?? []);
+      setListings(all);
     } catch {
       setError("Failed to load listings");
     } finally {

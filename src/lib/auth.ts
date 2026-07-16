@@ -47,6 +47,15 @@ export const authOptions: NextAuthOptions = {
         const email = credentials.email.toLowerCase().trim();
         const user = await prisma.user.findUnique({
           where: { email },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+            passwordHash: true,
+            deletedAt: true,
+            emailVerifiedAt: true,
+          },
         });
 
         if (!user?.passwordHash || user.deletedAt) {
@@ -90,7 +99,16 @@ export const authOptions: NextAuthOptions = {
         return false;
       }
 
-      const existing = await prisma.user.findUnique({ where: { email } });
+      const existing = await prisma.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          deletedAt: true,
+          emailVerifiedAt: true,
+        },
+      });
       if (existing?.deletedAt) {
         return false;
       }
@@ -120,8 +138,9 @@ export const authOptions: NextAuthOptions = {
       return true;
     },
     async jwt({ token, user, account }) {
-      // Credentials: user.id is already our DB cuid
-      // Google: look up by email so token.id maps to Prisma User
+      // Only hits DB on sign-in (when `user` is present), not every request.
+      // Credentials: id is already our cuid — still need phone for needsPhone.
+      // Google: map Google profile email → Prisma User.id.
       if (user?.email) {
         const dbUser = await prisma.user.findUnique({
           where: { email: user.email.toLowerCase().trim() },

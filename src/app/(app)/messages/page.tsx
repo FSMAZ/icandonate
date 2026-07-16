@@ -27,7 +27,7 @@ type ChatMessage = {
   pending?: boolean;
 };
 
-const POLL_MS = 2_000; // Near real-time polling. Swap for websockets/Pusher later if usage grows.
+const POLL_MS = 5_000; // Near real-time polling. Swap for websockets/Pusher later if usage grows.
 
 function MessagesInner() {
   const { data: session } = useSession();

@@ -9,6 +9,7 @@ import {
   MEETUP_METHODS,
 } from "@/lib/config";
 import { normalizePakistanPhone } from "@/lib/email";
+import { expireStaleListingsThrottled } from "@/lib/listing-expiry";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 
@@ -83,35 +84,8 @@ const createListingSchema = z
     }
   });
 
-async function expireStaleListings() {
-  const now = new Date();
-  await prisma.listing.updateMany({
-    where: {
-      status: "active",
-      OR: [
-        { expiresAt: { lte: now } },
-        {
-          AND: [
-            { expiresAt: null },
-            {
-              createdAt: {
-                lte: new Date(
-                  now.getTime() - LISTING_ACTIVE_DAYS * 24 * 60 * 60 * 1000
-                ),
-              },
-            },
-          ],
-        },
-      ],
-    },
-    data: { status: "expired" },
-  });
-}
-
 export async function GET(request: Request) {
   try {
-    await expireStaleListings();
-
     const { searchParams } = new URL(request.url);
     const school = searchParams.get("school")?.trim() || "";
     const grade = searchParams.get("grade")?.trim() || "";
@@ -119,8 +93,17 @@ export async function GET(request: Request) {
     const price = searchParams.get("price")?.trim() || "";
     const q = searchParams.get("q")?.trim() || "";
     const mine = searchParams.get("mine") === "1";
+    const cursor = searchParams.get("cursor")?.trim() || "";
+    const rawLimit = Number(searchParams.get("limit") || "50");
+    const limit = Math.min(
+      Math.max(Number.isFinite(rawLimit) ? rawLimit : 50, 1),
+      100,
+    );
 
-    const session = await getServerSession(authOptions);
+    const [session] = await Promise.all([
+      getServerSession(authOptions),
+      expireStaleListingsThrottled(),
+    ]);
 
     const where: Prisma.ListingWhereInput = {
       status: "active",
@@ -161,15 +144,21 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
       where.userId = session.user.id;
-      // Owners can still see their non-active items when filtering? Keep active-only for feed.
     }
     if (and.length) {
       where.AND = and;
     }
 
-    const listings = await prisma.listing.findMany({
+    const rows = await prisma.listing.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit + 1,
+      ...(cursor
+        ? {
+            cursor: { id: cursor },
+            skip: 1,
+          }
+        : {}),
       select: {
         id: true,
         type: true,
@@ -204,7 +193,11 @@ export async function GET(request: Request) {
       },
     });
 
-    const safe = listings.map((listing) => ({
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const nextCursor = hasMore ? page[page.length - 1]?.id ?? null : null;
+
+    const safe = page.map((listing) => ({
       id: listing.id,
       type: listing.type,
       priceType: listing.priceType,
@@ -228,12 +221,12 @@ export async function GET(request: Request) {
           : false,
     }));
 
-    return NextResponse.json({ listings: safe });
+    return NextResponse.json({ listings: safe, nextCursor });
   } catch (error) {
     console.error("List listings error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -252,7 +245,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -274,7 +267,7 @@ export async function POST(request: Request) {
       if (!normalized) {
         return NextResponse.json(
           { error: "Phone must be a valid Pakistani mobile" },
-          { status: 400 }
+          { status: 400 },
         );
       }
       await prisma.user.update({
@@ -287,7 +280,7 @@ export async function POST(request: Request) {
       priceType === "half_price" ? "priced" : priceType ?? null;
 
     const expiresAt = new Date(
-      Date.now() + LISTING_ACTIVE_DAYS * 24 * 60 * 60 * 1000
+      Date.now() + LISTING_ACTIVE_DAYS * 24 * 60 * 60 * 1000,
     );
 
     const listing = await prisma.listing.create({
@@ -332,7 +325,7 @@ export async function POST(request: Request) {
     console.error("Create listing error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

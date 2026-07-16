@@ -21,7 +21,7 @@ export function NotificationBell() {
     load();
     const id = setInterval(() => {
       if (document.visibilityState === "visible") load();
-    }, 5_000);
+    }, 60_000);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
     return () => {

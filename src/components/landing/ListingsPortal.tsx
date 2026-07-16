@@ -163,16 +163,24 @@ function ListingColumn({
   );
 }
 
-export function ListingsPortal() {
-  const [live, setLive] = useState<PortalListing[]>([]);
-  const [ready, setReady] = useState(false);
+export function ListingsPortal({
+  initialListings = [],
+}: {
+  initialListings?: PortalListing[];
+}) {
+  const [live, setLive] = useState<PortalListing[]>(initialListings);
+  const [ready, setReady] = useState(initialListings.length > 0);
 
   useEffect(() => {
+    if (initialListings.length > 0) {
+      setReady(true);
+      return;
+    }
     setReady(true);
     let cancelled = false;
     async function load() {
       try {
-        const res = await fetch("/api/listings", { cache: "no-store" });
+        const res = await fetch("/api/listings?limit=24", { cache: "no-store" });
         if (!res.ok) return;
         const json = await res.json();
         if (cancelled) return;
@@ -186,7 +194,7 @@ export function ListingsPortal() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialListings.length]);
 
   const columns = useMemo(() => {
     const samples = makeSamples(Math.max(0, 40 - live.length));

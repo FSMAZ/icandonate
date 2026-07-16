@@ -75,6 +75,7 @@ export async function POST(
       update: {
         viewedAt: new Date(),
       },
+      select: { id: true, listingId: true, viewedAt: true },
     });
 
     const channels = parseContactChannels(listing.user.contactPriority);

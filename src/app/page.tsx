@@ -1,10 +1,27 @@
 import Link from "next/link";
-import { AnimatedBookshelf } from "@/components/landing/AnimatedBookshelf";
+import dynamic from "next/dynamic";
 import { LandingFaq } from "@/components/landing/LandingFaq";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { ListingsPortal } from "@/components/landing/ListingsPortal";
 import { Reveal } from "@/components/landing/Reveal";
+import { getCachedPortalListings } from "@/lib/public-listings";
+
+const AnimatedBookshelf = dynamic(
+  () =>
+    import("@/components/landing/AnimatedBookshelf").then(
+      (m) => m.AnimatedBookshelf,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="mx-auto h-48 w-full max-w-md rounded-2xl bg-sand/60 sm:h-56"
+        aria-hidden
+      />
+    ),
+  },
+);
 
 const steps = [
   {
@@ -87,7 +104,9 @@ const trustPoints = [
 
 const SHOW_MID_SECTIONS = false;
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const portalListings = await getCachedPortalListings().catch(() => []);
+
   return (
     <div id="top" className="min-h-screen text-ink">
       <LandingHeader />
@@ -130,7 +149,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <ListingsPortal />
+      <ListingsPortal initialListings={portalListings} />
 
       {/* Hidden for now: Problem through Trust & privacy. Set SHOW_MID_SECTIONS = true to restore. */}
       {SHOW_MID_SECTIONS && (

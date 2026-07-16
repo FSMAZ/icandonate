@@ -7,6 +7,9 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+/** Cap message scan for thread list — enough for active inboxes without unbounded reads. */
+const THREAD_SCAN_LIMIT = 800;
+
 const sendSchema = z.object({
   listingId: z.string().min(1),
   receiverId: z.string().min(1),
@@ -22,24 +25,52 @@ export async function GET() {
 
     const userId = session.user.id;
 
-    const messages = await prisma.message.findMany({
-      where: {
-        OR: [{ senderId: userId }, { receiverId: userId }],
-      },
-      orderBy: { createdAt: "desc" },
-      include: {
-        listing: {
-          select: {
-            id: true,
-            school: true,
-            type: true,
-            userId: true,
-          },
+    const messageSelect = {
+      id: true,
+      listingId: true,
+      senderId: true,
+      receiverId: true,
+      content: true,
+      read: true,
+      createdAt: true,
+      listing: {
+        select: {
+          id: true,
+          school: true,
+          type: true,
+          userId: true,
         },
-        sender: { select: { id: true, name: true } },
-        receiver: { select: { id: true, name: true } },
       },
-    });
+      sender: { select: { id: true, name: true } },
+      receiver: { select: { id: true, name: true } },
+    } as const;
+
+    // Two indexed lookups beat a single OR scan on senderId/receiverId.
+    const half = Math.ceil(THREAD_SCAN_LIMIT / 2);
+    const [sent, received] = await Promise.all([
+      prisma.message.findMany({
+        where: { senderId: userId },
+        orderBy: { createdAt: "desc" },
+        take: half,
+        select: messageSelect,
+      }),
+      prisma.message.findMany({
+        where: { receiverId: userId },
+        orderBy: { createdAt: "desc" },
+        take: half,
+        select: messageSelect,
+      }),
+    ]);
+
+    const seen = new Set<string>();
+    const messages = [...sent, ...received]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .filter((m) => {
+        if (seen.has(m.id)) return false;
+        seen.add(m.id);
+        return true;
+      })
+      .slice(0, THREAD_SCAN_LIMIT);
 
     type Thread = {
       threadId: string;
@@ -85,7 +116,7 @@ export async function GET() {
     const threads = Array.from(threadMap.values()).sort(
       (a, b) =>
         new Date(b.lastMessageAt).getTime() -
-        new Date(a.lastMessageAt).getTime()
+        new Date(a.lastMessageAt).getTime(),
     );
 
     return NextResponse.json({ threads });
@@ -93,7 +124,7 @@ export async function GET() {
     console.error("List threads error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -110,7 +141,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -120,14 +151,20 @@ export async function POST(request: Request) {
     if (receiverId === senderId) {
       return NextResponse.json(
         { error: "Cannot message yourself" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const listing = await prisma.listing.findUnique({
-      where: { id: listingId },
-      select: { id: true, userId: true, status: true },
-    });
+    const [listing, receiver] = await Promise.all([
+      prisma.listing.findUnique({
+        where: { id: listingId },
+        select: { id: true, userId: true, status: true },
+      }),
+      prisma.user.findFirst({
+        where: { id: receiverId, deletedAt: null },
+        select: { id: true },
+      }),
+    ]);
 
     if (!listing || listing.status === "removed") {
       return NextResponse.json({ error: "Listing not found" }, { status: 404 });
@@ -138,18 +175,14 @@ export async function POST(request: Request) {
     if (!isOwner && !isReceiverOwner) {
       return NextResponse.json(
         { error: "Invalid listing participants" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
-    const receiver = await prisma.user.findFirst({
-      where: { id: receiverId, deletedAt: null },
-      select: { id: true },
-    });
     if (!receiver) {
       return NextResponse.json(
         { error: "Receiver not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -160,7 +193,14 @@ export async function POST(request: Request) {
         receiverId,
         content,
       },
-      include: {
+      select: {
+        id: true,
+        listingId: true,
+        senderId: true,
+        receiverId: true,
+        content: true,
+        read: true,
+        createdAt: true,
         sender: { select: { id: true, name: true } },
         receiver: { select: { id: true, name: true } },
       },
@@ -171,7 +211,7 @@ export async function POST(request: Request) {
     console.error("Send message error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

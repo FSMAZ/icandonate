@@ -29,6 +29,9 @@ model User {
   messagesSent       Message[] @relation("sender")
   messagesReceived   Message[] @relation("receiver")
   schoolRequests     SchoolRequest[]
+
+  @@index([emailVerifyToken])
+  @@index([deletedAt])
 }
 
 model Listing {
@@ -51,6 +54,13 @@ model Listing {
   expiresAt    DateTime?
   views        ListingView[]
   messages     Message[]
+
+  @@index([status, createdAt])
+  @@index([status, school, grade])
+  @@index([userId, status, createdAt])
+  @@index([status, expiresAt])
+  @@index([city, status, createdAt])
+  @@index([userId, createdAt])
 }
 
 model ListingView {
@@ -61,6 +71,8 @@ model ListingView {
   viewedAt     DateTime @default(now())
 
   @@unique([listingId, viewerUserId])
+  @@index([listingId, viewedAt])
+  @@index([viewerUserId, viewedAt])
 }
 
 model Message {
@@ -74,17 +86,26 @@ model Message {
   content    String
   read       Boolean  @default(false)
   createdAt  DateTime @default(now())
+
+  @@index([receiverId, read])
+  @@index([listingId, createdAt])
+  @@index([senderId, createdAt])
+  @@index([receiverId, createdAt])
+  @@index([listingId, senderId, receiverId])
 }
 
 model SchoolRequest {
-  id           String   @id @default(cuid())
-  userId       String?
-  user         User?    @relation(fields: [userId], references: [id])
-  schoolName   String
-  address      String
-  mapLocation  String   @default("")
-  board        String
+  id             String   @id @default(cuid())
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id])
+  schoolName     String
+  address        String
+  mapLocation    String   @default("")
+  board          String
   classesOffered String
-  status       String   @default("pending") // pending | approved | rejected
-  createdAt    DateTime @default(now())
+  status         String   @default("pending") // pending | approved | rejected
+  createdAt      DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId])
 }
