@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NotificationBell } from "@/components/NotificationBell";
+import { ProfileAvatarLink } from "@/components/ProfileAvatarLink";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 const primaryLinks = [
@@ -28,11 +29,6 @@ export function AppNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
-
-  const accountLabel =
-    session?.user?.email?.trim() ||
-    session?.user?.name?.trim() ||
-    "Account";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -100,13 +96,11 @@ export function AppNav() {
           </div>
           <NotificationBell />
 
-          <Link
-            href="/dashboard"
-            title={accountLabel}
-            className="hidden max-w-[11rem] truncate rounded-xl border border-border bg-surface px-3 py-2 text-[0.8125rem] font-semibold text-wall transition hover:border-brown hover:bg-sand sm:inline-block"
-          >
-            {accountLabel}
-          </Link>
+          <ProfileAvatarLink
+            name={session?.user?.name}
+            email={session?.user?.email}
+            image={session?.user?.image}
+          />
 
           <div className="relative">
             <button
@@ -149,18 +143,6 @@ export function AppNav() {
                 role="menu"
               >
                 <div className="flex flex-col p-1.5">
-                  <Link
-                    href="/dashboard"
-                    role="menuitem"
-                    className="rounded-xl px-3 py-2.5 text-sm font-semibold text-wall transition hover:bg-sand"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <span className="block truncate">{accountLabel}</span>
-                    <span className="mt-0.5 block text-xs font-medium text-ink-muted">
-                      Open dashboard
-                    </span>
-                  </Link>
-                  <div className="my-1 border-t border-border" />
                   {menuLinks.map((link) => (
                     <Link
                       key={link.href}

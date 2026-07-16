@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CountrySelect } from "@/components/CountrySelect";
+import { ProfileAvatarLink } from "@/components/ProfileAvatarLink";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 const guestLinks = [
@@ -32,10 +33,6 @@ const MENU_MS = 400;
 export function LandingHeader() {
   const { data: session, status } = useSession();
   const loggedIn = status === "authenticated" && Boolean(session?.user);
-  const accountLabel =
-    session?.user?.email?.trim() ||
-    session?.user?.name?.trim() ||
-    "Account";
   const links = loggedIn ? loggedInLinks : guestLinks;
 
   const [scrolled, setScrolled] = useState(false);
@@ -137,13 +134,13 @@ export function LandingHeader() {
           </div>
 
           {loggedIn ? (
-            <Link
-              href="/dashboard"
-              title={accountLabel}
-              className="hidden max-w-[12rem] truncate rounded-xl border border-border bg-surface px-3 py-2 text-[0.8125rem] font-semibold text-wall transition hover:border-brown hover:bg-sand lg:inline-block"
-            >
-              {accountLabel}
-            </Link>
+            <div className="hidden lg:block">
+              <ProfileAvatarLink
+                name={session?.user?.name}
+                email={session?.user?.email}
+                image={session?.user?.image}
+              />
+            </div>
           ) : (
             <>
               <Link
@@ -253,10 +250,10 @@ export function LandingHeader() {
                   {loggedIn ? (
                     <Link
                       href="/dashboard"
-                      className="btn-primary col-span-2 text-sm"
+                      className="btn-primary col-span-2 inline-flex items-center justify-center gap-2 text-sm"
                       onClick={() => setOpen(false)}
                     >
-                      {accountLabel}
+                      Open dashboard
                     </Link>
                   ) : (
                     <>
