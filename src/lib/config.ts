@@ -127,8 +127,8 @@ export const DONATION_RESPECT_MESSAGE =
 export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://instagram.com/" },
   { label: "Facebook", href: "https://facebook.com/" },
-  { label: "X / Twitter", href: "https://x.com/" },
-  { label: "LinkedIn", href: "https://linkedin.com/" },
+  { label: "X / Twitter", href: "https://x.com/icandonate_com" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/icandonate.com/" },
 ] as const;
 
 export const SUPPORT_BANK = {
