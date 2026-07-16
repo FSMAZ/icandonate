@@ -123,6 +123,9 @@ export function contactShowsPhone(value: string | null | undefined) {
 export const DONATION_RESPECT_MESSAGE =
   "Always be respectful and responsible while donating. Make sure you are donating into the right hands. You can ask for a school card while giving books.";
 
+export const HANDOVER_COORDINATE_MESSAGE =
+  "Keep checking our messages section and coordinate with buyer for location and bargaining over price.";
+
 /** Social profile links: update hrefs when final URLs are ready. */
 export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://instagram.com/" },

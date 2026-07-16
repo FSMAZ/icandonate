@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NotificationBell } from "@/components/NotificationBell";
+import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
@@ -87,6 +88,9 @@ export function AppNav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <div className="hidden items-center sm:flex">
+            <SocialIconLinks size="compact" className="flex-nowrap" />
+          </div>
           <NotificationBell />
           <div className="relative">
             <button

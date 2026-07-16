@@ -11,6 +11,7 @@ import {
   BOOK_CONDITIONS,
   BOOK_SUBJECTS,
   DONATION_RESPECT_MESSAGE,
+  HANDOVER_COORDINATE_MESSAGE,
   MALIR_CANTT_SCHOOLS,
   MEETUP_METHODS,
   SCHOOL_GRADES,
@@ -580,6 +581,9 @@ export default function BooksPage() {
               <p className="text-sm font-medium text-ink">How to hand over?</p>
               <p className="mt-1 text-xs text-ink-soft">
                 No home address needed. Pick a safe handover option.
+              </p>
+              <p className="mt-2 text-sm font-medium leading-relaxed text-danger">
+                {HANDOVER_COORDINATE_MESSAGE}
               </p>
               <div className="mt-3 flex flex-col gap-2">
                 {MEETUP_METHODS.map((method) => (
