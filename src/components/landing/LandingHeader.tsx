@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSession } from "next-auth/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CountrySelect } from "@/components/CountrySelect";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
-const links = [
+const guestLinks = [
   { href: "#listings", label: "Listings" },
   { href: "#faq", label: "FAQ" },
   { href: "/future-plans", label: "Future Plans" },
@@ -16,10 +17,27 @@ const links = [
   { href: "/request-school", label: "Request a school" },
 ];
 
+const loggedInLinks = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/listings", label: "Listings" },
+  { href: "/messages", label: "Messages" },
+  { href: "/support-us", label: "Support" },
+  { href: "/feedback", label: "Feedback" },
+  { href: "/future-plans", label: "Future Plans" },
+];
+
 /** Side drawer open/close duration (ms) — keep in sync with CSS */
 const MENU_MS = 400;
 
 export function LandingHeader() {
+  const { data: session, status } = useSession();
+  const loggedIn = status === "authenticated" && Boolean(session?.user);
+  const accountLabel =
+    session?.user?.email?.trim() ||
+    session?.user?.name?.trim() ||
+    "Account";
+  const links = loggedIn ? loggedInLinks : guestLinks;
+
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -118,18 +136,30 @@ export function LandingHeader() {
             <SocialIconLinks size="compact" className="flex-nowrap" />
           </div>
 
-          <Link
-            href="/login"
-            className="hidden h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[0.8125rem] font-semibold text-ink transition hover:border-brown hover:shadow-md lg:inline-flex"
-          >
-            Login
-          </Link>
-          <Link
-            href="/signup"
-            className="hidden h-10 items-center rounded-xl bg-moss px-3 text-[0.8125rem] font-semibold text-sand transition hover:bg-wall lg:inline-flex"
-          >
-            Join
-          </Link>
+          {loggedIn ? (
+            <Link
+              href="/dashboard"
+              title={accountLabel}
+              className="hidden max-w-[12rem] truncate rounded-xl border border-border bg-surface px-3 py-2 text-[0.8125rem] font-semibold text-wall transition hover:border-brown hover:bg-sand lg:inline-block"
+            >
+              {accountLabel}
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-[0.8125rem] font-semibold text-ink transition hover:border-brown hover:shadow-md lg:inline-flex"
+              >
+                Login
+              </Link>
+              <Link
+                href="/signup"
+                className="hidden h-10 items-center rounded-xl bg-moss px-3 text-[0.8125rem] font-semibold text-sand transition hover:bg-wall lg:inline-flex"
+              >
+                Join
+              </Link>
+            </>
+          )}
 
           <button
             ref={menuBtnRef}
@@ -220,20 +250,32 @@ export function LandingHeader() {
                   className="hamburger-link mt-5 grid grid-cols-2 gap-3 lg:hidden"
                   style={{ transitionDelay: shown ? "200ms" : "0ms" }}
                 >
-                  <Link
-                    href="/login"
-                    className="btn-secondary text-sm"
-                    onClick={() => setOpen(false)}
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="btn-primary text-sm"
-                    onClick={() => setOpen(false)}
-                  >
-                    Join
-                  </Link>
+                  {loggedIn ? (
+                    <Link
+                      href="/dashboard"
+                      className="btn-primary col-span-2 text-sm"
+                      onClick={() => setOpen(false)}
+                    >
+                      {accountLabel}
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        href="/login"
+                        className="btn-secondary text-sm"
+                        onClick={() => setOpen(false)}
+                      >
+                        Login
+                      </Link>
+                      <Link
+                        href="/signup"
+                        className="btn-primary text-sm"
+                        onClick={() => setOpen(false)}
+                      >
+                        Join
+                      </Link>
+                    </>
+                  )}
                 </div>
 
                 <div
@@ -252,13 +294,23 @@ export function LandingHeader() {
                   <div className="mt-5">
                     <SocialIconLinks onNavigate={() => setOpen(false)} />
                   </div>
-                  <Link
-                    href="/signup"
-                    onClick={() => setOpen(false)}
-                    className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-wall px-5 text-sm font-semibold text-sand transition hover:bg-brown"
-                  >
-                    Create free account
-                  </Link>
+                  {loggedIn ? (
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-wall px-5 text-sm font-semibold text-sand transition hover:bg-brown"
+                    >
+                      Open dashboard
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/signup"
+                      onClick={() => setOpen(false)}
+                      className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-wall px-5 text-sm font-semibold text-sand transition hover:bg-brown"
+                    >
+                      Create free account
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
