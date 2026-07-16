@@ -955,44 +955,42 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     0 28px 60px -32px rgba(101, 67, 33, 0.45);
   backdrop-filter: blur(18px);
-  transition:
-    width 0.42s var(--ease-smooth),
-    min-height 0.42s var(--ease-smooth),
-    padding 0.42s var(--ease-smooth),
-    border-radius 0.42s var(--ease-smooth),
-    gap 0.42s var(--ease-smooth);
 }
 
-.menu-ref-shell.is-collapsed {
-  width: auto;
-  min-height: auto;
-  gap: 0;
-  padding: 0.55rem;
-  border-radius: 999px;
+/* Embedded on /future-plans — no outer frame / shadow behind the menu */
+.menu-ref-page-embed {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  display: block;
 }
 
-.menu-ref-panels {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  gap: 0.75rem;
-  overflow: hidden;
-  max-width: 52rem;
-  opacity: 1;
-  transform: translateX(0);
-  transition:
-    max-width 0.42s var(--ease-smooth),
-    opacity 0.28s ease,
-    transform 0.42s var(--ease-smooth),
-    gap 0.42s var(--ease-smooth);
+.menu-ref-shell-plain {
+  width: 100%;
+  min-height: min(640px, 70dvh);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
-.menu-ref-shell.is-collapsed .menu-ref-panels {
-  max-width: 0;
-  opacity: 0;
-  gap: 0;
-  pointer-events: none;
-  transform: translateX(-8px);
+.menu-ref-shell-plain .menu-ref-pane {
+  border: 0;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.menu-ref-shell-plain .menu-ref-rail {
+  border: 0;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.menu-ref-shell-plain .menu-ref-detail-card {
+  border: 0;
+  box-shadow: none;
 }
 
 .menu-ref-rail {
@@ -1007,13 +1005,6 @@ body {
   border: 1px solid color-mix(in srgb, var(--border) 65%, white);
   background: color-mix(in srgb, var(--surface) 78%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  transition: box-shadow 0.3s var(--ease-smooth);
-}
-
-.menu-ref-shell.is-collapsed .menu-ref-rail {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 16px 32px -18px rgba(101, 67, 33, 0.45);
 }
 
 .menu-ref-rail-divider {
@@ -1367,22 +1358,8 @@ body {
     border-radius: 1.75rem;
   }
 
-  .menu-ref-shell.is-collapsed {
-    flex-direction: row;
-    width: auto;
-    border-radius: 999px;
-  }
-
-  .menu-ref-panels {
-    flex-direction: column;
-    max-width: none;
-    width: 100%;
-  }
-
-  .menu-ref-shell.is-collapsed .menu-ref-panels {
-    max-width: 0;
-    width: 0;
-    height: 0;
+  .menu-ref-shell-plain {
+    border-radius: 0;
   }
 
   .menu-ref-rail {
@@ -1392,10 +1369,6 @@ body {
     justify-content: center;
     border-radius: 999px;
     padding: 0.45rem;
-  }
-
-  .menu-ref-shell.is-collapsed .menu-ref-rail {
-    width: auto;
   }
 
   .menu-ref-rail-divider {

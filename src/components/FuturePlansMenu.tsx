@@ -329,6 +329,7 @@ const CATEGORIES: Category[] = [
 
 /** Static future-plans category explorer (expand/collapse per category only). */
 export function FuturePlansMenu() {
+  const [rail, setRail] = useState("box");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [activeItem, setActiveItem] = useState<string | null>(null);
@@ -351,10 +352,49 @@ export function FuturePlansMenu() {
   }
 
   return (
-    <div className="menu-ref-page !min-h-0 !bg-transparent !p-0">
-      <div className="menu-ref-shell !w-full !min-h-[min(640px,70dvh)]">
+    <div className="menu-ref-page menu-ref-page-embed">
+      <div className="menu-ref-shell menu-ref-shell-plain">
+        <aside className="menu-ref-rail" aria-label="Quick icons">
+          {(
+            [
+              ["spark", <IconSpark key="s" />],
+              ["home", <IconHome key="h" />],
+              ["box", <IconBox key="b" />],
+              ["chat", <IconChat key="c" />],
+            ] as const
+          ).map(([id, icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={`menu-ref-rail-btn ${rail === id ? "is-active" : ""}`}
+              onClick={() => setRail(id)}
+              aria-label={id}
+            >
+              {icon}
+            </button>
+          ))}
+          <span className="menu-ref-rail-divider" />
+          {(
+            [
+              ["grid", <IconGrid key="g" />],
+              ["user", <IconUser key="u" />],
+              ["search", <IconSearch key="se" />],
+            ] as const
+          ).map(([id, icon]) => (
+            <button
+              key={id}
+              type="button"
+              className={`menu-ref-rail-btn ${rail === id ? "is-active" : ""}`}
+              onClick={() => setRail(id)}
+              aria-label={id}
+            >
+              {icon}
+            </button>
+          ))}
+        </aside>
+
         <nav
-          className="menu-ref-pane menu-ref-pane-main !w-full sm:!w-[min(17.5rem,38%)]"
+          className="menu-ref-pane menu-ref-pane-main"
           aria-label="Future plan categories"
         >
           <div className="menu-ref-pane-head">
@@ -566,6 +606,60 @@ function IconSpark({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8">
       <path d="M12 2l1.4 6.1L20 12l-6.6 1.9L12 20l-1.4-6.1L4 12l6.6-3.9L12 2z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconHome() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconBox() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7z" strokeLinejoin="round" />
+      <path d="M4 8.5 12 13l8-4.5M12 13v7" />
+    </svg>
+  );
+}
+
+function IconChat() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M5 18.5 4 21l3-1.2A8.5 8.5 0 1 0 5 18.5z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconGrid() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="4" y="4" width="6" height="6" rx="1.5" />
+      <rect x="14" y="4" width="6" height="6" rx="1.5" />
+      <rect x="4" y="14" width="6" height="6" rx="1.5" />
+      <rect x="14" y="14" width="6" height="6" rx="1.5" />
+    </svg>
+  );
+}
+
+function IconUser() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="8" r="3.2" />
+      <path d="M5.5 19a6.5 6.5 0 0 1 13 0" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconSearch() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="11" cy="11" r="5.5" />
+      <path d="M16 16l3.5 3.5" strokeLinecap="round" />
     </svg>
   );
 }
