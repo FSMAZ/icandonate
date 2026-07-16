@@ -955,6 +955,44 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     0 28px 60px -32px rgba(101, 67, 33, 0.45);
   backdrop-filter: blur(18px);
+  transition:
+    width 0.42s var(--ease-smooth),
+    min-height 0.42s var(--ease-smooth),
+    padding 0.42s var(--ease-smooth),
+    border-radius 0.42s var(--ease-smooth),
+    gap 0.42s var(--ease-smooth);
+}
+
+.menu-ref-shell.is-collapsed {
+  width: auto;
+  min-height: auto;
+  gap: 0;
+  padding: 0.55rem;
+  border-radius: 999px;
+}
+
+.menu-ref-panels {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 0.75rem;
+  overflow: hidden;
+  max-width: 52rem;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    max-width 0.42s var(--ease-smooth),
+    opacity 0.28s ease,
+    transform 0.42s var(--ease-smooth),
+    gap 0.42s var(--ease-smooth);
+}
+
+.menu-ref-shell.is-collapsed .menu-ref-panels {
+  max-width: 0;
+  opacity: 0;
+  gap: 0;
+  pointer-events: none;
+  transform: translateX(-8px);
 }
 
 .menu-ref-rail {
@@ -969,6 +1007,13 @@ body {
   border: 1px solid color-mix(in srgb, var(--border) 65%, white);
   background: color-mix(in srgb, var(--surface) 78%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: box-shadow 0.3s var(--ease-smooth);
+}
+
+.menu-ref-shell.is-collapsed .menu-ref-rail {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 16px 32px -18px rgba(101, 67, 33, 0.45);
 }
 
 .menu-ref-rail-divider {
@@ -992,12 +1037,70 @@ body {
 .menu-ref-pane-main {
   width: min(17.5rem, 34%);
   padding: 1.1rem 0.85rem 1.25rem;
+  min-height: 0;
 }
 
 .menu-ref-pane-side {
   flex: 1;
   padding: 1.15rem 1rem 1.35rem;
   gap: 1.35rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.menu-ref-list-scroll {
+  overflow-y: auto;
+  max-height: min(28rem, 58dvh);
+  padding-right: 0.15rem;
+  scrollbar-width: thin;
+}
+
+.menu-ref-list-scroll-side {
+  overflow-y: auto;
+  max-height: min(16rem, 36dvh);
+  padding-right: 0.15rem;
+  scrollbar-width: thin;
+}
+
+.menu-ref-detail-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, white);
+  background: color-mix(in srgb, var(--surface) 88%, white);
+  box-shadow: 0 12px 24px -18px rgba(101, 67, 33, 0.4);
+}
+
+.menu-ref-detail-emoji {
+  margin: 0;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.menu-ref-detail-title {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--wall);
+}
+
+.menu-ref-detail-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.menu-ref-note {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--sand-deep) 55%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
 }
 
 .menu-ref-pane-head {
@@ -1213,13 +1316,16 @@ body {
 }
 
 .menu-ref-sub-wrap.is-open .menu-ref-sub-item:nth-child(1) {
-  transition-delay: 0.04s;
+  transition-delay: 0.03s;
 }
 .menu-ref-sub-wrap.is-open .menu-ref-sub-item:nth-child(2) {
-  transition-delay: 0.08s;
+  transition-delay: 0.05s;
 }
 .menu-ref-sub-wrap.is-open .menu-ref-sub-item:nth-child(3) {
-  transition-delay: 0.12s;
+  transition-delay: 0.07s;
+}
+.menu-ref-sub-wrap.is-open .menu-ref-sub-item:nth-child(n + 4) {
+  transition-delay: 0.1s;
 }
 
 .menu-ref-sub-item:hover {
@@ -1261,6 +1367,24 @@ body {
     border-radius: 1.75rem;
   }
 
+  .menu-ref-shell.is-collapsed {
+    flex-direction: row;
+    width: auto;
+    border-radius: 999px;
+  }
+
+  .menu-ref-panels {
+    flex-direction: column;
+    max-width: none;
+    width: 100%;
+  }
+
+  .menu-ref-shell.is-collapsed .menu-ref-panels {
+    max-width: 0;
+    width: 0;
+    height: 0;
+  }
+
   .menu-ref-rail {
     flex-direction: row;
     width: 100%;
@@ -1268,6 +1392,10 @@ body {
     justify-content: center;
     border-radius: 999px;
     padding: 0.45rem;
+  }
+
+  .menu-ref-shell.is-collapsed .menu-ref-rail {
+    width: auto;
   }
 
   .menu-ref-rail-divider {
@@ -1278,5 +1406,9 @@ body {
 
   .menu-ref-pane-main {
     width: 100%;
+  }
+
+  .menu-ref-list-scroll {
+    max-height: 16rem;
   }
 }
