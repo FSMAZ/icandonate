@@ -3,7 +3,79 @@
     "name": "DHA Phase 1",
     "district": "South",
     "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 2",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 3",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 4",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 5",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 6",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 7",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 8",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 5 Extension",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 6 Extension",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA Phase 8 Extension",
+    "district": "South",
+    "town": "DHA",
+    "type": "Phase"
+  },
+  {
+    "name": "DHA City Karachi",
+    "district": "Malir",
+    "town": "DHA City",
     "type": "Society"
+  },
+  {
+    "name": "Clifton",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Town"
   },
   {
     "name": "Clifton Block 1",
@@ -12,10 +84,406 @@
     "type": "Block"
   },
   {
+    "name": "Clifton Block 2",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Clifton Block 3",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Clifton Block 4",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Clifton Block 5",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Clifton Block 6",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Clifton Block 7",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Clifton Block 8",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Clifton Block 9",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Boat Basin",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Area"
+  },
+  {
+    "name": "Sea View",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Area"
+  },
+  {
+    "name": "Bath Island",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Area"
+  },
+  {
+    "name": "Zamzama",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Area"
+  },
+  {
+    "name": "Saddar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Town"
+  },
+  {
+    "name": "Burns Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Empress Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Preedy",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Civil Lines",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Garden East",
+    "district": "South",
+    "town": "Garden",
+    "type": "Area"
+  },
+  {
+    "name": "Garden West",
+    "district": "South",
+    "town": "Garden",
+    "type": "Area"
+  },
+  {
+    "name": "Soldier Bazaar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Ranchore Line",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Lines Area",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "PECHS Block 1",
+    "district": "South",
+    "town": "PECHS",
+    "type": "Block"
+  },
+  {
+    "name": "PECHS Block 2",
+    "district": "South",
+    "town": "PECHS",
+    "type": "Block"
+  },
+  {
+    "name": "PECHS Block 6",
+    "district": "South",
+    "town": "PECHS",
+    "type": "Block"
+  },
+  {
+    "name": "Tariq Road",
+    "district": "South",
+    "town": "PECHS",
+    "type": "Area"
+  },
+  {
+    "name": "Bahadurabad",
+    "district": "South",
+    "town": "Bahadurabad",
+    "type": "Area"
+  },
+  {
+    "name": "Dhoraji",
+    "district": "South",
+    "town": "Bahadurabad",
+    "type": "Area"
+  },
+  {
+    "name": "Hill Park",
+    "district": "South",
+    "town": "PECHS",
+    "type": "Area"
+  },
+  {
+    "name": "Kashmir Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "M.A. Jinnah Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Lyari",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Town"
+  },
+  {
+    "name": "Lea Market",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Area"
+  },
+  {
+    "name": "Chakiwara",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Area"
+  },
+  {
+    "name": "Nayaabad",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Area"
+  },
+  {
+    "name": "Kalakot",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Area"
+  },
+  {
+    "name": "Khadda Market",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Area"
+  },
+  {
+    "name": "Baghdadi",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Area"
+  },
+  {
+    "name": "Agra Taj Colony",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Colony"
+  },
+  {
+    "name": "Haji Camp",
+    "district": "South",
+    "town": "Keamari",
+    "type": "Area"
+  },
+  {
+    "name": "Manora",
+    "district": "Keamari",
+    "town": "Manora",
+    "type": "Island"
+  },
+  {
+    "name": "Kharadar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Mithadar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
     "name": "Gulshan-e-Iqbal",
     "district": "East",
     "town": "Gulshan",
     "type": "Town"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 1",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 2",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 3",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 4",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 5",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 6",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 7",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 8",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 9",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 10",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 11",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 12",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 13",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 14",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 15",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal Block 16",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan Chowrangi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Crossing"
+  },
+  {
+    "name": "Nipa Chowrangi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Crossing"
+  },
+  {
+    "name": "Disco Bakery",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "University Road",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Safari Park",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Civic Centre",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Askari IV",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Society"
   },
   {
     "name": "Gulistan-e-Jauhar",
@@ -24,10 +492,334 @@
     "type": "Town"
   },
   {
-    "name": "North Nazimabad",
+    "name": "Gulistan-e-Jauhar Block 1",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 2",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 3",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 4",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 5",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 6",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 7",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 8",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 9",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 10",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 11",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 12",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 13",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 14",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 15",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 16",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 17",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 18",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 19",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Gulistan-e-Jauhar Block 20",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Block"
+  },
+  {
+    "name": "Johar Chowrangi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Crossing"
+  },
+  {
+    "name": "Checkpost 2",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Area"
+  },
+  {
+    "name": "Checkpost 5",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Area"
+  },
+  {
+    "name": "Checkpost 6",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Area"
+  },
+  {
+    "name": "Safoora Goth",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Goth"
+  },
+  {
+    "name": "Scheme 33",
+    "district": "East",
+    "town": "Scheme 33",
+    "type": "Scheme"
+  },
+  {
+    "name": "Scheme 33 Sector 1",
+    "district": "East",
+    "town": "Scheme 33",
+    "type": "Sector"
+  },
+  {
+    "name": "Scheme 33 Sector 2",
+    "district": "East",
+    "town": "Scheme 33",
+    "type": "Sector"
+  },
+  {
+    "name": "Scheme 33 Sector 3",
+    "district": "East",
+    "town": "Scheme 33",
+    "type": "Sector"
+  },
+  {
+    "name": "Scheme 33 Sector 4",
+    "district": "East",
+    "town": "Scheme 33",
+    "type": "Sector"
+  },
+  {
+    "name": "Scheme 33 Sector 5",
+    "district": "East",
+    "town": "Scheme 33",
+    "type": "Sector"
+  },
+  {
+    "name": "Gulberg",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Town"
+  },
+  {
+    "name": "Gulberg Block 1",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Block"
+  },
+  {
+    "name": "Gulberg Block 2",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Block"
+  },
+  {
+    "name": "Gulberg Block 3",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Block"
+  },
+  {
+    "name": "Water Pump",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Area"
+  },
+  {
+    "name": "Aisha Manzil",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Area"
+  },
+  {
+    "name": "Yaseenabad",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Area"
+  },
+  {
+    "name": "Sharfabad",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Delhi Mercantile Society",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Society"
+  },
+  {
+    "name": "Al-Hilal Society",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Society"
+  },
+  {
+    "name": "P.I.B. Colony",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Colony"
+  },
+  {
+    "name": "Martin Quarters",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Jamshed Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Area"
+  },
+  {
+    "name": "Jamshed Quarters",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Area"
+  },
+  {
+    "name": "Mehmoodabad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Area"
+  },
+  {
+    "name": "Manzoor Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Colony"
+  },
+  {
+    "name": "Azam Basti",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Area"
+  },
+  {
+    "name": "Akhtar Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Colony"
+  },
+  {
+    "name": "Chanesar Goth",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Goth"
+  },
+  {
+    "name": "Nazimabad No. 1",
     "district": "Central",
     "town": "Nazimabad",
-    "type": "Town"
+    "type": "Block"
+  },
+  {
+    "name": "Nazimabad No. 2",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "Nazimabad No. 3",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "Nazimabad No. 4",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "Nazimabad No. 5",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Block"
   },
   {
     "name": "Nazimabad",
@@ -36,10 +828,514 @@
     "type": "Town"
   },
   {
-    "name": "FB Area",
+    "name": "Paposh Nagar",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Abbasi Shaheed",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Hadi Market",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Rizvia Society",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Society"
+  },
+  {
+    "name": "Firdous Colony",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Colony"
+  },
+  {
+    "name": "Gulbahar",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "North Nazimabad",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Town"
+  },
+  {
+    "name": "North Nazimabad Block A",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block B",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block C",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block D",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block E",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block F",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block G",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block H",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block I",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block J",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block K",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block L",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "North Nazimabad Block M",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Block"
+  },
+  {
+    "name": "Hyderi",
     "district": "Central",
     "town": "North Nazimabad",
     "type": "Area"
+  },
+  {
+    "name": "Sakhi Hassan",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Buffer Zone",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Buffer Zone 1",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Buffer Zone 2",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Five Star Chowrangi",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "KDA Chowrangi",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "Farooq-e-Azam",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Sir Syed Colony",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Colony"
+  },
+  {
+    "name": "Taimuria",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Pahar Ganj",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Mustafaabad",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "FB Area",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Town"
+  },
+  {
+    "name": "FB Area Block 1",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 2",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 3",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 4",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 5",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 6",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 7",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 8",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 9",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 10",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 11",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 12",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 13",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 14",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 15",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 16",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 17",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 18",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 19",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 20",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "FB Area Block 21",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Block"
+  },
+  {
+    "name": "Ayesha Manzil",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Area"
+  },
+  {
+    "name": "Karimabad",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Area"
+  },
+  {
+    "name": "Ancholi",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Area"
+  },
+  {
+    "name": "Samanabad",
+    "district": "Central",
+    "town": "Federal B Area",
+    "type": "Area"
+  },
+  {
+    "name": "Liaquatabad",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Town"
+  },
+  {
+    "name": "Liaquatabad No. 1",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 2",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 3",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 4",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 5",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 6",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 7",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 8",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 9",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Liaquatabad No. 10",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Block"
+  },
+  {
+    "name": "Super Market Liaquatabad",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Area"
+  },
+  {
+    "name": "Moosa Colony",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Colony"
+  },
+  {
+    "name": "Sharifabad",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Area"
+  },
+  {
+    "name": "New Karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Town"
+  },
+  {
+    "name": "Godhra",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Area"
+  },
+  {
+    "name": "Shah Nawaz Bhutto Colony",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Colony"
+  },
+  {
+    "name": "Gulshan-e-Saeed",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Area"
+  },
+  {
+    "name": "Abu Zar Ghaffari",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Area"
+  },
+  {
+    "name": "Khamiso Goth",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Goth"
+  },
+  {
+    "name": "Madina Colony New Karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Colony"
+  },
+  {
+    "name": "Faisal Colony",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Colony"
+  },
+  {
+    "name": "Hakim Ahsan",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Area"
+  },
+  {
+    "name": "2.5 Number",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Crossing"
+  },
+  {
+    "name": "Power House Chowrangi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Crossing"
+  },
+  {
+    "name": "Nagan Chowrangi",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "UP More",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Crossing"
   },
   {
     "name": "Korangi",
@@ -48,16 +1344,544 @@
     "type": "Town"
   },
   {
+    "name": "Korangi No. 1",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi No. 2",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi No. 3",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi No. 4",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi No. 5",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi 2.5",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi 5.5",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi Sector 1",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 2",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 3",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 4",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 5",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 6",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 7",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 8",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 9",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 10",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 11",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 12",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 13",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 14",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 15",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 16",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 17",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 18",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 19",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 20",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 21",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 22",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 23",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 24",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 25",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 26",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 27",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 28",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 29",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 30",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 31",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 32",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 33",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 34",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 35",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 36",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 37",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 38",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 39",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 40",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 41",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 42",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 43",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 44",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 45",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 46",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 47",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 48",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 49",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 50",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Sector 51",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Korangi Crossing",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Crossing"
+  },
+  {
+    "name": "Korangi Industrial Area",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Industrial"
+  },
+  {
+    "name": "Bilal Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Colony"
+  },
+  {
+    "name": "Nasir Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Colony"
+  },
+  {
+    "name": "Chakra Goth",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Goth"
+  },
+  {
+    "name": "Mustafa Taj Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Colony"
+  },
+  {
+    "name": "Hundred Quarters",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Gulzar Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Colony"
+  },
+  {
+    "name": "Zaman Town",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Hasrat Mohani Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Colony"
+  },
+  {
     "name": "Landhi",
     "district": "Korangi",
     "town": "Landhi",
     "type": "Town"
   },
   {
-    "name": "Malir",
-    "district": "Malir",
-    "town": "Malir",
-    "type": "Town"
+    "name": "Landhi No. 1",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Landhi No. 2",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Landhi No. 3",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Landhi No. 4",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Landhi No. 5",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Landhi No. 6",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Landhi Crossing",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Crossing"
+  },
+  {
+    "name": "Landhi Industrial Area",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Industrial"
+  },
+  {
+    "name": "Dawood Chowrangi",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Crossing"
+  },
+  {
+    "name": "Muzaffarabad",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Muslimabad",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Moinabad",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Bhutto Nagar",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Awami Colony",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Colony"
+  },
+  {
+    "name": "Sherabad Colony",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Colony"
+  },
+  {
+    "name": "Khurramabad",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Khawaja Ajmer Colony",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Colony"
+  },
+  {
+    "name": "Barmi Colony",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Colony"
+  },
+  {
+    "name": "Bagh-e-Korangi",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Zafar Town",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Area"
+  },
+  {
+    "name": "Shafi Goth",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Goth"
   },
   {
     "name": "Shah Faisal Colony",
@@ -66,28 +1890,262 @@
     "type": "Colony"
   },
   {
-    "name": "Orangi Town",
-    "district": "West",
-    "town": "Orangi",
+    "name": "Shah Faisal Colony No. 1",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Shah Faisal Colony No. 2",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Shah Faisal Colony No. 3",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Shah Faisal Colony No. 4",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Shah Faisal Colony No. 5",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Natha Khan Goth",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Goth"
+  },
+  {
+    "name": "Pak Sadat Colony",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Colony"
+  },
+  {
+    "name": "Drigh Colony",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Colony"
+  },
+  {
+    "name": "Reta Plot",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Moria Khan Goth",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Goth"
+  },
+  {
+    "name": "Albadar",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Al-Falah Society",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Society"
+  },
+  {
+    "name": "Rafah-e-Aam",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Society"
+  },
+  {
+    "name": "Azeemabad",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Model Colony",
+    "district": "Korangi",
+    "town": "Model Colony",
     "type": "Town"
   },
   {
-    "name": "Baldia Town",
-    "district": "West",
-    "town": "Baldia",
+    "name": "Kazimabad",
+    "district": "Korangi",
+    "town": "Model Colony",
+    "type": "Area"
+  },
+  {
+    "name": "Indus Mehran",
+    "district": "Korangi",
+    "town": "Model Colony",
+    "type": "Area"
+  },
+  {
+    "name": "Jinnah Avenue",
+    "district": "Korangi",
+    "town": "Model Colony",
+    "type": "Area"
+  },
+  {
+    "name": "Airport",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Drigh Road",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Malir",
+    "district": "Malir",
+    "town": "Malir",
     "type": "Town"
   },
   {
-    "name": "SITE Area",
-    "district": "West",
-    "town": "SITE",
-    "type": "Industrial"
+    "name": "Malir Cantt",
+    "district": "Malir",
+    "town": "Malir Cantt",
+    "type": "Cantonment"
   },
   {
-    "name": "Keamari",
-    "district": "Keamari",
-    "town": "Keamari",
+    "name": "Malir Halt",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Malir City",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Model Colony Malir",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Colony"
+  },
+  {
+    "name": "Jinnah Avenue Malir",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Saudabad",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Khokrapar",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Khokrapar No. 1",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Khokrapar No. 2",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Khokrapar No. 3",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Khokrapar No. 4",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Khokrapar No. 5",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Quaidabad",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Kalaboard",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Crossing"
+  },
+  {
+    "name": "Murghi Khana",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Area"
+  },
+  {
+    "name": "Dumba Goth",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Goth"
+  },
+  {
+    "name": "Memon Goth",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Goth"
+  },
+  {
+    "name": "Gadap",
+    "district": "Malir",
+    "town": "Gadap",
     "type": "Town"
+  },
+  {
+    "name": "Gadap Town",
+    "district": "Malir",
+    "town": "Gadap",
+    "type": "Town"
+  },
+  {
+    "name": "Super Highway",
+    "district": "Malir",
+    "town": "Gadap",
+    "type": "Area"
+  },
+  {
+    "name": "Northern Bypass",
+    "district": "Malir",
+    "town": "Gadap",
+    "type": "Area"
+  },
+  {
+    "name": "Gulshan-e-Maymar",
+    "district": "Malir",
+    "town": "Gadap",
+    "type": "Society"
   },
   {
     "name": "Gulshan-e-Hadeed",
@@ -96,15 +2154,891 @@
     "type": "Society"
   },
   {
+    "name": "Gulshan-e-Hadeed Phase I",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Phase"
+  },
+  {
+    "name": "Gulshan-e-Hadeed Phase II",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Phase"
+  },
+  {
+    "name": "Gulshan-e-Hadeed Phase III",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Phase"
+  },
+  {
+    "name": "Steel Town",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Town"
+  },
+  {
+    "name": "Port Qasim",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Industrial"
+  },
+  {
+    "name": "Ibrahim Hyderi",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Area"
+  },
+  {
+    "name": "Rehri Goth",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Goth"
+  },
+  {
+    "name": "Cattle Colony",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Colony"
+  },
+  {
+    "name": "Bhains Colony",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Colony"
+  },
+  {
+    "name": "Shah Latif Town",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Town"
+  },
+  {
     "name": "Bahria Town Karachi",
     "district": "Malir",
     "town": "Bahria",
     "type": "Society"
   },
   {
-    "name": "Malir Cantt",
+    "name": "Bahria Town Precinct 1",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 2",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 3",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 4",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 5",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 6",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 7",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 8",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 9",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 10",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 11",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 12",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 13",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 14",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 15",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 16",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 17",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 18",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 19",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 20",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 21",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 22",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 23",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 24",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 25",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 26",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 27",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 28",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 29",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 30",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 31",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 32",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 33",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 34",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 35",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 36",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 37",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 38",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 39",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 40",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 41",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 42",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 43",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 44",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "Bahria Town Precinct 45",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Precinct"
+  },
+  {
+    "name": "DHA City Karachi Sector 1",
+    "district": "Malir",
+    "town": "DHA City",
+    "type": "Sector"
+  },
+  {
+    "name": "DHA City Karachi Sector 2",
+    "district": "Malir",
+    "town": "DHA City",
+    "type": "Sector"
+  },
+  {
+    "name": "Askari V",
     "district": "Malir",
     "town": "Malir Cantt",
-    "type": "Cantonment"
+    "type": "Society"
+  },
+  {
+    "name": "P.A.F. Base Faisal",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Base"
+  },
+  {
+    "name": "Korangi Creek",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Area"
+  },
+  {
+    "name": "Orangi Town",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Town"
+  },
+  {
+    "name": "Orangi Town Sector 1",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 2",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 3",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 4",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 5",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 6",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 7",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 8",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 9",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 10",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 11",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 12",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Town Sector 13",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Sector"
+  },
+  {
+    "name": "Orangi Crossing",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Crossing"
+  },
+  {
+    "name": "Banaras Chowk",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Crossing"
+  },
+  {
+    "name": "Qasba Colony",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Colony"
+  },
+  {
+    "name": "Metroville",
+    "district": "West",
+    "town": "SITE",
+    "type": "Society"
+  },
+  {
+    "name": "Baldia Town",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Town"
+  },
+  {
+    "name": "Baldia Town Sector 1",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Baldia Town Sector 2",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Baldia Town Sector 3",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Baldia Town Sector 4",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Baldia Town Sector 5",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Baldia Town Sector 6",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Baldia Town Sector 7",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Baldia Town Sector 8",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Sector"
+  },
+  {
+    "name": "Saeedabad",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Area"
+  },
+  {
+    "name": "Ittihad Town",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Area"
+  },
+  {
+    "name": "SITE Area",
+    "district": "West",
+    "town": "SITE",
+    "type": "Industrial"
+  },
+  {
+    "name": "SITE Super Highway",
+    "district": "West",
+    "town": "SITE",
+    "type": "Industrial"
+  },
+  {
+    "name": "Manghopir",
+    "district": "West",
+    "town": "Manghopir",
+    "type": "Area"
+  },
+  {
+    "name": "Surjani Town",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Town"
+  },
+  {
+    "name": "Surjani Town Sector 1",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 2",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 3",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 4",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 5",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 6",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 7",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 8",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 9",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Surjani Town Sector 10",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Sector"
+  },
+  {
+    "name": "Four K Chowrangi",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Crossing"
+  },
+  {
+    "name": "Hub River Road",
+    "district": "West",
+    "town": "Keamari",
+    "type": "Area"
+  },
+  {
+    "name": "Mauripur",
+    "district": "Keamari",
+    "town": "Mauripur",
+    "type": "Area"
+  },
+  {
+    "name": "Jackson",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Area"
+  },
+  {
+    "name": "Keamari",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Town"
+  },
+  {
+    "name": "Shershah",
+    "district": "West",
+    "town": "SITE",
+    "type": "Area"
+  },
+  {
+    "name": "Pak Colony",
+    "district": "West",
+    "town": "SITE",
+    "type": "Colony"
+  },
+  {
+    "name": "Frontier Colony",
+    "district": "West",
+    "town": "SITE",
+    "type": "Colony"
+  },
+  {
+    "name": "Old Golimar",
+    "district": "West",
+    "town": "SITE",
+    "type": "Area"
+  },
+  {
+    "name": "New Golimar",
+    "district": "West",
+    "town": "SITE",
+    "type": "Area"
+  },
+  {
+    "name": "Askari I",
+    "district": "South",
+    "town": "Askari",
+    "type": "Society"
+  },
+  {
+    "name": "Askari II",
+    "district": "South",
+    "town": "Askari",
+    "type": "Society"
+  },
+  {
+    "name": "Askari III",
+    "district": "South",
+    "town": "Askari",
+    "type": "Society"
+  },
+  {
+    "name": "Navy Housing Scheme",
+    "district": "South",
+    "town": "Karsaz",
+    "type": "Society"
+  },
+  {
+    "name": "Karsaz",
+    "district": "East",
+    "town": "Karsaz",
+    "type": "Area"
+  },
+  {
+    "name": "Tipu Sultan Road",
+    "district": "East",
+    "town": "Karsaz",
+    "type": "Area"
+  },
+  {
+    "name": "Shaheed-e-Millat Road",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Area"
+  },
+  {
+    "name": "Shahrah-e-Faisal",
+    "district": "East",
+    "town": "Shahrah-e-Faisal",
+    "type": "Corridor"
+  },
+  {
+    "name": "Nursery",
+    "district": "East",
+    "town": "Shahrah-e-Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "FTC",
+    "district": "East",
+    "town": "Shahrah-e-Faisal",
+    "type": "Area"
+  },
+  {
+    "name": "Lucky One Area",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Millennium Mall Area",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Dolmen Mall Clifton",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Area"
+  },
+  {
+    "name": "Pakistan Chowk",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Crossing"
+  },
+  {
+    "name": "Numaish Chowrangi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Crossing"
+  },
+  {
+    "name": "Regal Chowk",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Crossing"
+  },
+  {
+    "name": "Light House",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Bolton Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Bohrapir",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "Abul Hassan Isphahani Road",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Area"
+  },
+  {
+    "name": "Rashid Minhas Road",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Corridor"
+  },
+  {
+    "name": "Shahrah-e-Pakistan",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Corridor"
+  },
+  {
+    "name": "Board Office",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Anda Mor",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "Teen Hatti",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "Gurumandir",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "Lasbella",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "Jail Chowrangi",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Crossing"
+  },
+  {
+    "name": "Sohrab Goth",
+    "district": "Malir",
+    "town": "Gadap",
+    "type": "Goth"
+  },
+  {
+    "name": "Al-Asif Square",
+    "district": "Malir",
+    "town": "Gadap",
+    "type": "Area"
+  },
+  {
+    "name": "Mochko",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Crossing"
+  },
+  {
+    "name": "Tower",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "PIDC",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Area"
+  },
+  {
+    "name": "I.I. Chundrigar Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Corridor"
   }
 ]

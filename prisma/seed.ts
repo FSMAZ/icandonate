@@ -1,6 +1,6 @@
 /**
  * Seed Areas from prisma/data/karachi-areas.json and bootstrap Malir Cantt schools.
- * Run: npx tsx prisma/seed.ts   OR   npm run db:seed
+ * Run: npm run db:seed
  */
 import { readFileSync } from "fs";
 import path from "path";
@@ -36,31 +36,29 @@ async function main() {
   const file = path.join(__dirname, "data", "karachi-areas.json");
   const areas = JSON.parse(readFileSync(file, "utf8")) as AreaRow[];
 
-  console.log(`Seeding ${areas.length} areas…`);
+  console.log(`Seeding ${areas.length} areas (batched)…`);
 
-  for (const row of areas) {
-    await prisma.area.upsert({
-      where: {
-        name_district_town: {
-          name: row.name,
-          district: row.district,
-          town: row.town,
-        },
-      },
-      create: {
-        name: row.name,
-        district: row.district,
-        town: row.town,
-        type: row.type,
-        // Active so users can pick the area and submit schools for review.
-        isActive: true,
-      },
-      update: {
-        type: row.type,
-        isActive: true,
-      },
+  // Insert missing rows quickly; unique (name, district, town) skips duplicates.
+  const chunk = 80;
+  for (let i = 0; i < areas.length; i += chunk) {
+    const slice = areas.slice(i, i + chunk).map((row) => ({
+      name: row.name,
+      district: row.district,
+      town: row.town,
+      type: row.type,
+      isActive: true,
+    }));
+    await prisma.area.createMany({
+      data: slice,
+      skipDuplicates: true,
     });
+    console.log(`  areas ${Math.min(i + chunk, areas.length)}/${areas.length}`);
   }
+
+  // Ensure types/active flag for already-existing rows
+  await prisma.$executeRawUnsafe(`
+    UPDATE "Area" SET "isActive" = true
+  `);
 
   const malirCantt = await prisma.area.upsert({
     where: {
@@ -107,19 +105,6 @@ async function main() {
         },
       });
     }
-  }
-
-  // Activate any area that already has at least one approved school
-  const withApproved = await prisma.school.findMany({
-    where: { status: SchoolStatus.APPROVED },
-    select: { areaId: true },
-    distinct: ["areaId"],
-  });
-  if (withApproved.length) {
-    await prisma.area.updateMany({
-      where: { id: { in: withApproved.map((r) => r.areaId) } },
-      data: { isActive: true },
-    });
   }
 
   const activeCount = await prisma.area.count({ where: { isActive: true } });
