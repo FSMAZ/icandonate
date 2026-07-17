@@ -1,0 +1,110 @@
+[
+  {
+    "name": "DHA Phase 1",
+    "district": "South",
+    "town": "DHA",
+    "type": "Society"
+  },
+  {
+    "name": "Clifton Block 1",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Block"
+  },
+  {
+    "name": "Gulshan-e-Iqbal",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Town"
+  },
+  {
+    "name": "Gulistan-e-Jauhar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Town"
+  },
+  {
+    "name": "North Nazimabad",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Town"
+  },
+  {
+    "name": "Nazimabad",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Town"
+  },
+  {
+    "name": "FB Area",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Area"
+  },
+  {
+    "name": "Korangi",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Town"
+  },
+  {
+    "name": "Landhi",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Town"
+  },
+  {
+    "name": "Malir",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Town"
+  },
+  {
+    "name": "Shah Faisal Colony",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Colony"
+  },
+  {
+    "name": "Orangi Town",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Town"
+  },
+  {
+    "name": "Baldia Town",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Town"
+  },
+  {
+    "name": "SITE Area",
+    "district": "West",
+    "town": "SITE",
+    "type": "Industrial"
+  },
+  {
+    "name": "Keamari",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Town"
+  },
+  {
+    "name": "Gulshan-e-Hadeed",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Society"
+  },
+  {
+    "name": "Bahria Town Karachi",
+    "district": "Malir",
+    "town": "Bahria",
+    "type": "Society"
+  },
+  {
+    "name": "Malir Cantt",
+    "district": "Malir",
+    "town": "Malir Cantt",
+    "type": "Cantonment"
+  }
+]

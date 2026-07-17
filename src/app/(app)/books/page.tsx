@@ -12,10 +12,10 @@ import {
   BOOK_SUBJECTS,
   DONATION_RESPECT_MESSAGE,
   HANDOVER_COORDINATE_MESSAGE,
-  MALIR_CANTT_SCHOOLS,
   MEETUP_METHODS,
   SCHOOL_GRADES,
 } from "@/lib/config";
+import { AreaSelect, SchoolSelect } from "@/components/AreaSchoolSelect";
 
 function nationalFromStored(phone: string) {
   const raw = phone.replace(/[\s-]/g, "");
@@ -28,7 +28,9 @@ function nationalFromStored(phone: string) {
 const listingSchema = z
   .object({
     type: z.enum(["buy", "sell"]),
-    school: z.string().min(1, "Select a school"),
+    areaId: z.string().min(1, "Select an area"),
+    schoolId: z.string().min(1, "Select a school"),
+    schoolName: z.string().min(1, "Select a school"),
     grade: z.string().min(1, "Select a class / grade"),
     subjects: z.array(z.string()).min(1, "Select at least one subject"),
     booksDetail: z
@@ -103,7 +105,9 @@ export default function BooksPage() {
     resolver: zodResolver(listingSchema),
     defaultValues: {
       type: "buy",
-      school: "",
+      areaId: "",
+      schoolId: "",
+      schoolName: "",
       grade: "",
       subjects: [],
       booksDetail: "",
@@ -115,6 +119,8 @@ export default function BooksPage() {
   });
 
   const listingType = watch("type");
+  const areaId = watch("areaId");
+  const schoolId = watch("schoolId");
   const selectedSubjects = watch("subjects") ?? [];
   const priceType = watch("priceType");
 
@@ -163,7 +169,7 @@ export default function BooksPage() {
       return;
     }
     if (step === 2) {
-      const ok = await trigger(["school", "grade"]);
+      const ok = await trigger(["areaId", "schoolId", "schoolName", "grade"]);
       if (ok) setStep(3);
       return;
     }
@@ -202,7 +208,8 @@ export default function BooksPage() {
         priceType: data.priceType,
         priceAmount:
           data.priceType === "priced" ? Number(data.priceAmount) : null,
-        school: data.school,
+        school: data.schoolName,
+        schoolId: data.schoolId,
         grade: data.grade,
         booksDetail: detailBlock,
         condition: data.type === "sell" ? data.condition : null,
@@ -257,6 +264,10 @@ export default function BooksPage() {
         className="panel mt-6 fade-up-delay-2"
         onSubmit={(e) => e.preventDefault()}
       >
+        <input type="hidden" {...register("areaId")} />
+        <input type="hidden" {...register("schoolId")} />
+        <input type="hidden" {...register("schoolName")} />
+
         {step === 1 && (
           <div className="flex flex-col gap-3">
             <p className="text-sm font-medium text-ink">
@@ -288,32 +299,29 @@ export default function BooksPage() {
 
         {step === 2 && (
           <div className="flex flex-col gap-4">
-            <p className="text-sm font-medium text-ink">
-              School and class
-            </p>
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="label-text">School</span>
-              <select {...register("school")} className="input">
-                <option value="">Select school</option>
-                {MALIR_CANTT_SCHOOLS.map((school) => (
-                  <option key={school} value={school}>
-                    {school}
-                  </option>
-                ))}
-              </select>
-              {errors.school && (
-                <span className="error-text">{errors.school.message}</span>
-              )}
-              <p className="text-xs text-ink-soft">
-                School missing?{" "}
-                <Link
-                  href="/request-school"
-                  className="font-semibold text-wall underline"
-                >
-                  Request to add a school
-                </Link>
-              </p>
-            </label>
+            <p className="text-sm font-medium text-ink">Area, school and class</p>
+            <AreaSelect
+              value={areaId}
+              onChange={(id) => {
+                setValue("areaId", id, { shouldValidate: true });
+                setValue("schoolId", "", { shouldValidate: true });
+                setValue("schoolName", "", { shouldValidate: true });
+              }}
+              error={errors.areaId?.message}
+            />
+            <SchoolSelect
+              areaId={areaId}
+              value={schoolId}
+              onChange={(id) =>
+                setValue("schoolId", id, { shouldValidate: true })
+              }
+              onSchoolMeta={(school) =>
+                setValue("schoolName", school?.name ?? "", {
+                  shouldValidate: true,
+                })
+              }
+              error={errors.schoolId?.message || errors.schoolName?.message}
+            />
 
             <label className="flex flex-col gap-1.5 text-sm">
               <span className="label-text">Class / grade</span>

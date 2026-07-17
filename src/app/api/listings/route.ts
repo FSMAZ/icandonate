@@ -29,9 +29,10 @@ const createListingSchema = z
       .optional()
       .nullable(),
     priceAmount: z.number().int().positive().max(500_000).optional().nullable(),
-    school: z.string().refine((s) => MALIR_CANTT_SCHOOLS.includes(s), {
-      message: "Please select a valid school",
-    }),
+    /** Legacy string school (MALIR_CANTT_SCHOOLS) — kept during migration. */
+    school: z.string().optional(),
+    /** Preferred: approved School.id from Area/School tables. */
+    schoolId: z.string().optional(),
     grade: z.string().refine((g) => SCHOOL_GRADES.includes(g), {
       message: "Please select a class / grade",
     }),
@@ -47,6 +48,24 @@ const createListingSchema = z
     phone: z.string().min(10).optional(),
   })
   .superRefine((data, ctx) => {
+    if (!data.schoolId && !data.school) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please select a school",
+        path: ["school"],
+      });
+    }
+    if (
+      data.school &&
+      !data.schoolId &&
+      !MALIR_CANTT_SCHOOLS.includes(data.school)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please select a valid school",
+        path: ["school"],
+      });
+    }
     if (data.type === "sell") {
       if (data.priceType !== "free" && data.priceType !== "priced") {
         ctx.addIssue({
@@ -253,7 +272,8 @@ export async function POST(request: Request) {
       type,
       priceType,
       priceAmount,
-      school,
+      school: schoolNameInput,
+      schoolId,
       grade,
       booksDetail,
       condition,
@@ -261,6 +281,28 @@ export async function POST(request: Request) {
       meetupMethod,
       phone,
     } = parsed.data;
+
+    let schoolName = schoolNameInput?.trim() || "";
+    let resolvedSchoolId: string | null = schoolId ?? null;
+
+    if (schoolId) {
+      const approved = await prisma.school.findFirst({
+        where: { id: schoolId, status: "APPROVED" },
+        select: {
+          id: true,
+          name: true,
+          area: { select: { name: true, isActive: true } },
+        },
+      });
+      if (!approved || !approved.area.isActive) {
+        return NextResponse.json(
+          { error: "Please select an approved school" },
+          { status: 400 },
+        );
+      }
+      schoolName = approved.name;
+      resolvedSchoolId = approved.id;
+    }
 
     if (phone) {
       const normalized = normalizePakistanPhone(phone);
@@ -292,7 +334,8 @@ export async function POST(request: Request) {
           normalizedPriceType === "priced" && priceAmount
             ? priceAmount
             : null,
-        school,
+        school: schoolName,
+        schoolId: resolvedSchoolId,
         grade,
         booksDetail: booksDetail.trim(),
         condition: type === "sell" ? condition ?? null : null,
@@ -309,6 +352,7 @@ export async function POST(request: Request) {
         priceType: true,
         priceAmount: true,
         school: true,
+        schoolId: true,
         grade: true,
         booksDetail: true,
         condition: true,

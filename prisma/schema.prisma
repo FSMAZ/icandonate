@@ -10,6 +10,12 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum SchoolStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id                 String    @id @default(cuid())
   name               String
@@ -23,15 +29,57 @@ model User {
   emailVerifyExpires DateTime?
   emailFrequency     String    @default("weekly") // daily | weekly
   contactPriority    String    @default("message_only") // CSV: message_only,show_email,show_phone
+  isAdmin            Boolean   @default(false)
+  primaryAreaId      String?
+  primaryArea        Area?     @relation("UserPrimaryArea", fields: [primaryAreaId], references: [id])
   deletedAt          DateTime?
   createdAt          DateTime  @default(now())
   listings           Listing[]
   messagesSent       Message[] @relation("sender")
   messagesReceived   Message[] @relation("receiver")
   schoolRequests     SchoolRequest[]
+  submittedSchools   School[]  @relation("SchoolSubmitter")
+  reviewedSchools    School[]  @relation("SchoolReviewer")
 
   @@index([emailVerifyToken])
   @@index([deletedAt])
+  @@index([primaryAreaId])
+}
+
+model Area {
+  id        String   @id @default(cuid())
+  name      String
+  district  String
+  town      String
+  type      String
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  schools   School[]
+  users     User[]   @relation("UserPrimaryArea")
+
+  @@unique([name, district, town])
+  @@index([isActive, name])
+}
+
+model School {
+  id            String       @id @default(cuid())
+  name          String
+  board         String?
+  areaId        String
+  area          Area         @relation(fields: [areaId], references: [id])
+  status        SchoolStatus @default(PENDING)
+  submittedById String?
+  submittedBy   User?        @relation("SchoolSubmitter", fields: [submittedById], references: [id])
+  reviewedById  String?
+  reviewedBy    User?        @relation("SchoolReviewer", fields: [reviewedById], references: [id])
+  reviewNote    String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  listings      Listing[]
+
+  @@index([areaId, status])
+  @@index([status, createdAt])
+  @@index([submittedById, createdAt])
 }
 
 model Listing {
@@ -43,6 +91,8 @@ model Listing {
   priceAmount  Int?
   city         String        @default("Malir Cantt")
   school       String
+  schoolId     String?
+  schoolRef    School?       @relation(fields: [schoolId], references: [id])
   grade        String        @default("")
   booksDetail  String        @default("")
   condition    String?
@@ -61,6 +111,7 @@ model Listing {
   @@index([status, expiresAt])
   @@index([city, status, createdAt])
   @@index([userId, createdAt])
+  @@index([schoolId])
 }
 
 model ListingView {
