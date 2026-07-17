@@ -2,6 +2,15 @@ export const REVEAL_CONTACT_IN_LIST = true;
 
 export const LISTING_CITY = "Karachi";
 
+/** Canonical public site URL (no trailing slash). */
+export function getSiteUrl() {
+  const raw =
+    process.env.NEXTAUTH_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://www.icandonate.com";
+  return raw.replace(/\/$/, "");
+}
+
 export const OTHER_HOME_LABEL = "Other / Home";
 
 export const INSTITUTION_TYPES = [
