@@ -1,38 +1,67 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
+import { InstitutionType } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { findSimilarSchool } from "@/lib/school-match";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+const institutionTypes = [
+  "SCHOOL",
+  "COLLEGE",
+  "UNIVERSITY",
+  "INSTITUTE",
+] as const;
+
 const createSchema = z.object({
   areaId: z.string().min(1, "Select an area"),
-  name: z.string().trim().min(3, "School name must be at least 3 characters").max(120),
+  name: z
+    .string()
+    .trim()
+    .min(3, "Name must be at least 3 characters")
+    .max(120),
   board: z.string().trim().max(80).optional().nullable(),
+  type: z.enum(institutionTypes).default("SCHOOL"),
 });
 
-/** Approved schools for an area. */
+/** Approved institutions by type (optional areaId still supported). */
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const typeParam = searchParams.get("type")?.trim().toUpperCase() || "";
     const areaId = searchParams.get("areaId")?.trim() || "";
-    if (!areaId) {
+
+    if (
+      typeParam &&
+      !institutionTypes.includes(
+        typeParam as (typeof institutionTypes)[number],
+      )
+    ) {
       return NextResponse.json(
-        { error: "areaId is required" },
+        { error: "Invalid institution type" },
         { status: 400 },
       );
     }
 
     const schools = await prisma.school.findMany({
-      where: { areaId, status: "APPROVED" },
-      orderBy: { name: "asc" },
+      where: {
+        status: "APPROVED",
+        ...(typeParam
+          ? { type: typeParam as InstitutionType }
+          : {}),
+        ...(areaId ? { areaId } : {}),
+        area: { isActive: true },
+      },
+      orderBy: [{ name: "asc" }, { area: { name: "asc" } }],
       select: {
         id: true,
         name: true,
+        type: true,
         board: true,
         areaId: true,
+        area: { select: { id: true, name: true } },
       },
     });
 
@@ -46,7 +75,7 @@ export async function GET(request: Request) {
   }
 }
 
-/** User submits a school for admin verification. */
+/** User submits an institution for admin verification. */
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -63,7 +92,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { areaId, name, board } = parsed.data;
+    const { areaId, name, board, type } = parsed.data;
     const userId = session.user.id;
 
     const area = await prisma.area.findFirst({
@@ -87,14 +116,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "You can submit up to 5 schools per day for review. Try again tomorrow.",
+            "You can submit up to 5 institutions per day for review. Try again tomorrow.",
         },
         { status: 429 },
       );
     }
 
     const existingInArea = await prisma.school.findMany({
-      where: { areaId },
+      where: { areaId, type },
       select: { id: true, name: true, status: true },
     });
 
@@ -102,7 +131,7 @@ export async function POST(request: Request) {
     if (similar) {
       return NextResponse.json(
         {
-          error: "A similar school already exists in this area",
+          error: "A similar institution already exists in this area",
           match: {
             id: similar.id,
             name: similar.name,
@@ -116,6 +145,7 @@ export async function POST(request: Request) {
     const school = await prisma.school.create({
       data: {
         name: name.trim(),
+        type,
         board: board?.trim() || null,
         areaId,
         status: "PENDING",
@@ -124,6 +154,7 @@ export async function POST(request: Request) {
       select: {
         id: true,
         name: true,
+        type: true,
         board: true,
         areaId: true,
         status: true,
@@ -135,7 +166,7 @@ export async function POST(request: Request) {
       {
         school,
         message:
-          "School submitted for verification. It'll be available once approved.",
+          "Submitted for verification. It'll be available once approved.",
       },
       { status: 201 },
     );

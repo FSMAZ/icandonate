@@ -1,0 +1,383 @@
+[
+  {
+    "type": "SCHOOL",
+    "name": "Beaconhouse School System",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" },
+      { "areaName": "PECHS", "district": "East", "town": "Jamshed Town" },
+      { "areaName": "Malir Cantt", "district": "Malir", "town": "Malir Cantt" },
+      { "areaName": "Gulistan-e-Jauhar", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Bahadurabad", "district": "East", "town": "Jamshed Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "The City School",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" },
+      { "areaName": "PECHS", "district": "East", "town": "Jamshed Town" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" },
+      { "areaName": "Gulistan-e-Jauhar", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Malir", "district": "Malir", "town": "Malir Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Foundation Public School",
+    "branches": [
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" },
+      { "areaName": "Malir Cantt", "district": "Malir", "town": "Malir Cantt" },
+      { "areaName": "PECHS", "district": "East", "town": "Jamshed Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Generations School",
+    "branches": [
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" },
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Habib Public School",
+    "branches": [
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" },
+      { "areaName": "Garden", "district": "South", "town": "Lyari Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Karachi Grammar School",
+    "branches": [
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Bay View Academy",
+    "branches": [
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Happy Home School",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" },
+      { "areaName": "PECHS", "district": "East", "town": "Jamshed Town" },
+      { "areaName": "Gulistan-e-Jauhar", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Froebel Education Centre",
+    "branches": [
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" },
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "St. Michael's Convent School",
+    "branches": [
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "PECHS", "district": "East", "town": "Jamshed Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Convent of Jesus & Mary",
+    "branches": [
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "The Next School",
+    "branches": [
+      { "areaName": "Malir Cantt", "district": "Malir", "town": "Malir Cantt" },
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "APSACS",
+    "branches": [
+      { "areaName": "Malir Cantt", "district": "Malir", "town": "Malir Cantt" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Fazaia School and College",
+    "branches": [
+      { "areaName": "Malir Cantt", "district": "Malir", "town": "Malir Cantt" },
+      { "areaName": "Faisal Base", "district": "East", "town": "Shah Faisal" }
+    ]
+  },
+  {
+    "type": "SCHOOL",
+    "name": "Army Public School",
+    "branches": [
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" },
+      { "areaName": "Malir Cantt", "district": "Malir", "town": "Malir Cantt" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "D.J. Sindh Government Science College",
+    "branches": [
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "PECHS Education Foundation College",
+    "branches": [
+      { "areaName": "PECHS", "district": "East", "town": "Jamshed Town" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "St. Patrick's College",
+    "branches": [
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "Government College for Men Nazimabad",
+    "branches": [
+      { "areaName": "Nazimabad", "district": "Central", "town": "Nazimabad" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "Adamjee Government Science College",
+    "branches": [
+      { "areaName": "Garden", "district": "South", "town": "Lyari Town" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "Khatoon-e-Pakistan Government College for Women",
+    "branches": [
+      { "areaName": "Stadium Road", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "Sir Syed Government Girls College",
+    "branches": [
+      { "areaName": "Nazimabad", "district": "Central", "town": "Nazimabad" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "Aisha Bawany College",
+    "branches": [
+      { "areaName": "PECHS", "district": "East", "town": "Jamshed Town" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "Habib Girls' College",
+    "branches": [
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "APSACS Degree College",
+    "branches": [
+      { "areaName": "Malir Cantt", "district": "Malir", "town": "Malir Cantt" }
+    ]
+  },
+  {
+    "type": "COLLEGE",
+    "name": "Bahria College",
+    "branches": [
+      { "areaName": "Karsaz", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "University of Karachi",
+    "branches": [
+      { "areaName": "University Road", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "NED University of Engineering & Technology",
+    "branches": [
+      { "areaName": "University Road", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Institute of Business Administration (IBA)",
+    "branches": [
+      { "areaName": "University Road", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "City Campus", "district": "South", "town": "Saddar Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Institute of Business Management (IoBM)",
+    "branches": [
+      { "areaName": "Korangi Creek", "district": "Korangi", "town": "Korangi" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "SZABIST",
+    "branches": [
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Habib University",
+    "branches": [
+      { "areaName": "Gulistan-e-Jauhar", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Dow University of Health Sciences",
+    "branches": [
+      { "areaName": "Baba-e-Urdu Road", "district": "South", "town": "Saddar Town" },
+      { "areaName": "Ojha Campus", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "SUPARCO Road", "district": "Malir", "town": "Malir Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Aga Khan University",
+    "branches": [
+      { "areaName": "Stadium Road", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Karachi Institute of Economics & Technology (KIET)",
+    "branches": [
+      { "areaName": "Korangi Creek", "district": "Korangi", "town": "Korangi" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Sir Syed University of Engineering & Technology",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "FAST-NUCES",
+    "branches": [
+      { "areaName": "Shahrah-e-Faisal", "district": "East", "town": "Jamshed Town" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Iqra University",
+    "branches": [
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" },
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" }
+    ]
+  },
+  {
+    "type": "UNIVERSITY",
+    "name": "Bahria University",
+    "branches": [
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "Aptech Computer Education",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" },
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "Arena Multimedia",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "PIAIC",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "Saylani Mass IT Training",
+    "branches": [
+      { "areaName": "Bahadurabad", "district": "East", "town": "Jamshed Town" },
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "Jinnah University for Women (Institute programs)",
+    "branches": [
+      { "areaName": "Nazimabad", "district": "Central", "town": "Nazimabad" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "British Council IELTS",
+    "branches": [
+      { "areaName": "Clifton", "district": "South", "town": "Clifton" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "Pak-Turk Maarif International Schools & Colleges Institute",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "Defence (DHA)", "district": "South", "town": "Clifton Cantonment" }
+    ]
+  },
+  {
+    "type": "INSTITUTE",
+    "name": "Virtual University Campus",
+    "branches": [
+      { "areaName": "Gulshan-e-Iqbal", "district": "East", "town": "Gulshan Town" },
+      { "areaName": "North Nazimabad", "district": "Central", "town": "North Nazimabad" },
+      { "areaName": "Saddar", "district": "South", "town": "Saddar Town" }
+    ]
+  }
+]

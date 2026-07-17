@@ -15,7 +15,10 @@ import {
   MEETUP_METHODS,
   SCHOOL_GRADES,
 } from "@/lib/config";
-import { AreaSelect, SchoolSelect } from "@/components/AreaSchoolSelect";
+import {
+  InstitutionCascade,
+  type InstitutionFilterValue,
+} from "@/components/InstitutionCascade";
 
 function nationalFromStored(phone: string) {
   const raw = phone.replace(/[\s-]/g, "");
@@ -28,10 +31,15 @@ function nationalFromStored(phone: string) {
 const listingSchema = z
   .object({
     type: z.enum(["buy", "sell"]),
-    areaId: z.string().min(1, "Select an area"),
-    schoolId: z.string().min(1, "Select a school"),
-    schoolName: z.string().min(1, "Select a school"),
-    grade: z.string().min(1, "Select a class / grade"),
+    institutionType: z.enum([
+      "SCHOOL",
+      "COLLEGE",
+      "UNIVERSITY",
+      "INSTITUTE",
+      "OTHER",
+    ]),
+    schoolId: z.string().optional(),
+    grade: z.string().optional(),
     subjects: z.array(z.string()).min(1, "Select at least one subject"),
     booksDetail: z
       .string()
@@ -46,6 +54,22 @@ const listingSchema = z
       .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
   })
   .superRefine((data, ctx) => {
+    if (data.institutionType !== "OTHER" && !data.schoolId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Select an institution",
+        path: ["schoolId"],
+      });
+    }
+    if (data.institutionType === "SCHOOL") {
+      if (!data.grade || !SCHOOL_GRADES.includes(data.grade)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Select a class / grade",
+          path: ["grade"],
+        });
+      }
+    }
     if (data.type === "sell") {
       if (!data.condition) {
         ctx.addIssue({
@@ -105,9 +129,8 @@ export default function BooksPage() {
     resolver: zodResolver(listingSchema),
     defaultValues: {
       type: "buy",
-      areaId: "",
+      institutionType: undefined,
       schoolId: "",
-      schoolName: "",
       grade: "",
       subjects: [],
       booksDetail: "",
@@ -119,10 +142,17 @@ export default function BooksPage() {
   });
 
   const listingType = watch("type");
-  const areaId = watch("areaId");
-  const schoolId = watch("schoolId");
+  const institutionType = watch("institutionType");
+  const schoolId = watch("schoolId") ?? "";
+  const grade = watch("grade") ?? "";
   const selectedSubjects = watch("subjects") ?? [];
   const priceType = watch("priceType");
+
+  const placeValue: InstitutionFilterValue = {
+    institutionType: institutionType ?? "",
+    schoolId,
+    grade,
+  };
 
   useEffect(() => {
     async function loadProfile() {
@@ -142,7 +172,7 @@ export default function BooksPage() {
   const steps = useMemo(() => {
     return [
       { n: 1 as Step, label: "Buy / Sell" },
-      { n: 2 as Step, label: "School" },
+      { n: 2 as Step, label: "Place" },
       { n: 3 as Step, label: "Books" },
       { n: 4 as Step, label: listingType === "sell" ? "Offer" : "Need" },
       { n: 5 as Step, label: "Meetup" },
@@ -155,7 +185,7 @@ export default function BooksPage() {
       setValue(
         "subjects",
         current.filter((s) => s !== subject),
-        { shouldValidate: true }
+        { shouldValidate: true },
       );
     } else {
       setValue("subjects", [...current, subject], { shouldValidate: true });
@@ -169,7 +199,7 @@ export default function BooksPage() {
       return;
     }
     if (step === 2) {
-      const ok = await trigger(["areaId", "schoolId", "schoolName", "grade"]);
+      const ok = await trigger(["institutionType", "schoolId", "grade"]);
       if (ok) setStep(3);
       return;
     }
@@ -182,7 +212,7 @@ export default function BooksPage() {
       const ok = await trigger(
         listingType === "sell"
           ? ["condition", "priceType", "priceAmount", "notes"]
-          : ["priceType", "notes"]
+          : ["priceType", "notes"],
       );
       if (ok) setStep(5);
       return;
@@ -208,9 +238,10 @@ export default function BooksPage() {
         priceType: data.priceType,
         priceAmount:
           data.priceType === "priced" ? Number(data.priceAmount) : null,
-        school: data.schoolName,
-        schoolId: data.schoolId,
-        grade: data.grade,
+        institutionType: data.institutionType,
+        schoolId:
+          data.institutionType === "OTHER" ? null : data.schoolId || null,
+        grade: data.institutionType === "SCHOOL" ? data.grade : "",
         booksDetail: detailBlock,
         condition: data.type === "sell" ? data.condition : null,
         notes: data.notes?.trim() || "",
@@ -264,9 +295,9 @@ export default function BooksPage() {
         className="panel mt-6 fade-up-delay-2"
         onSubmit={(e) => e.preventDefault()}
       >
-        <input type="hidden" {...register("areaId")} />
+        <input type="hidden" {...register("institutionType")} />
         <input type="hidden" {...register("schoolId")} />
-        <input type="hidden" {...register("schoolName")} />
+        <input type="hidden" {...register("grade")} />
 
         {step === 1 && (
           <div className="flex flex-col gap-3">
@@ -299,44 +330,35 @@ export default function BooksPage() {
 
         {step === 2 && (
           <div className="flex flex-col gap-4">
-            <p className="text-sm font-medium text-ink">Area, school and class</p>
-            <AreaSelect
-              value={areaId}
-              onChange={(id) => {
-                setValue("areaId", id, { shouldValidate: true });
-                setValue("schoolId", "", { shouldValidate: true });
-                setValue("schoolName", "", { shouldValidate: true });
-              }}
-              error={errors.areaId?.message}
-            />
-            <SchoolSelect
-              areaId={areaId}
-              value={schoolId}
-              onChange={(id) =>
-                setValue("schoolId", id, { shouldValidate: true })
-              }
-              onSchoolMeta={(school) =>
-                setValue("schoolName", school?.name ?? "", {
-                  shouldValidate: true,
-                })
-              }
-              error={errors.schoolId?.message || errors.schoolName?.message}
-            />
-
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="label-text">Class / grade</span>
-              <select {...register("grade")} className="input">
-                <option value="">Select class</option>
-                {SCHOOL_GRADES.map((grade) => (
-                  <option key={grade} value={grade}>
-                    {grade}
-                  </option>
-                ))}
-              </select>
-              {errors.grade && (
-                <span className="error-text">{errors.grade.message}</span>
-              )}
-            </label>
+            <p className="text-sm font-medium text-ink">
+              City, type and institution
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <InstitutionCascade
+                mode="form"
+                value={placeValue}
+                onChange={(next) => {
+                  if (
+                    next.institutionType === "SCHOOL" ||
+                    next.institutionType === "COLLEGE" ||
+                    next.institutionType === "UNIVERSITY" ||
+                    next.institutionType === "INSTITUTE" ||
+                    next.institutionType === "OTHER"
+                  ) {
+                    setValue("institutionType", next.institutionType, {
+                      shouldValidate: true,
+                    });
+                  }
+                  setValue("schoolId", next.schoolId, { shouldValidate: true });
+                  setValue("grade", next.grade, { shouldValidate: true });
+                }}
+                errors={{
+                  institutionType: errors.institutionType?.message,
+                  schoolId: errors.schoolId?.message,
+                  grade: errors.grade?.message,
+                }}
+              />
+            </div>
 
             <div className="mt-2 flex gap-3">
               <button

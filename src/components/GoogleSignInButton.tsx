@@ -5,8 +5,10 @@ import { signIn } from "next-auth/react";
 
 export function GoogleSignInButton({
   label = "Continue with Google",
+  callbackUrl = "/dashboard",
 }: {
   label?: string;
+  callbackUrl?: string;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -15,7 +17,7 @@ export function GoogleSignInButton({
     setError("");
     setLoading(true);
     try {
-      await signIn("google", { callbackUrl: "/dashboard" });
+      await signIn("google", { callbackUrl });
     } catch {
       setError("Google sign-in failed. Please try again.");
       setLoading(false);

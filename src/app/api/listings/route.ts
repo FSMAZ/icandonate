@@ -4,14 +4,15 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import {
   LISTING_ACTIVE_DAYS,
-  MALIR_CANTT_SCHOOLS,
+  LISTING_CITY,
+  OTHER_HOME_LABEL,
   SCHOOL_GRADES,
   MEETUP_METHODS,
 } from "@/lib/config";
 import { normalizePakistanPhone } from "@/lib/email";
 import { expireStaleListingsThrottled } from "@/lib/listing-expiry";
 import { prisma } from "@/lib/prisma";
-import type { Prisma } from "@prisma/client";
+import type { InstitutionType, Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,13 @@ const meetupValues = MEETUP_METHODS.map((m) => m.value) as [
   "deliver",
 ];
 
+const institutionTypes = [
+  "SCHOOL",
+  "COLLEGE",
+  "UNIVERSITY",
+  "INSTITUTE",
+] as const;
+
 const createListingSchema = z
   .object({
     type: z.enum(["buy", "sell"]),
@@ -29,13 +37,12 @@ const createListingSchema = z
       .optional()
       .nullable(),
     priceAmount: z.number().int().positive().max(500_000).optional().nullable(),
-    /** Legacy string school (MALIR_CANTT_SCHOOLS) — kept during migration. */
+    institutionType: z
+      .enum(["SCHOOL", "COLLEGE", "UNIVERSITY", "INSTITUTE", "OTHER"])
+      .optional(),
+    schoolId: z.string().optional().nullable(),
     school: z.string().optional(),
-    /** Preferred: approved School.id from Area/School tables. */
-    schoolId: z.string().optional(),
-    grade: z.string().refine((g) => SCHOOL_GRADES.includes(g), {
-      message: "Please select a class / grade",
-    }),
+    grade: z.string().optional().nullable(),
     booksDetail: z
       .string()
       .min(8, "Please list the books or subjects in more detail"),
@@ -48,24 +55,28 @@ const createListingSchema = z
     phone: z.string().min(10).optional(),
   })
   .superRefine((data, ctx) => {
-    if (!data.schoolId && !data.school) {
+    const instType = data.institutionType ?? "SCHOOL";
+
+    if (instType === "OTHER") {
+      // no schoolId / grade required
+    } else if (!data.schoolId) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Please select a school",
-        path: ["school"],
+        message: "Please select an institution",
+        path: ["schoolId"],
       });
     }
-    if (
-      data.school &&
-      !data.schoolId &&
-      !MALIR_CANTT_SCHOOLS.includes(data.school)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Please select a valid school",
-        path: ["school"],
-      });
+
+    if (instType === "SCHOOL") {
+      if (!data.grade || !SCHOOL_GRADES.includes(data.grade)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please select a class / grade",
+          path: ["grade"],
+        });
+      }
     }
+
     if (data.type === "sell") {
       if (data.priceType !== "free" && data.priceType !== "priced") {
         ctx.addIssue({
@@ -106,7 +117,9 @@ const createListingSchema = z
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const school = searchParams.get("school")?.trim() || "";
+    const schoolId = searchParams.get("schoolId")?.trim() || "";
+    const institutionType =
+      searchParams.get("institutionType")?.trim().toUpperCase() || "";
     const grade = searchParams.get("grade")?.trim() || "";
     const type = searchParams.get("type")?.trim() || "";
     const price = searchParams.get("price")?.trim() || "";
@@ -126,15 +139,38 @@ export async function GET(request: Request) {
 
     const where: Prisma.ListingWhereInput = {
       status: "active",
-      city: "Malir Cantt",
       OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
     };
 
     const and: Prisma.ListingWhereInput[] = [];
 
-    if (school && MALIR_CANTT_SCHOOLS.includes(school)) {
-      where.school = school;
+    // Prefer Karachi listings; still show legacy Malir Cantt posts.
+    and.push({
+      OR: [{ city: LISTING_CITY }, { city: "Malir Cantt" }],
+    });
+
+    if (institutionType === "OTHER") {
+      and.push({
+        OR: [
+          { schoolId: null, school: OTHER_HOME_LABEL },
+          { school: OTHER_HOME_LABEL },
+        ],
+      });
+    } else if (
+      institutionType &&
+      institutionTypes.includes(
+        institutionType as (typeof institutionTypes)[number],
+      )
+    ) {
+      and.push({
+        schoolRef: { type: institutionType as InstitutionType },
+      });
     }
+
+    if (schoolId) {
+      where.schoolId = schoolId;
+    }
+
     if (grade && SCHOOL_GRADES.includes(grade)) {
       where.grade = grade;
     }
@@ -184,6 +220,7 @@ export async function GET(request: Request) {
         priceType: true,
         priceAmount: true,
         school: true,
+        schoolId: true,
         grade: true,
         booksDetail: true,
         condition: true,
@@ -194,6 +231,14 @@ export async function GET(request: Request) {
         createdAt: true,
         expiresAt: true,
         userId: true,
+        schoolRef: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            area: { select: { name: true } },
+          },
+        },
         user: {
           select: {
             id: true,
@@ -222,6 +267,11 @@ export async function GET(request: Request) {
       priceType: listing.priceType,
       priceAmount: listing.priceAmount,
       school: listing.school,
+      schoolId: listing.schoolId,
+      institutionType: listing.schoolRef?.type ?? (
+        listing.school === OTHER_HOME_LABEL ? "OTHER" : null
+      ),
+      areaName: listing.schoolRef?.area.name ?? null,
       grade: listing.grade,
       booksDetail: listing.booksDetail,
       condition: listing.condition,
@@ -272,7 +322,7 @@ export async function POST(request: Request) {
       type,
       priceType,
       priceAmount,
-      school: schoolNameInput,
+      institutionType = "SCHOOL",
       schoolId,
       grade,
       booksDetail,
@@ -282,26 +332,46 @@ export async function POST(request: Request) {
       phone,
     } = parsed.data;
 
-    let schoolName = schoolNameInput?.trim() || "";
-    let resolvedSchoolId: string | null = schoolId ?? null;
+    let schoolName = OTHER_HOME_LABEL;
+    let resolvedSchoolId: string | null = null;
+    let resolvedGrade = "";
 
-    if (schoolId) {
+    if (institutionType === "OTHER") {
+      schoolName = OTHER_HOME_LABEL;
+      resolvedSchoolId = null;
+      resolvedGrade = "";
+    } else {
+      if (!schoolId) {
+        return NextResponse.json(
+          { error: "Please select an institution" },
+          { status: 400 },
+        );
+      }
       const approved = await prisma.school.findFirst({
-        where: { id: schoolId, status: "APPROVED" },
+        where: {
+          id: schoolId,
+          status: "APPROVED",
+          type: institutionType as InstitutionType,
+        },
         select: {
           id: true,
           name: true,
+          type: true,
           area: { select: { name: true, isActive: true } },
         },
       });
       if (!approved || !approved.area.isActive) {
         return NextResponse.json(
-          { error: "Please select an approved school" },
+          { error: "Please select an approved institution" },
           { status: 400 },
         );
       }
-      schoolName = approved.name;
+      schoolName = `${approved.name} — ${approved.area.name}`;
       resolvedSchoolId = approved.id;
+      resolvedGrade =
+        institutionType === "SCHOOL" && grade && SCHOOL_GRADES.includes(grade)
+          ? grade
+          : "";
     }
 
     if (phone) {
@@ -336,13 +406,13 @@ export async function POST(request: Request) {
             : null,
         school: schoolName,
         schoolId: resolvedSchoolId,
-        grade,
+        grade: resolvedGrade,
         booksDetail: booksDetail.trim(),
         condition: type === "sell" ? condition ?? null : null,
         notes: (notes ?? "").trim(),
         meetupMethod,
         address: "",
-        city: "Malir Cantt",
+        city: LISTING_CITY,
         status: "active",
         expiresAt,
       },

@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { MALIR_CANTT_SCHOOLS, MEETUP_METHODS, SCHOOL_GRADES } from "@/lib/config";
+import { MEETUP_METHODS } from "@/lib/config";
 import { formatRelativeTime } from "@/lib/messages";
+import {
+  InstitutionCascade,
+  type InstitutionFilterValue,
+} from "@/components/InstitutionCascade";
 
 type FeedListing = {
   id: string;
@@ -13,6 +17,9 @@ type FeedListing = {
   priceType: string | null;
   priceAmount: number | null;
   school: string;
+  schoolId?: string | null;
+  institutionType?: string | null;
+  areaName?: string | null;
   grade: string;
   booksDetail: string;
   condition: string | null;
@@ -33,9 +40,7 @@ type RevealedOwner = {
   contactPriority?: string[];
 };
 
-type Filters = {
-  school: string;
-  grade: string;
+type Filters = InstitutionFilterValue & {
   price: string;
 };
 
@@ -64,13 +69,15 @@ function meetupLabel(value: string) {
 }
 
 const emptyFilters: Filters = {
-  school: "",
+  institutionType: "",
+  schoolId: "",
   grade: "",
   price: "",
 };
 
-export default function ListingsPage() {
+function ListingsPageInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session } = useSession();
   const [listings, setListings] = useState<FeedListing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,10 +89,16 @@ export default function ListingsPage() {
     listing: FeedListing;
     owner: RevealedOwner;
   } | null>(null);
+  const [viewListing, setViewListing] = useState<FeedListing | null>(null);
+  const [shareListing, setShareListing] = useState<FeedListing | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    if (filters.school) params.set("school", filters.school);
+    if (filters.institutionType) {
+      params.set("institutionType", filters.institutionType);
+    }
+    if (filters.schoolId) params.set("schoolId", filters.schoolId);
     if (filters.grade) params.set("grade", filters.grade);
     if (filters.price) params.set("price", filters.price);
     return params.toString();
@@ -95,7 +108,6 @@ export default function ListingsPage() {
     setLoading(true);
     setError("");
     try {
-      // Cursor pages keep each DB query bounded while still showing the full feed.
       const all: FeedListing[] = [];
       let cursor: string | null = null;
       for (let page = 0; page < 20; page++) {
@@ -126,6 +138,30 @@ export default function ListingsPage() {
     load();
   }, [load]);
 
+  // Deep link: /listings?view=<id>
+  useEffect(() => {
+    const viewId = searchParams.get("view")?.trim();
+    if (!viewId) return;
+    let cancelled = false;
+    async function openShared() {
+      try {
+        const res = await fetch(`/api/listings/${viewId}`, {
+          cache: "no-store",
+        });
+        const json = await res.json();
+        if (!res.ok || !json.listing || cancelled) return;
+        setViewListing(json.listing);
+        router.replace("/listings", { scroll: false });
+      } catch {
+        // ignore
+      }
+    }
+    openShared();
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams, router]);
+
   function applyFilters(e: React.FormEvent) {
     e.preventDefault();
     setFilters({ ...draft });
@@ -150,8 +186,8 @@ export default function ListingsPage() {
       }
       setListings((prev) =>
         prev.map((l) =>
-          l.id === listing.id ? { ...l, contacted: true } : l
-        )
+          l.id === listing.id ? { ...l, contacted: true } : l,
+        ),
       );
       setRevealed({
         listing: { ...listing, contacted: true },
@@ -173,13 +209,31 @@ export default function ListingsPage() {
 
   function openMessage(listing: FeedListing) {
     router.push(
-      `/messages?listingId=${listing.id}&userId=${listing.ownerId}`
+      `/messages?listingId=${listing.id}&userId=${listing.ownerId}`,
     );
   }
 
   function openChat() {
     if (!revealed) return;
     openMessage(revealed.listing);
+  }
+
+  function shareUrl(listing: FeedListing) {
+    if (typeof window === "undefined") {
+      return `https://icandonate.com/share/${listing.id}`;
+    }
+    return `${window.location.origin}/share/${listing.id}`;
+  }
+
+  async function copyShareLink() {
+    if (!shareListing) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl(shareListing));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   }
 
   return (
@@ -189,7 +243,7 @@ export default function ListingsPage() {
           <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
           <h1 className="text-display-md font-semibold text-wall">Listings</h1>
           <p className="mt-1 muted">
-            Browse all book posts · filter by school, class, free or price
+            Browse book posts · Karachi · filter by type, institution, class
           </p>
         </div>
         <Link href="/books" className="btn-primary shrink-0 px-5 text-sm">
@@ -202,41 +256,14 @@ export default function ListingsPage() {
         className="panel mt-6 fade-up-delay space-y-3"
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">School / area</span>
-            <select
-              className="input"
-              value={draft.school}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, school: e.target.value }))
-              }
-            >
-              <option value="">All schools</option>
-              {MALIR_CANTT_SCHOOLS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Class / grade</span>
-            <select
-              className="input"
-              value={draft.grade}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, grade: e.target.value }))
-              }
-            >
-              <option value="">All classes</option>
-              {SCHOOL_GRADES.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </label>
+          <InstitutionCascade
+            mode="filter"
+            value={draft}
+            onChange={(next) =>
+              setDraft((d) => ({ ...d, ...next, price: d.price }))
+            }
+            showAddInstitution={false}
+          />
 
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">Free / Pricing</span>
@@ -323,7 +350,7 @@ export default function ListingsPage() {
                 {listing.school}
               </p>
               <p className="mt-0.5 text-sm text-ink-muted">
-                by {listing.ownerFirstName} ·{" "}
+                {listing.city} · by {listing.ownerFirstName} ·{" "}
                 {formatRelativeTime(listing.createdAt)}
               </p>
 
@@ -338,12 +365,32 @@ export default function ListingsPage() {
                 </p>
               )}
 
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setViewListing(listing)}
+                  className="btn-secondary !min-h-10 flex-1 px-3 text-sm"
+                >
+                  View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCopied(false);
+                    setShareListing(listing);
+                  }}
+                  className="btn-secondary !min-h-10 flex-1 px-3 text-sm"
+                >
+                  Share
+                </button>
+              </div>
+
               {!isOwn ? (
                 listing.contacted ? (
                   <button
                     type="button"
                     onClick={() => openMessage(listing)}
-                    className="btn-primary mt-4 w-full"
+                    className="btn-primary mt-2 w-full"
                   >
                     Message
                   </button>
@@ -352,7 +399,7 @@ export default function ListingsPage() {
                     type="button"
                     onClick={() => handleContact(listing)}
                     disabled={contactingId === listing.id}
-                    className="btn-primary mt-4 w-full"
+                    className="btn-primary mt-2 w-full"
                   >
                     {contactingId === listing.id ? "Opening…" : "Contact"}
                   </button>
@@ -366,6 +413,143 @@ export default function ListingsPage() {
           );
         })}
       </ul>
+
+      {viewListing && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-xl">
+            <h2 className="text-xl font-bold tracking-tight text-wall">
+              Listing details
+            </h2>
+            <div className="mt-4 space-y-2 text-sm">
+              <p>
+                <span className="text-ink-soft">Type: </span>
+                <span className="font-medium capitalize">{viewListing.type}</span>
+              </p>
+              <p>
+                <span className="text-ink-soft">City: </span>
+                <span className="font-medium">{viewListing.city}</span>
+              </p>
+              <p>
+                <span className="text-ink-soft">Place: </span>
+                <span className="font-medium">{viewListing.school}</span>
+              </p>
+              {viewListing.grade ? (
+                <p>
+                  <span className="text-ink-soft">Class: </span>
+                  <span className="font-medium">{viewListing.grade}</span>
+                </p>
+              ) : null}
+              {priceBadge(viewListing) && (
+                <p>
+                  <span className="text-ink-soft">Price: </span>
+                  <span className="font-medium">{priceBadge(viewListing)}</span>
+                </p>
+              )}
+              {conditionLabel(viewListing.condition) && (
+                <p>
+                  <span className="text-ink-soft">Condition: </span>
+                  <span className="font-medium">
+                    {conditionLabel(viewListing.condition)}
+                  </span>
+                </p>
+              )}
+              <p>
+                <span className="text-ink-soft">Meetup: </span>
+                <span className="font-medium">
+                  {meetupLabel(viewListing.meetupMethod)}
+                </span>
+              </p>
+              <p>
+                <span className="text-ink-soft">Posted: </span>
+                <span className="font-medium">
+                  by {viewListing.ownerFirstName} ·{" "}
+                  {formatRelativeTime(viewListing.createdAt)}
+                </span>
+              </p>
+              {viewListing.booksDetail && (
+                <div className="mt-3 rounded-xl bg-sand-deep/60 px-4 py-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                    Books
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap leading-relaxed text-ink">
+                    {viewListing.booksDetail}
+                  </p>
+                </div>
+              )}
+              {viewListing.notes && (
+                <div className="rounded-xl bg-sand-deep/40 px-4 py-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                    Notes
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-ink-muted">
+                    {viewListing.notes}
+                  </p>
+                </div>
+              )}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setViewListing(null)}
+                className="btn-secondary flex-1"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCopied(false);
+                  setShareListing(viewListing);
+                }}
+                className="btn-secondary flex-1"
+              >
+                Share
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {shareListing && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-xl">
+            <h2 className="text-xl font-bold tracking-tight text-wall">
+              Share listing
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Copy this link. Recipients need an account — after signup/login
+              they open this listing directly.
+            </p>
+            <div className="mt-4 break-all rounded-xl bg-sand-deep/60 px-4 py-3 text-sm font-medium text-ink">
+              {shareUrl(shareListing)}
+            </div>
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShareListing(null)}
+                className="btn-secondary flex-1"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={copyShareLink}
+                className="btn-primary flex-1"
+              >
+                {copied ? "Copied!" : "Copy link"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {revealed && (
         <div
@@ -436,5 +620,17 @@ export default function ListingsPage() {
         </div>
       )}
     </main>
+  );
+}
+
+export default function ListingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-5xl px-4 py-8 muted">Loading…</main>
+      }
+    >
+      <ListingsPageInner />
+    </Suspense>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -29,8 +29,18 @@ const signupSchema = z
 
 type SignupForm = z.infer<typeof signupSchema>;
 
-export default function SignupPage() {
+function safeNextPath(raw: string | null) {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "";
+  return raw;
+}
+
+function SignupForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
+  const loginHref = nextPath
+    ? `/login?next=${encodeURIComponent(nextPath)}`
+    : "/login";
   const [serverError, setServerError] = useState("");
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [signedEmail, setSignedEmail] = useState("");
@@ -68,7 +78,10 @@ export default function SignupPage() {
       title="Join a Community That Cares"
       subtitle="Connect with verified people, support meaningful causes, and make a real impact through trusted giving"
     >
-      <GoogleSignInButton label="Sign up with Google" />
+      <GoogleSignInButton
+        label="Sign up with Google"
+        callbackUrl={nextPath || "/dashboard"}
+      />
       <AuthDivider />
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -146,7 +159,7 @@ export default function SignupPage() {
 
         <p className="text-center text-sm text-ink-muted">
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-wall underline">
+          <Link href={loginHref} className="font-semibold text-wall underline">
             Login
           </Link>
         </p>
@@ -179,7 +192,13 @@ export default function SignupPage() {
             <button
               type="button"
               className="btn-primary mt-5 w-full"
-              onClick={() => router.replace("/login?verify=sent")}
+              onClick={() =>
+                router.replace(
+                  nextPath
+                    ? `/login?verify=sent&next=${encodeURIComponent(nextPath)}`
+                    : "/login?verify=sent",
+                )
+              }
             >
               Go to login
             </button>
@@ -205,5 +224,19 @@ function Field({
       {children}
       {error && <span className="error-text">{error}</span>}
     </label>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center muted">
+          Loading…
+        </main>
+      }
+    >
+      <SignupForm />
+    </Suspense>
   );
 }

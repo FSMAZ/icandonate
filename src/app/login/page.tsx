@@ -34,12 +34,18 @@ const ERROR_MAP: Record<string, string> = {
   Default: "Could not sign in. Please try again.",
 };
 
+function safeNextPath(raw: string | null) {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/dashboard";
+  return raw;
+}
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams.get("registered") === "1";
   const verify = searchParams.get("verify");
   const authError = searchParams.get("error");
+  const nextPath = safeNextPath(searchParams.get("next"));
   const [serverError, setServerError] = useState(
     authError ? ERROR_MAP[authError] || ERROR_MAP.Default : ""
   );
@@ -60,7 +66,7 @@ function LoginForm() {
         email: data.email.toLowerCase().trim(),
         password: data.password,
         redirect: false,
-        callbackUrl: "/dashboard",
+        callbackUrl: nextPath,
       });
 
       if (!result) {
@@ -98,7 +104,7 @@ function LoginForm() {
         return;
       }
 
-      router.replace("/dashboard");
+      router.replace(nextPath);
       router.refresh();
     } catch {
       setServerError("Network error. Is the server running?");
@@ -129,7 +135,7 @@ function LoginForm() {
         </p>
       )}
 
-      <GoogleSignInButton label="Continue with Google" />
+      <GoogleSignInButton label="Continue with Google" callbackUrl={nextPath} />
       <AuthDivider />
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -178,7 +184,14 @@ function LoginForm() {
 
       <p className="mt-5 text-center text-sm text-ink-muted">
         New here?{" "}
-        <Link href="/signup" className="font-semibold text-wall underline">
+        <Link
+          href={
+            nextPath !== "/dashboard"
+              ? `/signup?next=${encodeURIComponent(nextPath)}`
+              : "/signup"
+          }
+          className="font-semibold text-wall underline"
+        >
           Create account
         </Link>
       </p>

@@ -1,6 +1,29 @@
 export const REVEAL_CONTACT_IN_LIST = true;
 
-/** Fixed school dropdown for listings (Malir / APSACS network). */
+export const LISTING_CITY = "Karachi";
+
+export const OTHER_HOME_LABEL = "Other / Home";
+
+export const INSTITUTION_TYPES = [
+  { value: "SCHOOL", label: "School" },
+  { value: "COLLEGE", label: "College" },
+  { value: "UNIVERSITY", label: "University" },
+  { value: "INSTITUTE", label: "Institute" },
+  { value: "OTHER", label: "Other / Home" },
+] as const;
+
+export type InstitutionTypeValue =
+  (typeof INSTITUTION_TYPES)[number]["value"];
+
+export function institutionLabel(
+  name: string,
+  areaName: string | null | undefined,
+) {
+  if (!areaName) return name;
+  return `${name} — ${areaName}`;
+}
+
+/** Fixed school dropdown for listings (Malir / APSACS network). Legacy. */
 export const MALIR_CANTT_SCHOOLS = [
   "APSACS - South",
   "APSACS - North",
