@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { sendAppEmail, welcomeEmailHtml } from "@/lib/email";
 
 const googleConfigured =
   Boolean(process.env.GOOGLE_CLIENT_ID?.replace(/['"]/g, "").trim()) &&
@@ -114,7 +115,7 @@ export const authOptions: NextAuthOptions = {
       }
 
       if (!existing) {
-        await prisma.user.create({
+        const created = await prisma.user.create({
           data: {
             email,
             name: user.name?.trim() || "Google User",
@@ -123,7 +124,14 @@ export const authOptions: NextAuthOptions = {
             image: user.image ?? null,
             emailVerifiedAt: new Date(),
           },
+          select: { name: true, email: true },
         });
+        // Fire-and-forget welcome mail; do not block Google sign-in.
+        void sendAppEmail({
+          to: created.email,
+          subject: "Welcome to icandonate",
+          html: welcomeEmailHtml(created.name),
+        }).catch((err) => console.error("Welcome email error:", err));
       } else {
         await prisma.user.update({
           where: { email },
@@ -139,7 +147,7 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user, account }) {
       // Only hits DB on sign-in (when `user` is present), not every request.
-      // Credentials: id is already our cuid — still need phone for needsPhone.
+      // Credentials: id is already our cuid - still need phone for needsPhone.
       // Google: map Google profile email → Prisma User.id.
       if (user?.email) {
         const dbUser = await prisma.user.findUnique({

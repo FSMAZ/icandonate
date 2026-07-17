@@ -1,4 +1,4 @@
-# icandonate — Project Summary
+# icandonate - Project Summary
 
 **Product:** Verified local used-book sharing (Pakistan · Karachi-wide institutions)  
 **Tagline:** Sharing is Caring. Verified. Trusted. Local.  
@@ -39,8 +39,8 @@
 | Route | Purpose |
 |-------|---------|
 | `/` | Landing: hero → listings portal → FAQ → CTA (mid sections gated off) |
-| `/login` | Sign in — honors `?next=` deep link after auth |
-| `/signup` | Register — honors `?next=` (e.g. share links) |
+| `/login` | Sign in - honors `?next=` deep link after auth |
+| `/signup` | Register - honors `?next=` (e.g. share links) |
 | `/share/[id]` | Public share entry → login/signup gate → listings View |
 | `/request-school` | Legacy school-add request form |
 | `/future-plans` | Interactive roadmap menu |
@@ -51,8 +51,8 @@
 
 ## Auth (end-to-end)
 
-1. **Signup** — name, email, Pakistan phone, password  
-2. **Email verify** — token link (Resend if key set)  
+1. **Signup** - name, email, Pakistan phone, password  
+2. **Email verify** - token link (Resend if key set)  
 3. **Login blocked** until verified (Credentials); Google auto-verified  
 4. **`?next=`** preserved through signup/login/Google so share deep links resume  
 
@@ -60,20 +60,20 @@
 
 ## App (after login)
 
-**Layout:** `AppNav` — Dashboard · Listings · Messages · Support · Feedback · Future Plans  
+**Layout:** `AppNav` - Dashboard · Listings · Messages · Support · Feedback · Future Plans  
 
 | Route | Purpose |
 |-------|---------|
 | `/dashboard` | Stats + your listings |
 | `/listings` | Feed + **institution filters** + **View / Share** on cards |
-| `/books` | Create listing — same institution cascade |
+| `/books` | Create listing - same institution cascade |
 | `/messages` | Threads + chat |
 | `/settings` | Profile + contact priority |
 | `/admin/schools` | Admin approve/reject pending institutions |
 
 ### Institution cascade (filters + new listing)
 
-City = **Karachi** (fixed) → **Type** (School / College / University / Institute / Other·Home) → **Institution** (label `Name — Area`, from DB) → **Class** only when Type = School.
+City = **Karachi** (fixed) → **Type** (School / College / University / Institute / Other·Home) → **Institution** (label `Name - Area`, from DB) → **Class** only when Type = School.
 
 - **Other / Home:** no institution, no class  
 - Component: `InstitutionCascade`  
@@ -83,8 +83,8 @@ City = **Karachi** (fixed) → **Type** (School / College / University / Institu
 
 ### View & Share
 
-- **View** — full-detail popup on listing card  
-- **Share** — copies `https://icandonate.com/share/<id>`  
+- **View** - full-detail popup on listing card  
+- **Share** - copies `https://icandonate.com/share/<id>`  
 - Guest opens share → signup/login → returns to `/listings?view=<id>` with View open  
 
 ### Contact reveal
@@ -140,4 +140,4 @@ npm run dev
 
 ---
 
-*Updated 17 Jul 2026 — Karachi institution cascade (type → branch+area → school class), View/Share deep links, white logo favicon, institutions seed (~110 branches).*
+*Updated 17 Jul 2026 - Karachi institution cascade (type → branch+area → school class), View/Share deep links, white logo favicon, institutions seed (~110 branches).*

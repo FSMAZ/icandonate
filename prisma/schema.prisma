@@ -1,4 +1,4 @@
-// Prisma schema — Postgres (Supabase) for local + Vercel.
+// Prisma schema - Postgres (Supabase) for local + Vercel.
 
 generator client {
   provider = "prisma-client-js"

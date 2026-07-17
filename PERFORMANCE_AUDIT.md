@@ -136,7 +136,7 @@ The biggest wins were **stopping expire-on-every-request write storms**, **slimm
 
 ## Follow-ups (2026-07-16)
 
-- **SchoolRequest RLS** enabled + `anon`/`authenticated` revoked (`20260716190000_school_request_rls`) — clears Supabase “Data API accessible” warning; Prisma still works.
+- **SchoolRequest RLS** enabled + `anon`/`authenticated` revoked (`20260716190000_school_request_rls`) - clears Supabase “Data API accessible” warning; Prisma still works.
 - **Dashboard** server-renders data (no “Loading dashboard…” wait on first paint); dropped `/api/me` + polling.
 - **Landing** portal listings via `unstable_cache` (60s); bookshelf dynamically loaded.
 - **SessionProvider** `refetchInterval={0}` / `refetchOnWindowFocus={false}` to cut auth chatter.

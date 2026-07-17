@@ -41,7 +41,7 @@ type Props = {
     grade?: string;
   };
   disabled?: boolean;
-  /** Include price filter slot externally — this component only handles place cascade */
+  /** Include price filter slot externally - this component only handles place cascade */
   showAddInstitution?: boolean;
 };
 
@@ -353,7 +353,7 @@ export function InstitutionCascade({
 
       {isOther && mode === "form" && (
         <p className="text-sm text-ink-muted sm:col-span-2">
-          Other / Home — no institution or class needed.
+          Other / Home - no institution or class needed.
         </p>
       )}
     </div>

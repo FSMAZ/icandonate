@@ -366,7 +366,7 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       }
-      schoolName = `${approved.name} — ${approved.area.name}`;
+      schoolName = `${approved.name} - ${approved.area.name}`;
       resolvedSchoolId = approved.id;
       resolvedGrade =
         institutionType === "SCHOOL" && grade && SCHOOL_GRADES.includes(grade)

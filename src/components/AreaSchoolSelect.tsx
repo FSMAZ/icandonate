@@ -224,7 +224,7 @@ export function SchoolSelect({
               onClick={() => setShowAdd(true)}
             >
               {empty
-                ? "No schools listed yet — add your school"
+                ? "No schools listed yet - add your school"
                 : "Can't find your school? Add it"}
             </button>
           ) : (

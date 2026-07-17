@@ -973,7 +973,7 @@ body {
   backdrop-filter: blur(18px);
 }
 
-/* Embedded on /future-plans — no outer frame / shadow behind the menu */
+/* Embedded on /future-plans - no outer frame / shadow behind the menu */
 .menu-ref-page-embed {
   min-height: 0;
   padding: 0;

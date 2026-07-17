@@ -56,7 +56,7 @@ export default function FeedbackPage() {
         Tell us what to improve
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted">
-        Short notes help a lot — bugs, ideas, or something that felt unclear. We
+        Short notes help a lot - bugs, ideas, or something that felt unclear. We
         read every message.
       </p>
 

@@ -45,7 +45,7 @@ async function fetchPortalListings(): Promise<PortalListingRow[]> {
   }));
 }
 
-/** Public landing marquee — cached 60s to cut repeated DB hits. */
+/** Public landing marquee - cached 60s to cut repeated DB hits. */
 export const getCachedPortalListings = unstable_cache(
   fetchPortalListings,
   ["public-portal-listings-v1"],

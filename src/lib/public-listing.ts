@@ -65,6 +65,6 @@ export async function getPublicListing(id: string) {
     shareTitle: titleParts.join(" · "),
     shareDescription:
       description ||
-      "Used books on icandonate — verified local sharing in Karachi.",
+      "Used books on icandonate - verified local sharing in Karachi.",
   };
 }

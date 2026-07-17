@@ -24,7 +24,7 @@ export function ProfileAvatarLink({
       className="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface text-wall transition hover:border-brown hover:bg-sand"
     >
       {image ? (
-        // External Google (etc.) avatars — plain img avoids remotePatterns config.
+        // External Google (etc.) avatars - plain img avoids remotePatterns config.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt="" className="h-full w-full object-cover" />
       ) : (

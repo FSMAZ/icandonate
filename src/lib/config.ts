@@ -29,7 +29,7 @@ export function institutionLabel(
   areaName: string | null | undefined,
 ) {
   if (!areaName) return name;
-  return `${name} — ${areaName}`;
+  return `${name} - ${areaName}`;
 }
 
 /** Fixed school dropdown for listings (Malir / APSACS network). Legacy. */

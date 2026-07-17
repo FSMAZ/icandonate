@@ -26,7 +26,7 @@ const siteDescription =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "icandonate — Give books a second life",
+    default: "icandonate - Give books a second life",
     template: "%s · icandonate",
   },
   description: siteDescription,
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     locale: "en_PK",
     url: siteUrl,
     siteName: "icandonate",
-    title: "icandonate — Give books a second life",
+    title: "icandonate - Give books a second life",
     description: siteDescription,
     images: [
       {
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "icandonate — Give books a second life",
+    title: "icandonate - Give books a second life",
     description: siteDescription,
     images: ["/images/Logo_icandonate_main.png"],
   },

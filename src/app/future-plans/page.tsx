@@ -18,7 +18,7 @@ export default function FuturePlansPage() {
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
         Books are live today. Below is a static look at categories we may build
-        next — open any row with + to explore ideas. Nothing here is live yet.
+        next - open any row with + to explore ideas. Nothing here is live yet.
       </p>
 
       <div className="mt-10">

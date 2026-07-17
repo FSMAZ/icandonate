@@ -14,7 +14,7 @@ export function normalizeSchoolName(name: string): string {
     .trim();
 }
 
-/** Dice coefficient on bigrams — 0..1 */
+/** Dice coefficient on bigrams - 0..1 */
 export function similarity(a: string, b: string): number {
   const left = normalizeSchoolName(a);
   const right = normalizeSchoolName(b);

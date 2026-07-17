@@ -36,7 +36,7 @@ type InitialDashboard = {
   revealContact: boolean;
 };
 
-/** Hidden for now — set true to restore the viewers/contacts list */
+/** Hidden for now - set true to restore the viewers/contacts list */
 const SHOW_PEOPLE_SECTION = false;
 
 export function DashboardClient({
@@ -81,7 +81,7 @@ export function DashboardClient({
   }, []);
 
   useEffect(() => {
-    // Soft refresh only when tab is focused again — avoids constant polling load.
+    // Soft refresh only when tab is focused again - avoids constant polling load.
     const onFocus = () => {
       if (document.visibilityState === "visible") load(true);
     };

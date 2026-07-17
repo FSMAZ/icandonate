@@ -20,7 +20,7 @@ async function requireAdmin() {
   return { ok: true as const, userId: user.id };
 }
 
-/** Pending schools queue — admin only. */
+/** Pending schools queue - admin only. */
 export async function GET(request: Request) {
   try {
     const auth = await requireAdmin();

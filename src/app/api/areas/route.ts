@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-/** Active areas only — for cascading dropdowns. */
+/** Active areas only - for cascading dropdowns. */
 export async function GET() {
   try {
     const areas = await prisma.area.findMany({

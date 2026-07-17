@@ -6,7 +6,7 @@ import {
   createEmailVerifyToken,
   normalizePakistanPhone,
   sendAppEmail,
-  verificationEmailHtml,
+  welcomeVerifyEmailHtml,
 } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
@@ -80,8 +80,8 @@ export async function POST(request: Request) {
 
     const mail = await sendAppEmail({
       to: normalizedEmail,
-      subject: "Verify your icandonate email",
-      html: verificationEmailHtml(user.name, verifyUrl),
+      subject: "Welcome to icandonate. Confirm your email",
+      html: welcomeVerifyEmailHtml(user.name, verifyUrl),
     });
 
     return NextResponse.json(

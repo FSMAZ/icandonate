@@ -17,7 +17,7 @@ export default function SupportUsPage() {
         Help keep local giving going
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted sm:text-lg">
-        icandonate is built to help neighbours share used books with trust — so
+        icandonate is built to help neighbours share used books with trust - so
         families save money, reduce waste, and give learning materials a second
         life. If this mission matters to you, a small contribution helps cover
         hosting, tools, and the time it takes to keep the community running.

@@ -154,7 +154,7 @@ const CATEGORIES: Category[] = [
       "Camera",
       "Graphic design course",
     ],
-    note: "Sponsor someone to become employable — creates recurring income instead of recurring dependency.",
+    note: "Sponsor someone to become employable - creates recurring income instead of recurring dependency.",
   },
   {
     id: "micro",
@@ -404,7 +404,7 @@ export function FuturePlansMenu() {
               <p className="menu-ref-section-label">Explore</p>
               <p className="menu-ref-note">
                 Tap a category (+) to open ideas for what icandonate can grow
-                into beyond books. Everything here is a future plan — not live
+                into beyond books. Everything here is a future plan - not live
                 yet.
               </p>
             </div>

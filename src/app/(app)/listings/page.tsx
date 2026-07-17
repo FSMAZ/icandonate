@@ -525,7 +525,7 @@ function ListingsPageInner() {
               Share listing
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Copy this link. Recipients need an account — after signup/login
+              Copy this link. Recipients need an account - after signup/login
               they open this listing directly.
             </p>
             <div className="mt-4 break-all rounded-xl bg-sand-deep/60 px-4 py-3 text-sm font-medium text-ink">

@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-/** Cap message scan for thread list — enough for active inboxes without unbounded reads. */
+/** Cap message scan for thread list - enough for active inboxes without unbounded reads. */
 const THREAD_SCAN_LIMIT = 800;
 
 const sendSchema = z.object({

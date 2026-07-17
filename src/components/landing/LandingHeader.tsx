@@ -27,7 +27,7 @@ const loggedInLinks = [
   { href: "/future-plans", label: "Future Plans" },
 ];
 
-/** Side drawer open/close duration (ms) — keep in sync with CSS */
+/** Side drawer open/close duration (ms) - keep in sync with CSS */
 const MENU_MS = 400;
 
 export function LandingHeader() {
