@@ -172,7 +172,9 @@ export function DashboardClient({
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/65">
           Dashboard
         </p>
-        <h1 className="page-title">Welcome, {firstName}</h1>
+        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-sand sm:text-3xl">
+          Welcome, {firstName}
+        </h1>
         <p className="mt-2 max-w-xl text-sm text-sand/80">
           Track your listings, reply to neighbours, and keep books moving.
         </p>
