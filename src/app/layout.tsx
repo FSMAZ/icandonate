@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   description:
     "Buy, sell, or donate used books with verified local community. Save money, reduce waste, and help another person succeed.",
   icons: {
-    icon: "/images/logo_light.png",
-    apple: "/images/logo_light.png",
+    icon: [{ url: "/favicon.png", type: "image/png" }],
+    apple: "/favicon.png",
   },
 };
 
