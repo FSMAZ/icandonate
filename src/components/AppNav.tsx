@@ -13,7 +13,7 @@ const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/listings", label: "Listings" },
   { href: "/messages", label: "Messages" },
-  { href: "/support-us", label: "Support" },
+  { href: "/volunteer", label: "Become a Volunteer" },
   { href: "/feedback", label: "Feedback" },
   { href: "/future-plans", label: "Future Plans" },
 ];
