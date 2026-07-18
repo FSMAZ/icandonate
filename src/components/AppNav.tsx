@@ -9,16 +9,17 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { ProfileAvatarLink } from "@/components/ProfileAvatarLink";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
+/** Core app links - kept short so the bar never wraps. */
 const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/listings", label: "Listings" },
   { href: "/messages", label: "Messages" },
+];
+
+const moreLinks = [
   { href: "/volunteer", label: "Become a Volunteer" },
   { href: "/feedback", label: "Feedback" },
   { href: "/future-plans", label: "Future Plans" },
-];
-
-const menuLinks = [
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/settings", label: "Settings" },
 ];
@@ -60,7 +61,7 @@ export function AppNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
         <Link
           href="/dashboard"
           className="inline-flex shrink-0 items-center"
@@ -69,7 +70,7 @@ export function AppNav() {
           <BrandLogo size="sm" />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="ml-1 hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
           {primaryLinks.map((link) => {
             const active =
               pathname === link.href ||
@@ -78,7 +79,7 @@ export function AppNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-xl px-3 py-2 text-[0.8125rem] font-medium transition ${
+                className={`whitespace-nowrap rounded-xl px-3 py-2 text-[0.8125rem] font-medium transition ${
                   active
                     ? "bg-wall text-sand shadow-sm"
                     : "text-ink-muted hover:bg-sand hover:text-wall"
@@ -90,9 +91,12 @@ export function AppNav() {
           })}
         </nav>
 
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="hidden items-center sm:flex">
-            <SocialIconLinks size="compact" className="flex-nowrap" />
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="hidden items-center xl:flex">
+            <SocialIconLinks
+              size="compact"
+              className="!gap-1.5 flex-nowrap"
+            />
           </div>
           <NotificationBell />
 
@@ -139,11 +143,29 @@ export function AppNav() {
             {menuOpen && (
               <div
                 ref={menuRef}
-                className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-20px_rgba(101,67,33,0.55)]"
+                className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-60 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-20px_rgba(101,67,33,0.55)]"
                 role="menu"
               >
                 <div className="flex flex-col p-1.5">
-                  {menuLinks.map((link) => (
+                  <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft lg:hidden">
+                    App
+                  </div>
+                  {primaryLinks.map((link) => (
+                    <Link
+                      key={`m-${link.href}`}
+                      href={link.href}
+                      role="menuitem"
+                      className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall lg:hidden"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                  <div className="my-1 border-t border-border lg:hidden" />
+                  <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+                    More
+                  </div>
+                  {moreLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
@@ -154,6 +176,14 @@ export function AppNav() {
                       {link.label}
                     </Link>
                   ))}
+                  <div className="my-1 border-t border-border xl:hidden" />
+                  <div className="px-2 py-2 xl:hidden">
+                    <SocialIconLinks
+                      size="compact"
+                      className="justify-start !gap-1.5"
+                      onNavigate={() => setMenuOpen(false)}
+                    />
+                  </div>
                   <div className="my-1 border-t border-border" />
                   <button
                     type="button"
@@ -170,7 +200,8 @@ export function AppNav() {
         </div>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:hidden">
+      {/* Compact mobile strip for core destinations */}
+      <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5 lg:hidden">
         {primaryLinks.map((link) => {
           const active =
             pathname === link.href ||
@@ -179,7 +210,7 @@ export function AppNav() {
             <Link
               key={link.href}
               href={link.href}
-              className={`shrink-0 rounded-xl px-3 py-2 text-[0.8125rem] font-medium ${
+              className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-[0.8125rem] font-medium ${
                 active ? "bg-wall text-sand" : "bg-sand text-ink-muted"
               }`}
             >
