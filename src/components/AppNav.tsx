@@ -14,12 +14,12 @@ const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/listings", label: "Listings" },
   { href: "/messages", label: "Messages" },
+  { href: "/volunteer", label: "Volunteer" },
   { href: "/feedback", label: "Feedback" },
   { href: "/future-plans", label: "Plans" },
 ];
 
 const moreLinks = [
-  { href: "/volunteer", label: "Become a Volunteer" },
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/settings", label: "Settings" },
 ];
