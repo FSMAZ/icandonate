@@ -19,6 +19,10 @@ export async function GET() {
       name: true,
       email: true,
       address: true,
+      primaryAreaId: true,
+      primaryArea: {
+        select: { id: true, name: true, district: true, town: true },
+      },
     },
   });
 
@@ -26,5 +30,12 @@ export async function GET() {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  return NextResponse.json(user);
+  return NextResponse.json({
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    address: user.address,
+    primaryAreaId: user.primaryAreaId,
+    primaryArea: user.primaryArea,
+  });
 }

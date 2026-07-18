@@ -1,10 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
+import { LISTING_CITY } from "@/lib/config";
+
+function nationalFromStored(phone: string) {
+  const raw = phone.replace(/[\s-]/g, "");
+  if (raw.startsWith("+92")) return raw.slice(3);
+  if (raw.startsWith("92") && raw.length >= 12) return raw.slice(2);
+  if (raw.startsWith("0")) return raw.slice(1);
+  return raw;
+}
 
 const schema = z.object({
   name: z.string().min(2, "Enter your name").max(80),
@@ -14,6 +24,7 @@ const schema = z.object({
     .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
   city: z.string().min(2, "Enter your city").max(80),
   area: z.string().min(2, "Enter your area").max(120),
+  address: z.string().max(200).optional(),
   hoursPerWeek: z.enum(["1-3", "4-6", "7-10", "10+"], {
     message: "Select weekly time",
   }),
@@ -26,21 +37,92 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function VolunteerPage() {
+  const { data: session, status } = useSession();
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const {
     register,
     handleSubmit,
     reset,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      city: LISTING_CITY,
+      area: "",
+      address: "",
       hoursPerWeek: undefined,
       mode: undefined,
       notes: "",
     },
   });
+
+  useEffect(() => {
+    if (status === "loading") return;
+
+    let cancelled = false;
+
+    async function prefills() {
+      const fromSession = {
+        name: session?.user?.name?.trim() || "",
+        email: session?.user?.email?.trim() || "",
+      };
+
+      if (status !== "authenticated") {
+        if (!cancelled) setProfileLoaded(true);
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/me", { cache: "no-store" });
+        if (res.ok) {
+          const me = await res.json();
+          if (cancelled) return;
+          reset({
+            ...getValues(),
+            name: me.name || fromSession.name,
+            email: me.email || fromSession.email,
+            phone: nationalFromStored(me.phone || ""),
+            city: LISTING_CITY,
+            area: me.primaryArea?.name || "",
+            address: me.address || "",
+            hoursPerWeek: getValues("hoursPerWeek"),
+            mode: getValues("mode"),
+            notes: getValues("notes") || "",
+          });
+        } else if (!cancelled) {
+          reset({
+            ...getValues(),
+            name: fromSession.name,
+            email: fromSession.email,
+            city: LISTING_CITY,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          reset({
+            ...getValues(),
+            name: fromSession.name,
+            email: fromSession.email,
+            city: LISTING_CITY,
+          });
+        }
+      } finally {
+        if (!cancelled) setProfileLoaded(true);
+      }
+    }
+
+    prefills();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, session?.user?.email, session?.user?.name, reset]);
 
   async function onSubmit(data: FormData) {
     setServerError("");
@@ -56,7 +138,13 @@ export default function VolunteerPage() {
         return;
       }
       setDone(true);
-      reset();
+      // Keep profile fields after submit; clear volunteer-only answers.
+      reset({
+        ...data,
+        hoursPerWeek: undefined,
+        mode: undefined,
+        notes: "",
+      });
     } catch {
       setServerError("Could not submit form");
     }
@@ -71,8 +159,8 @@ export default function VolunteerPage() {
         Become a volunteer
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted">
-        Help grow local book sharing in Karachi. Tell us how much time you can
-        give and whether you prefer on-ground or digital work.
+        Help grow local book sharing in Karachi. Your account details are filled
+        in when you are logged in - just confirm and add how you can help.
       </p>
 
       {done ? (
@@ -96,6 +184,10 @@ export default function VolunteerPage() {
           onSubmit={handleSubmit(onSubmit)}
           className="panel mt-8 flex flex-col gap-4"
         >
+          {!profileLoaded && status === "authenticated" && (
+            <p className="text-sm text-ink-muted">Loading your details…</p>
+          )}
+
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">Full name</span>
             <input
@@ -172,6 +264,19 @@ export default function VolunteerPage() {
               )}
             </label>
           </div>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Address (optional)</span>
+            <input
+              {...register("address")}
+              className="input"
+              placeholder="Street / landmark if you have it on your profile"
+              autoComplete="street-address"
+            />
+            {errors.address && (
+              <span className="error-text">{errors.address.message}</span>
+            )}
+          </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">

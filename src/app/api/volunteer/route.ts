@@ -11,6 +11,7 @@ const schema = z.object({
   phone: z.string().min(10).max(20),
   city: z.string().min(2).max(80),
   area: z.string().min(2).max(120),
+  address: z.string().max(200).optional(),
   hoursPerWeek: z.enum([
     "1-3",
     "4-6",
@@ -58,6 +59,11 @@ export async function POST(request: Request) {
         <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
         <p><strong>City:</strong> ${escapeHtml(data.city)}</p>
         <p><strong>Area:</strong> ${escapeHtml(data.area)}</p>
+        ${
+          data.address?.trim()
+            ? `<p><strong>Address:</strong> ${escapeHtml(data.address.trim())}</p>`
+            : ""
+        }
         <p><strong>Time available:</strong> ${escapeHtml(hoursLabel)}</p>
         <p><strong>Mode:</strong> ${escapeHtml(modeLabel)}</p>
         ${
