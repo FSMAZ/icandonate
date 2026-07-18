@@ -17,20 +17,10 @@ export default async function DashboardPage() {
       needsPhone={Boolean(session.user.needsPhone)}
       firstName={session.user.name?.split(" ")[0] ?? "there"}
       initial={{
-        listings: data.listings.map((l) => ({
-          id: l.id,
-          type: l.type,
-          priceType: l.priceType,
-          school: l.school,
-          grade: l.grade,
-          booksDetail: l.booksDetail,
-          condition: l.condition,
-          status: l.status,
-          views: l.views,
-          contacts: l.contacts,
-        })),
-        people: [],
+        listings: data.listings,
+        people: data.people,
         revealContact: data.revealContact,
+        stats: data.stats,
       }}
     />
   );

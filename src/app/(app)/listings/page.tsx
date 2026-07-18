@@ -243,7 +243,7 @@ function ListingsPageInner() {
           <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
           <h1 className="text-display-md font-semibold text-wall">Listings</h1>
           <p className="mt-1 muted">
-            Browse book posts · Karachi · filter by type, institution, class
+            Browse books from other people. Your own posts stay on Dashboard.
           </p>
         </div>
         <Link href="/books" className="btn-primary shrink-0 px-5 text-sm">

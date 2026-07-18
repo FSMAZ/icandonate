@@ -199,6 +199,9 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
       where.userId = session.user.id;
+    } else if (session?.user?.id) {
+      // Browse feed: never mix in the signed-in user's own posts.
+      where.userId = { not: session.user.id };
     }
     if (and.length) {
       where.AND = and;
