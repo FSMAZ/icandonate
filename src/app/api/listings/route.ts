@@ -118,6 +118,8 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const schoolId = searchParams.get("schoolId")?.trim() || "";
+    const areaId = searchParams.get("areaId")?.trim() || "";
+    const district = searchParams.get("district")?.trim() || "";
     const institutionType =
       searchParams.get("institutionType")?.trim().toUpperCase() || "";
     const grade = searchParams.get("grade")?.trim() || "";
@@ -169,6 +171,19 @@ export async function GET(request: Request) {
 
     if (schoolId) {
       where.schoolId = schoolId;
+    } else if (areaId || district) {
+      and.push({
+        schoolRef: {
+          ...(areaId ? { areaId } : {}),
+          ...(district
+            ? {
+                area: {
+                  district: { equals: district, mode: "insensitive" },
+                },
+              }
+            : {}),
+        },
+      });
     }
 
     if (grade && SCHOOL_GRADES.includes(grade)) {

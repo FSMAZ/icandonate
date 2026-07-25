@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
-import { InstitutionType } from "@prisma/client";
+import { InstitutionType, Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { findSimilarSchool } from "@/lib/school-match";
 import { prisma } from "@/lib/prisma";
@@ -26,12 +26,20 @@ const createSchema = z.object({
   type: z.enum(institutionTypes).default("SCHOOL"),
 });
 
-/** Approved institutions by type (optional areaId still supported). */
+/** Approved institutions - filter by type, area, district, board, search. */
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const typeParam = searchParams.get("type")?.trim().toUpperCase() || "";
     const areaId = searchParams.get("areaId")?.trim() || "";
+    const district = searchParams.get("district")?.trim() || "";
+    const board = searchParams.get("board")?.trim() || "";
+    const q = searchParams.get("q")?.trim() || "";
+    const rawLimit = Number(searchParams.get("limit") || "500");
+    const limit = Math.min(
+      Math.max(Number.isFinite(rawLimit) ? rawLimit : 500, 1),
+      2000,
+    );
 
     if (
       typeParam &&
@@ -45,27 +53,52 @@ export async function GET(request: Request) {
       );
     }
 
-    const schools = await prisma.school.findMany({
-      where: {
-        status: "APPROVED",
-        ...(typeParam
-          ? { type: typeParam as InstitutionType }
+    const where: Prisma.SchoolWhereInput = {
+      status: "APPROVED",
+      area: {
+        isActive: true,
+        ...(district
+          ? { district: { equals: district, mode: "insensitive" } }
           : {}),
-        ...(areaId ? { areaId } : {}),
-        area: { isActive: true },
       },
-      orderBy: [{ name: "asc" }, { area: { name: "asc" } }],
-      select: {
-        id: true,
-        name: true,
-        type: true,
-        board: true,
-        areaId: true,
-        area: { select: { id: true, name: true } },
-      },
-    });
+      ...(typeParam ? { type: typeParam as InstitutionType } : {}),
+      ...(areaId ? { areaId } : {}),
+      ...(board
+        ? { board: { equals: board, mode: "insensitive" } }
+        : {}),
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" } },
+              { externalCode: { contains: q, mode: "insensitive" } },
+              { address: { contains: q, mode: "insensitive" } },
+              { area: { name: { contains: q, mode: "insensitive" } } },
+            ],
+          }
+        : {}),
+    };
 
-    return NextResponse.json({ schools });
+    const [total, schools] = await Promise.all([
+      prisma.school.count({ where }),
+      prisma.school.findMany({
+        where,
+        orderBy: [{ name: "asc" }, { area: { name: "asc" } }],
+        take: limit,
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          board: true,
+          externalCode: true,
+          areaId: true,
+          area: {
+            select: { id: true, name: true, district: true, town: true },
+          },
+        },
+      }),
+    ]);
+
+    return NextResponse.json({ schools, total, limit });
   } catch (error) {
     console.error("List schools error:", error);
     return NextResponse.json(

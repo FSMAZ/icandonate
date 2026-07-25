@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { AreaSelect } from "@/components/AreaSchoolSelect";
 import { SiteShell } from "@/components/SiteShell";
 import { LISTING_CITY } from "@/lib/config";
 
@@ -23,7 +24,7 @@ const schema = z.object({
     .string()
     .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
   city: z.string().min(2, "Enter your city").max(80),
-  area: z.string().min(2, "Enter your area").max(120),
+  areaId: z.string().min(1, "Select your area"),
   address: z.string().max(200).optional(),
   hoursPerWeek: z.enum(["1-3", "4-6", "7-10", "10+"], {
     message: "Select weekly time",
@@ -45,6 +46,7 @@ export default function VolunteerPage() {
     register,
     handleSubmit,
     reset,
+    control,
     getValues,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
@@ -54,7 +56,7 @@ export default function VolunteerPage() {
       email: "",
       phone: "",
       city: LISTING_CITY,
-      area: "",
+      areaId: "",
       address: "",
       hoursPerWeek: undefined,
       mode: undefined,
@@ -89,7 +91,7 @@ export default function VolunteerPage() {
             email: me.email || fromSession.email,
             phone: nationalFromStored(me.phone || ""),
             city: LISTING_CITY,
-            area: me.primaryArea?.name || "",
+            areaId: me.primaryAreaId || me.primaryArea?.id || "",
             address: me.address || "",
             hoursPerWeek: getValues("hoursPerWeek"),
             mode: getValues("mode"),
@@ -138,7 +140,6 @@ export default function VolunteerPage() {
         return;
       }
       setDone(true);
-      // Keep profile fields after submit; clear volunteer-only answers.
       reset({
         ...data,
         hoursPerWeek: undefined,
@@ -252,17 +253,17 @@ export default function VolunteerPage() {
               )}
             </label>
 
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="label-text">Area</span>
-              <input
-                {...register("area")}
-                className="input"
-                placeholder="e.g. Gulshan, Malir Cantt"
-              />
-              {errors.area && (
-                <span className="error-text">{errors.area.message}</span>
+            <Controller
+              name="areaId"
+              control={control}
+              render={({ field }) => (
+                <AreaSelect
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={errors.areaId?.message}
+                />
               )}
-            </label>
+            />
           </div>
 
           <label className="flex flex-col gap-1.5 text-sm">

@@ -3040,5 +3040,3575 @@
     "district": "South",
     "town": "Saddar",
     "type": "Corridor"
+  },
+  {
+    "name": "Qayyumabad",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Bhittai Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Mehran Town",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Allahwala Town",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Chakra Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Darus Salam Society",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Lucknow Society",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulshan-e-Hali",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Christian Town",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Labour Square",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulshan-e-Millat",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Kashmir Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Noorani Basti",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Rahimabad",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Zia Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Hazrat Bilal Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Usman Town",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Pak Town",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Mansehra Colony",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "North Karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "Federal B Area",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "F.B. Area",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "PIB Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "PECHS",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Bin Qasim",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Town"
+  },
+  {
+    "name": "Green Town",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Soldier Bazar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Delhi Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Mahmoodabad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Malir Colony",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Malir Ext. Colony",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Sher Shah",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Bunglow No.c.32 Sector-11.b. Opp:noor Ul Islam Masjid North",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "R-50/2 Secondary 5-F New-karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "House# 4/1 Secondary 5-E New-karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "U.p.karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "Bazar Norht Karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "#n/a",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "Shadman Town",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "R-25 Sec# 02 North-karachi",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "Khawaja Ajmer Nagri",
+    "district": "Central",
+    "town": "New Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "C-16 Secondary 14-a Shadman Town",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "C-4 Secondary 14.a Shadman Town",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Norht Naizmabad",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "North Nazimaabd",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "(khando Goth)",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "North Nazimabd",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Hub Dam Colony",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Allama Rashid Turabi Road",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "C.69 Block H.allama Rashid Turabi Road North Nazimanad",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Kousar Niazi Colony",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Norht Nazimaabd",
+    "district": "Central",
+    "town": "North Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Rizvia Society Gulbahar No..2",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Gul Bahar",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Nazimaabd No.iii",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Usmania Colony Karachi",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Waheedabad Golimar",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Iii D-23/16 Naziabad No..03 Karachi",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Ali Basti Gulbahar",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "P.no.553 Ashrafabad. Firdous Colony",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Nazimaabd No..4",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulbahar No..62 Shed No.k.20 Golimar Karachi",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "1647-a Wheedabad Gulbahar.karachi",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Pl.no.12 Street No..28 Qureshi Colony Golimar.kar",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Nazimaabd No..2",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "19/14 Firdous Colony Karachi",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Waheedabad Gulbahar Karachi",
+    "district": "Central",
+    "town": "Nazimabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Ishaqabad",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Sir Shah Sulaiman Road",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "B-64 Ishaqabad Sir Suleman Road",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "F.c-area",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Reum Shopping Arcade F.c.area",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Sharafad F.b. Are",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Federal Capital Area",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Liaquat Abad",
+    "district": "Central",
+    "town": "Liaquatabad",
+    "type": "Locality"
+  },
+  {
+    "name": "Azizabad",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "Dastagir Society",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "788.c.bhangoria Town Azizabad",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "Dastageer",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "A-361 Block 9 Yasinabad F.b.araea",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "Opp.dehli College Hussainabad Karachi",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "Gilberg Karachi",
+    "district": "Central",
+    "town": "Gulberg",
+    "type": "Locality"
+  },
+  {
+    "name": "Clayton Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "K.d.a. Scheme No. 7",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "11 Hyderabad Colony Jail Road Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "24/e-1 Muhammad Ali Society",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Shabbirabad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Muhammad Ali Housing Society",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "58-maqboolabad Karachi-5",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Shanti Nagar",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Jail Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Bahadur Yar Ja",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "K.m.c.h.s",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Pir Elahi Bux Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Alamgir Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Rangoon Wala Hall",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Sirajud Daula Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Dhuraji Colony Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Block-7/8",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "K.d.a. Scheme No..1",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No..7 Bl.3 Jamaluddin Afgani Rd.sharafabad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Co-housing Society Alamgir Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "C-239 C.P Berar Society Bl 7-8 Dohraji Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "National Stadium Road Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Mujahid Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "D 33/a St No..4 Mujahid Colony.karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "P.no 10 P.b.s.t Bl.4-5 Scheme 7 Al Hilal Society",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Tipu Sultan Hall Banglore C. H. Society",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Majeed S.r.e.stadium Road Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Hanif S.r.e.karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Tin Hatti",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Baloch Para Old Sabzimandi Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Road No..15",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Bahadurabad Street-15",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Mujahid Colony Karachi. Ve H Soc",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Maqboolabad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "1064 Pir Bukhari Colony Old Sabzi Mundi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "St. No. 2 Dalmia Mujahid Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Majeed S.r.e.national Stadium Road Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Stadium Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "1064 Pir Bukhari Colony Old Sabzi Mondi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Sirajuddula Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Smpa-68 Of Baharabad Club",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Near National Cement Factory Shanti Nagar Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Modern Housing Society",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Block 'B' Adamjee Nagar",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Shaheed-e-millat Orad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Opp: Pns Rahat",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "K.d.a. Scheme A-1",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Sirajuddullah Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Hanif S.r.e. Karsaz",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "National Cement H.S",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Subzi Mandi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "National Cement Housing Society",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Al-hamra Shaheed-e-millat",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Near T.v. Station",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Adamji Nagar",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "69 Darul Aman Housing Society Shaheed-e-millat Rd",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Sabzi Mand",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Sharafabad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Al Shams Apartment Rashid Minhas Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Majeed Sre Stadium Rd.karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "130 Faran Society Dhoraji Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Sir Shah Muhammad Suleman Road",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Block-13-d/3 Gulsha-e-iqbal",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "P.i.b.civic Homes Block.13/e KDA Scheme No..24 Karachi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Al-hilal Society Opp. Askari Park Karachi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Gukshan-e-iqbal",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Sch-33",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Bl.37 Ayub Coth Superco Rd.karachi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Abulhasan",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Abbas Town",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot# 11-a Secondary 14-a Metrovill-3 Block-2",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No 11-a Sector 14-a Block-2 Meteroville Iii Karachi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Khi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "C-9 Old Ravian Socirty Main University Road Scheme-33",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Bunglow No-r.6.prem Villas Phase.2 Safora Chowrangi Karachi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "K.d.a Scheme 7",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Old Ravin's Housing Society Sheme 33 Karachi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Scheme No..33",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Abul Hassan Isphani Road",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulzar-e-hijri",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "R-136-143 Scout Colony Scheme No..33 Sec.14-a",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Rim Jhim Tower",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Zohra Nagar Near University",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Sachal Goth",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "161/a Sachal Goth Near Psir Lab.karachi",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "P.no.281-282 Sachal Goth Scheme .33 Gulshen-e-iqbal",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "R.82 Rehman Villas Sect.22 Gulzar-e-hijri Universityroad Kac",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "University Campus",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Ali Town Abul Hasan Isphani Road",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Super High Way",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Paradise Homes Sect.13-a Gulzar-e-hijri",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Mosimiat Stop",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Abul Hasan Isphani Road",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Phase-iv Ahsanabad Scheme-33",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulzar Hijri",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "26-d/1 University Road Al-halal Co.operative H Society",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "C-9 Old Ravian Society Main University Road Scheme-33",
+    "district": "East",
+    "town": "Gulshan",
+    "type": "Locality"
+  },
+  {
+    "name": "C-100 Bl-13 Gulistan E Jauher Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Vip Bl.phase Iii Haroon Royal City Block 17 Gulistan-e-johar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot # B-105 Block-3 Saadi Town Campus",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Old Area Air Port",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Air Port",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulistan-e-juhar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "A-115 Conglife Benglows Bl.17 Gulistan Jauher",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "A.123 Long Life Bungalows Gulistan-e-johar Karachi Har Karh",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "C-43 Block-15 Gulistan-e-jouhar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "C-71-72 Bl.13 Gulistan E Jauher Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "C-25 Bl.07 Gulistan E Jauher Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Safora Goth",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "St-21 Bl.16 Gulistan E Jauher Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulistan-e-johar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "A.7 Pioneer Cottage Sect.22 Scheem 33.university R",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Zafreen Centre Block 7 Near Safoora Chowk Gulistan-e-johar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Bhitaiabad",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "C-29 Block 13 Gulistan- E- Jauher Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "C-24 Block -15 Gulistan-e- Jouhar Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Goth Dhani Buksh (camp-ii) Behind Old Aiport",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulzar E Hijri Glob Centre Fl-1",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Block.a-1 City Villas Sector.38.a.scheme.33 Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "A-11 Poineer Cottages Near Rufi Shopping Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "A-11 Pioneer Cottages Near Mosmiyat University Road Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Saadabad Gulistan-e-johar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "E.15 Shaheed Z.a.bhutto Goth Near Supparco Head",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "A-39 Rehman Villas Main University Road Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Super Co-road",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Nishtar Road Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "B-180 Bl-12 Gulistan E Jauher Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "A-440 Bl.15 Gulistan E Jauher Karachi",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulistan-e-jouhar",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Jamia Ashraf Ul Madersa Sindh Baloch Co.operative H Society",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Bhittai-abad",
+    "district": "East",
+    "town": "Jauhar",
+    "type": "Locality"
+  },
+  {
+    "name": "Solider Bazar",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Jehangir Quarter West",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "5/925 Jm-1 Grumandar Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Nasra School",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Britto Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "52 Muslimabad Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Martin Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "J.m.3/466 Amil Colony No 2 Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Jehangir Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Mazar-e-quaid M.A Jinnah Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Business Record Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Campus",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Fatima Jinnah Colony Road 3",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Sewani Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Hyderabad Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "57/9 Shikarpur Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "New Town",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Khudadad Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Business Recorder Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Opp.farooqui Masjid Jamshed Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "H.no.214 Jahangeer Road West Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot# 665 Poona Wala Homes Fatima Jinnah Colony Ja",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Recorder Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Grumandar",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Martan Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Bada Bahi Nauroji Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Gromandir",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "562 Dadabhy Noraji Rd Muslimabad Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "9/1 Bahadur Yar Jung Rd.jamshed Rd.karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "435/3 Amit Colony Jamshed Rd Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Bihar Colony Jamshed Road No-3 Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "12-e Bl.6 Near Faisal Sweets Sharah E Faisal",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Sect No. 8/C S.m.c.h.s",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Jheel Park Karachi",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "S.m.c.h.s",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "5/2 Modern Housing Society Shaheed E Millat Road Karachi",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Fine Home Plot No.80/a",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Masoom Shah Colony Kala Pul",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "12-e Bl.6 Near Faisal Sweet's Shahrah E Faisal",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "S.s.1 S.m.c.h.s Karachi",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Sindhi Muslim Society",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Education Complex",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "S.m.c.h.society Karachi",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "P.no.13.e Muhammad Ali Society Ghazi Salahuddin Road",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Shahra-e-faisal",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "P.no.176 Street 7 D.m.c.h.s. Sirajuddullah Road",
+    "district": "East",
+    "town": "PECHS",
+    "type": "Locality"
+  },
+  {
+    "name": "Old Numaish",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Deport Lines",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Gtarden East",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Britto Raod Near Numaish",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "289 /1 Muhammad Ali Habib Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Nizami Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Jamma Masjid Jutline",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Aby Cinia Line",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "G.a.ground Off M.a.jinnah Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "H # 7-67/10 Jama Masjid Road Jut Land",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Headquarters Pakistan Coast Guard 59 Dept. Lines",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "J.m.birtto Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Depot Lines",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Behind Aisha Bawany School",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Jut Line",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Nishter Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "House No.26/2 Jut Line Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Jet Line",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "F-216/a Nishter Road Opp. City Towers Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Lasbela Hosue",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Data Tarrece Shoe Market Nishter Rd",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No. 80-a Fine House Umer Colony Behind Kishwar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "B.2/146 Jamia Masjid Jut Land Lines Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "J-M 1/163 Britto Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Jacob Line",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Behind Ayesha Bawani School",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Bizarta Lane",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "D-27 Block-1 K.a.e.c.h.s Society Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "K.a.e.c.h. Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "K.a.e.c.h.s",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "513 Lucky Afridi Road",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Azam Town",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Amnzoor Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "A.253-254 Street No..4 St.a.akhtar Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Street No..2 Akhtar Colony Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "28/c Mahamoodabad.6",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "100 Feet Rd Azam Town Mahmodabad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Chinaser Village",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Chenessar Goth",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "11-a.street No..9 Sector-e Akhtar Colony Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Jamsheed Town",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Azamtown",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Chanassar Village",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "5-9 Plot No X-137 Azam Town",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "P-14-15 St.defence View",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "H-247/d/14 Akhtar Colony Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Mahmood Abad",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Chanasar Village",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "C.313 Street.12 Akhtar Colony",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "K.a.c.h.s",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "A 4/253-254 Akhtar Colony Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Phase Ii D.h.a. Karachi",
+    "district": "East",
+    "town": "Jamshed",
+    "type": "Locality"
+  },
+  {
+    "name": "Azeem Pura 1443",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Locality"
+  },
+  {
+    "name": "Drigh Cantt Bazar",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Locality"
+  },
+  {
+    "name": "Golden T",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Locality"
+  },
+  {
+    "name": "Block No K-1 Rehmanabad Dirgh Road Karachi",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Locality"
+  },
+  {
+    "name": "New Iqbalabad Drigh Rd Cantt",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Locality"
+  },
+  {
+    "name": "Khosa Village Airport",
+    "district": "Korangi",
+    "town": "Shah Faisal",
+    "type": "Locality"
+  },
+  {
+    "name": "Airport And Jinnah Avenue Campus 2/12 Airport Karachi",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Star Gate Air Port",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Golden Town Wireless Gate",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Wireless Gate",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulfishan Society",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Dehli Punjab Sodagran Co.operative H Society Millat Tw",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Millat Town",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Pia Staff Colony Airport",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Asifabad",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Chotta Gate Airport",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Sultan Rafi",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Jaffar Tayyar Society",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Amlir Externsion Colony",
+    "district": "Malir",
+    "town": "Malir",
+    "type": "Locality"
+  },
+  {
+    "name": "Kausar Town",
+    "district": "Malir",
+    "town": "Model Colony",
+    "type": "Locality"
+  },
+  {
+    "name": "2/67 Hashim Raza Road.karachi",
+    "district": "Malir",
+    "town": "Model Colony",
+    "type": "Locality"
+  },
+  {
+    "name": "Saleh Muhammad Goth",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulistan Society Quaidabad Karachi",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Ph 2",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Pipri",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Ghaghar Village Karachi East",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Afridi Colony Khuldabad Qaidabad Karachi",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Qasim Town Cattle Colony",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Main Commercial Market-2 Gulshah-e-hadeed Ph-ii",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Steel Town Pak Steel",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Jumma Himayuti Goth Opp Pmt Colony Cattle Colony",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Khuldabad Qaidabad",
+    "district": "Malir",
+    "town": "Bin Qasim",
+    "type": "Locality"
+  },
+  {
+    "name": "Sector-i",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Locality"
+  },
+  {
+    "name": "Majeed Colony",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Locality"
+  },
+  {
+    "name": "C-271 New Muzaffarabad",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Locality"
+  },
+  {
+    "name": "Ali Muhammad Borhi Goth",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Locality"
+  },
+  {
+    "name": "Future Colony",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Locality"
+  },
+  {
+    "name": "36-b Landh1 Karachi",
+    "district": "Korangi",
+    "town": "Landhi",
+    "type": "Locality"
+  },
+  {
+    "name": "P&T Society",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Daras-ul-salam Society Karachi",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Street No 01 Sector No 33 A Koangi No-2 Karach",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "D-426 Lucknaow Society",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "K.d.a Employees Society",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Seminary K-401 Area 36-a K.area Kornagi-5",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Muhammad Ali Goth Koranghi 2-1/2",
+    "district": "Korangi",
+    "town": "Korangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Kaka Street Nishter Road Karachi",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Farer Road Shahra-e-liaquat",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Campus B Iqbal Shaheed Sj Road Karachi",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Dehli Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Fatima Jinnah Road",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Ahmed Raza Khan Rd.hijrat Colony Karachi",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Khayab-e-jami",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Khayaban-e-jami Road",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Shireen Jinnah Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Sabir S.r.e.near P.n.shifa Hospital Karachi Ship",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Frere Town",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Aiwan-e-sadar Road",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Behind Holidy Inn",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Sharah E Liaquat",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Scheme No. Kehkashan",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Danish Center Dehli Colony-3",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Punjab Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "9.C 16th Commercial Street Phase-ii Ext D.h.a",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Karachi Cantt",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Railway Hump Yard Near P.i.d.c",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Lane Kh-e-badar D.h.a. Phase Vii",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Kala Pul Karachi Cantt",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "977 Bezarta Line",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "President House",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Near P.n. Shifa",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Shirn Jinnah Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "P & T Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Shirin Jinnah Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Mechneil Road",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "P.n.s. Shifa Pak. Jamhoria Colony",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Fere Town Near Frere Police Station",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "(jamshaid Ahmed Khan) Hijrat Colony P.i.d. Karachi",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Gizri Road",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Defence View Phase-ii",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Upper Gizri",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "D.h. Society Phase-v",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Khayeban-e-jami Road",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Umer Farooque Town Rafeeque Shaheed Rd Kalapul",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Deffence View Phase-2",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "D.h.s. Phase",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Sheet Upper Gizri Karachi",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Khardar",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Defence",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Shoe Marke",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Street No..2 P.no.267.a.upper Gizri",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Les 1-picture Road Lea Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Commissariat Lines Dali Khata",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Raja Mansion",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Aamir Square Opp. Tuha Masjid Moosaji Street Ramswami",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Yakub Khan Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Karadar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "R.B 6/24 Rawra House Gari Khata Aram Bagh Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Siddiq Wahab Roa",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Islam Pura Nishter Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Rehmatullah Street.karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Ramsawami",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Lr-9/16 Lawrence Quarter Siddiq Wahab Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Ziauddin Ahmed Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Shahrah-e-liaquat",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Haqani Chowk",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Bata Street",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "2Nd Floor Noor Manzil Kutchahry Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Campbell Street",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Randle Road Near Ankle Saria Hospital",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Arcade Ramswami",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Opp: City Court",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Ist Floor Cutchi Memon Jamat Khana Building Bhimpura Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Bhimpura",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Gazdarabad",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Data Terrace She Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Methadar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Marie Weather Tower",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Jodia Bazar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Campus Nishter Road Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Hospital Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Usmanabad",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Burns Road Near Jamia Cloth",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Yaqoob Khan Rd. Al.basit Appat.opp.eidgha Police Station",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Robson Road Urdu Bazar",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Arambagh Haqani Chowk",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Baba-e-urdu Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Saeed Manzil M.a. Jinnah Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Hoti Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Opp: Risala Police Station",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Ghazi Nagar Shoe Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Jublee Cinema Burnes Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Frere Road",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Boulton Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Shahr-e-liaquat",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Hassan Lashkari Villege Shoe Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Sawami Narayan Building Paper Market",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Commissareat Line Doli Khata Karachi",
+    "district": "South",
+    "town": "Saddar",
+    "type": "Locality"
+  },
+  {
+    "name": "Bihar Colony",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Srigolane",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Gulistan Colony",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Nawabad",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Moosa Lane",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Kamran Mansion Moosa Lane No..7",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Shah Latif Bhattai Hall Moosalane",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Mewa Shah Road",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Behar Colony",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Taj Masjid Agra Taj Colony",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No..428 Nawalane Street No-16 Mehrab Khan Essa Khan Road",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Nanakwaara",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot# 85 Sheet# 13 Sharif Manzil D.d. Chaury Road Karachi",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "New Machi Miani Road",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Scheme 42",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Market Road I Bihar",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Allama Iqbal Colony.bakra Piri Layari",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "St-17 Gul Mohd Lane Tannary Road Karachi",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "House# K-13-105 53/11-12 Gulistan Colony Karachi",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Gul Muhammad Lane Tennery Road",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Khaddah Market",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Gul Muhamamd Lane Jodia Bazar",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Karachi. (old Code G-29/54)",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Jawed Bahria Maripur Campus",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "\"I\" Road",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Ly-12/47 Lea Market Karachi",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Hawksbay (javaid Bahria)",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "St-17 Gul Mohd Lane Tannari Road Karachi",
+    "district": "South",
+    "town": "Lyari",
+    "type": "Locality"
+  },
+  {
+    "name": "Abdullah Rakila Campus Machhar Colony Near Bukhri Masjid Uc5",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Masroor .east Marripur Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No 124 Near Kareem Centre Hussain Bux Road Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Sultanabad",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Falak Noor Masjid",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Musharaf Colony Hawksbay",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Gul Bai Maripur Road",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No.23-24 Street S.R Sector.4. Naval Colony Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Intellegence Colony M.t.khan Road Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Mauripur Grace Colony",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Hawks Bay",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Fakir Muhammad Goth Hawksbay Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Karachi Cambridge College",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Muhammadi Colony",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "G-sikandar Umar Faooq Road",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "K-s-88 Hawksbay Road Near Traffic Section Mauripur Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "House No-5.charnal Road Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Mubarak Village",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No-28-29 Grax Mauripur Hawksbay Road Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Keamri",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Dira",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "P.a.f. Base Masroor",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Sands Pit Road Karachi",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Maikatachi Road",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "P-669 Thandi Sarac Dilfullabad Opp:jan-e-bahria Housing Soce",
+    "district": "Keamari",
+    "town": "Keamari",
+    "type": "Locality"
+  },
+  {
+    "name": "Haroon Bahria Society",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "K.m. Abdur-rab Campus",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Haroon Bahria Hub River Road",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot# 9&10 Street # 13/a Secondary 5-G Saeedabad B",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "1727/675 Street No..2 Turk Colony Karachi",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Jaddah Colony Near Jaddah Masjid Gu",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Ittehad Town Khyber Chowk.karachi",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Mouch Village Hub River Road",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Naiabadi",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Hub River Road Karachi No..1",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Lasi Para",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot # 614 Street # 3 Bukhari Muhalla Itehad Town",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "I-E 34/1 Muslim Mouhalla Near Aqsa Masjid Rasheeda",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot# 100/10 100/20 Secondary # 5-G Saeedabad Bald",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Ittehad Town",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Zulekha Bai Mukati (campus-1) Ittehad Town Khyber",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot# 12 Sec-1 H B C H S Hub River Road Naval Colo",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No.28-30. Sector A/s/ Shahrah-e- Waqas Near R",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot No E-560 Sparco Rd Mouch Goth Karachi",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Summar Goth Iii A/N",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Commissariat Line",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "Balida Town",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "H.b.c.h.s. Hub River Road",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "H.b.c.h.s. Hab River",
+    "district": "West",
+    "town": "Baldia",
+    "type": "Locality"
+  },
+  {
+    "name": "H-1 Pak Modern Colony Kar",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Pathan Colony",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Qusba Colony",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Noorani Eid Gah",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "S.i.t.e",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Old Golimar Rexer Lines",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Qasba Township",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "P.no.d.207 Frontier Colony S.i.t.e.karachi",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Street No. 3",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Old Golimar Rexer Line Karachi",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Haji Abdul Ghafoor Village Old Golimar",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Maghopir",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "8/28 Qasba Colony Karachi",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Pak Colony S.i.t.e.karachi",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Amnghopir Road",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Mangopir Road",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Sultanabad Sector 1. Manghpir",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "K.90 Qasba Colony S.i.t.e.town",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Qasba Town Ship",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Bukhari Colony Banaras Chowk",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "H-1 Pak Modern Colony Mauripure Road Karachi",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "359-qadimi Muhallo Road Golimar Karachi",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Aligarh Commercial Area",
+    "district": "West",
+    "town": "SITE",
+    "type": "Locality"
+  },
+  {
+    "name": "Shah Waliullah Nagar Sector 11 1/2",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Organi Town",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "P.no.189 Sheet No Iv Shah Waliullah Nagar Sector 111/2 Orani",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Street No 92 Ghaziabad Sector",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Organi Colony 10",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Block N Shah Waliullah Nagar",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Mansoor Nagar Sec.11-1/2",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "House No. 739 Nisahan E Haider Aziz Nagar Secondary 11 1/2",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Afridi Colony",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Ghaziabad O",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Al Akba Masjid Sha",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Ghousia Colony",
+    "district": "West",
+    "town": "Orangi",
+    "type": "Locality"
+  },
+  {
+    "name": "Taiser Town Gadap",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "184 Near Govt Degree College Murad M",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Murad Memon Goth Near Govt. Deg",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Haji Zakria Goth Toll Plaza Super Highway Karachi",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Rangers Complex Toll Plaza Super Highway Karachi",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Ahsanabad",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Sarjani Town",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "118 Haji Zakir Goth Gadap",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Sain Rakhio Jokhio Gadap Village",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Yousuf Sahib Khan Goth UC No:04 Gadap Town Kar",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Darsano Channo",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Yousuf Goth",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Marmar",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Near Ibrahim Eye Hospital",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "B-367 Sector -5 Scheme -33 Ahsanabad Society Karachi",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Konkar Village Gadap Road",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "To 178 Yousuf Sahib Khan Goth 3",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Songal",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Pathan Ever Village Maidan",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Pathan Goth Maidan",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Plot 560 Dost Muhammad Janjhar Goth Near Sabzimand",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "30 Ahsanabad Karachi",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Konkar Vilalge Gadap Road",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Abdullah Gabol Goth",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Murad Memon (memon Goth)",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "(l.e.r.p) Taiser T",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Kathor Dis",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Sector 36-a/4 Taiser Town Gadap Karachi",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Shahrah-e-madinatul Hikmat",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Sector 7/D Fayyazabad",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "C-m-1 Sector 1-a-6 Pioneer Home Suhrab Goth.kar",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Sector-5 Ahsanabad Scheme No. 33",
+    "district": "West",
+    "town": "Surjani",
+    "type": "Locality"
+  },
+  {
+    "name": "Aslam Road Ranchiore Line",
+    "district": "Central",
+    "town": "Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "Karachi",
+    "district": "Central",
+    "town": "Karachi",
+    "type": "Locality"
+  },
+  {
+    "name": "Hussainabad No. 1",
+    "district": "Central",
+    "town": "Karachi",
+    "type": "Locality"
   }
 ]

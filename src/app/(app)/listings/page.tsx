@@ -69,9 +69,12 @@ function meetupLabel(value: string) {
 }
 
 const emptyFilters: Filters = {
+  district: "",
+  areaId: "",
   institutionType: "",
   schoolId: "",
   grade: "",
+  schoolQ: "",
   price: "",
 };
 
@@ -95,6 +98,8 @@ function ListingsPageInner() {
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
+    if (filters.district) params.set("district", filters.district);
+    if (filters.areaId) params.set("areaId", filters.areaId);
     if (filters.institutionType) {
       params.set("institutionType", filters.institutionType);
     }

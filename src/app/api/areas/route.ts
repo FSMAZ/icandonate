@@ -3,21 +3,59 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-/** Active areas only - for cascading dropdowns. */
-export async function GET() {
+/** Active areas - optional district / q filters for cascading dropdowns. */
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const district = searchParams.get("district")?.trim() || "";
+    const q = searchParams.get("q")?.trim() || "";
+    const withCounts = searchParams.get("withCounts") === "1";
+
     const areas = await prisma.area.findMany({
-      where: { isActive: true },
-      orderBy: { name: "asc" },
+      where: {
+        isActive: true,
+        ...(district
+          ? { district: { equals: district, mode: "insensitive" } }
+          : {}),
+        ...(q
+          ? {
+              OR: [
+                { name: { contains: q, mode: "insensitive" } },
+                { town: { contains: q, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ district: "asc" }, { name: "asc" }],
       select: {
         id: true,
         name: true,
         district: true,
         town: true,
         type: true,
+        ...(withCounts
+          ? {
+              _count: {
+                select: {
+                  schools: { where: { status: "APPROVED" } },
+                },
+              },
+            }
+          : {}),
       },
     });
-    return NextResponse.json({ areas });
+
+    const districts = await prisma.area.findMany({
+      where: { isActive: true },
+      distinct: ["district"],
+      orderBy: { district: "asc" },
+      select: { district: true },
+    });
+
+    return NextResponse.json({
+      areas,
+      districts: districts.map((d) => d.district),
+    });
   } catch (error) {
     console.error("List areas error:", error);
     return NextResponse.json(

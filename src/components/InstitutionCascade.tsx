@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   INSTITUTION_TYPES,
   LISTING_CITY,
@@ -14,34 +14,39 @@ export type InstitutionOption = {
   id: string;
   name: string;
   type: string;
+  board: string | null;
+  externalCode?: string | null;
   areaId: string;
-  area: { id: string; name: string };
+  area: { id: string; name: string; district?: string };
 };
 
 export type InstitutionFilterValue = {
+  district: string;
+  areaId: string;
   institutionType: InstitutionTypeValue | "";
   schoolId: string;
   grade: string;
+  schoolQ: string;
 };
 
 type Area = {
   id: string;
   name: string;
   district: string;
+  _count?: { schools: number };
 };
 
 type Props = {
   mode: "filter" | "form";
   value: InstitutionFilterValue;
   onChange: (next: InstitutionFilterValue) => void;
-  /** Extra errors for form mode */
   errors?: {
     institutionType?: string;
     schoolId?: string;
     grade?: string;
+    areaId?: string;
   };
   disabled?: boolean;
-  /** Include price filter slot externally - this component only handles place cascade */
   showAddInstitution?: boolean;
 };
 
@@ -54,9 +59,12 @@ export function InstitutionCascade({
   showAddInstitution = true,
 }: Props) {
   const [institutions, setInstitutions] = useState<InstitutionOption[]>([]);
+  const [totalSchools, setTotalSchools] = useState(0);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [districts, setDistricts] = useState<string[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
+  const [areasLoading, setAreasLoading] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [addAreaId, setAddAreaId] = useState("");
   const [addName, setAddName] = useState("");
@@ -64,73 +72,148 @@ export function InstitutionCascade({
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState("");
   const [addError, setAddError] = useState("");
+  const [searchInput, setSearchInput] = useState(value.schoolQ || "");
 
   const isOther = value.institutionType === "OTHER";
   const isSchool = value.institutionType === "SCHOOL";
   const needsInstitution =
-    value.institutionType && value.institutionType !== "OTHER";
-
-  const loadInstitutions = useCallback(async (type: string) => {
-    if (!type || type === "OTHER") {
-      setInstitutions([]);
-      return;
-    }
-    setLoading(true);
-    setLoadError("");
-    try {
-      const res = await fetch(
-        `/api/schools?type=${encodeURIComponent(type)}`,
-        { cache: "no-store" },
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Failed to load");
-      setInstitutions(json.schools ?? []);
-    } catch (e) {
-      setLoadError(e instanceof Error ? e.message : "Failed to load");
-      setInstitutions([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    Boolean(value.institutionType) && value.institutionType !== "OTHER";
 
   useEffect(() => {
-    loadInstitutions(value.institutionType);
-  }, [value.institutionType, loadInstitutions]);
+    setSearchInput(value.schoolQ || "");
+  }, [value.schoolQ]);
 
   useEffect(() => {
-    if (!showAddInstitution || mode !== "form") return;
+    const t = setTimeout(() => {
+      if (searchInput !== value.schoolQ) {
+        onChange({ ...value, schoolQ: searchInput, schoolId: "" });
+      }
+    }, 280);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput]);
+
+  useEffect(() => {
     let cancelled = false;
-    async function loadAreas() {
+    async function loadMeta() {
       try {
         const res = await fetch("/api/areas", { cache: "no-store" });
         const json = await res.json();
-        if (!cancelled && res.ok) setAreas(json.areas ?? []);
+        if (!cancelled && res.ok) {
+          setDistricts(json.districts ?? []);
+        }
       } catch {
         // ignore
+      }
+    }
+    loadMeta();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadAreas() {
+      setAreasLoading(true);
+      try {
+        const params = new URLSearchParams({ withCounts: "1" });
+        if (value.district) params.set("district", value.district);
+        const res = await fetch(`/api/areas?${params}`, { cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled && res.ok) setAreas(json.areas ?? []);
+      } catch {
+        if (!cancelled) setAreas([]);
+      } finally {
+        if (!cancelled) setAreasLoading(false);
       }
     }
     loadAreas();
     return () => {
       cancelled = true;
     };
-  }, [showAddInstitution, mode]);
+  }, [value.district]);
+
+  const loadInstitutions = useCallback(async () => {
+    if (!needsInstitution || !value.institutionType) {
+      setInstitutions([]);
+      setTotalSchools(0);
+      return;
+    }
+    setLoading(true);
+    setLoadError("");
+    try {
+      const params = new URLSearchParams({
+        type: value.institutionType,
+        limit: "2000",
+      });
+      if (value.areaId) params.set("areaId", value.areaId);
+      if (value.district) params.set("district", value.district);
+      if (value.schoolQ.trim()) params.set("q", value.schoolQ.trim());
+      const res = await fetch(`/api/schools?${params}`, { cache: "no-store" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to load");
+      setInstitutions(json.schools ?? []);
+      setTotalSchools(json.total ?? 0);
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : "Failed to load");
+      setInstitutions([]);
+      setTotalSchools(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [
+    needsInstitution,
+    value.institutionType,
+    value.areaId,
+    value.district,
+    value.schoolQ,
+  ]);
+
+  useEffect(() => {
+    void loadInstitutions();
+  }, [loadInstitutions]);
+
+  const areasForAdd = useMemo(() => {
+    if (!value.district) return areas;
+    return areas.filter(
+      (a) => a.district.toLowerCase() === value.district.toLowerCase(),
+    );
+  }, [areas, value.district]);
+
+  function patch(partial: Partial<InstitutionFilterValue>) {
+    onChange({ ...value, ...partial });
+  }
+
+  function setDistrict(district: string) {
+    onChange({
+      ...value,
+      district,
+      areaId: "",
+      schoolId: "",
+    });
+    setShowAdd(false);
+  }
+
+  function setAreaId(areaId: string) {
+    onChange({
+      ...value,
+      areaId,
+      schoolId: "",
+    });
+  }
 
   function setType(institutionType: InstitutionTypeValue | "") {
     onChange({
+      ...value,
       institutionType,
       schoolId: "",
       grade: "",
+      schoolQ: "",
     });
+    setSearchInput("");
     setShowAdd(false);
     setToast("");
-  }
-
-  function setSchoolId(schoolId: string) {
-    onChange({ ...value, schoolId });
-  }
-
-  function setGrade(grade: string) {
-    onChange({ ...value, grade });
   }
 
   async function submitInstitution(e: React.FormEvent) {
@@ -144,7 +227,7 @@ export function InstitutionCascade({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          areaId: addAreaId,
+          areaId: addAreaId || value.areaId,
           name: addName,
           board: addBoard || null,
           type: value.institutionType,
@@ -179,7 +262,56 @@ export function InstitutionCascade({
     <div className="contents">
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="label-text">City</span>
-        <input className="input bg-sand/50" value={LISTING_CITY} disabled readOnly />
+        <input
+          className="input bg-sand/50"
+          value={LISTING_CITY}
+          disabled
+          readOnly
+        />
+      </label>
+
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="label-text">District</span>
+        <select
+          className="input"
+          value={value.district}
+          disabled={disabled}
+          onChange={(e) => setDistrict(e.target.value)}
+        >
+          <option value="">{anyLabel ? "All districts" : "Select district"}</option>
+          {districts.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="label-text">Area</span>
+        <select
+          className="input"
+          value={value.areaId}
+          disabled={disabled || areasLoading}
+          onChange={(e) => setAreaId(e.target.value)}
+        >
+          <option value="">
+            {areasLoading
+              ? "Loading areas…"
+              : anyLabel
+                ? "All areas"
+                : "Select area"}
+          </option>
+          {areas.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+              {a._count?.schools != null ? ` (${a._count.schools})` : ""}
+            </option>
+          ))}
+        </select>
+        {errors?.areaId && (
+          <span className="error-text">{errors.areaId}</span>
+        )}
       </label>
 
       <label className="flex flex-col gap-1.5 text-sm">
@@ -207,7 +339,18 @@ export function InstitutionCascade({
       </label>
 
       {needsInstitution && (
-        <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
+        <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-2">
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Search school</span>
+            <input
+              className="input"
+              value={searchInput}
+              disabled={disabled}
+              placeholder="Name, code, or locality…"
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </label>
+
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">
               {value.institutionType === "SCHOOL"
@@ -217,12 +360,21 @@ export function InstitutionCascade({
                   : value.institutionType === "UNIVERSITY"
                     ? "University"
                     : "Institute"}
+              {totalSchools > 0 ? (
+                <span className="ml-1 font-normal text-ink-muted">
+                  ({totalSchools}
+                  {institutions.length < totalSchools
+                    ? `, showing ${institutions.length}`
+                    : ""}
+                  )
+                </span>
+              ) : null}
             </span>
             <select
               className="input"
               value={value.schoolId}
               disabled={disabled || loading}
-              onChange={(e) => setSchoolId(e.target.value)}
+              onChange={(e) => patch({ schoolId: e.target.value })}
             >
               <option value="">
                 {loading
@@ -234,12 +386,18 @@ export function InstitutionCascade({
               {institutions.map((s) => (
                 <option key={s.id} value={s.id}>
                   {institutionLabel(s.name, s.area.name)}
+                  {s.externalCode ? ` · ${s.externalCode}` : ""}
                 </option>
               ))}
             </select>
             {(errors?.schoolId || loadError) && (
               <span className="error-text">
                 {errors?.schoolId || loadError}
+              </span>
+            )}
+            {!loading && needsInstitution && totalSchools === 0 && (
+              <span className="text-xs text-ink-muted">
+                No matches - try another area or clear search.
               </span>
             )}
           </label>
@@ -250,7 +408,10 @@ export function InstitutionCascade({
                 <button
                   type="button"
                   className="text-sm font-semibold text-wall underline-offset-2 hover:underline"
-                  onClick={() => setShowAdd(true)}
+                  onClick={() => {
+                    setShowAdd(true);
+                    setAddAreaId(value.areaId);
+                  }}
                 >
                   Can&apos;t find yours? Add it
                 </button>
@@ -269,7 +430,7 @@ export function InstitutionCascade({
                     required
                   >
                     <option value="">Area</option>
-                    {areas.map((a) => (
+                    {(areasForAdd.length ? areasForAdd : areas).map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name} ({a.district})
                       </option>
@@ -334,7 +495,7 @@ export function InstitutionCascade({
             className="input"
             value={value.grade}
             disabled={disabled}
-            onChange={(e) => setGrade(e.target.value)}
+            onChange={(e) => patch({ grade: e.target.value })}
           >
             <option value="">
               {anyLabel ? "All classes" : "Select class"}

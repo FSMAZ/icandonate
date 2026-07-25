@@ -47,6 +47,7 @@ model User {
   schoolRequests     SchoolRequest[]
   submittedSchools   School[]  @relation("SchoolSubmitter")
   reviewedSchools    School[]  @relation("SchoolReviewer")
+  volunteerInterests VolunteerInterest[]
 
   @@index([emailVerifyToken])
   @@index([deletedAt])
@@ -63,6 +64,7 @@ model Area {
   createdAt DateTime @default(now())
   schools   School[]
   users     User[]   @relation("UserPrimaryArea")
+  volunteerInterests VolunteerInterest[]
 
   @@unique([name, district, town])
   @@index([isActive, name])
@@ -73,6 +75,9 @@ model School {
   name          String
   type          InstitutionType @default(SCHOOL)
   board         String?
+  /// External registry code (e.g. BSEK B26127) - unique when set
+  externalCode  String?
+  address       String          @default("")
   areaId        String
   area          Area            @relation(fields: [areaId], references: [id])
   status        SchoolStatus    @default(PENDING)
@@ -85,10 +90,12 @@ model School {
   updatedAt     DateTime        @updatedAt
   listings      Listing[]
 
+  @@unique([externalCode])
   @@index([areaId, status])
   @@index([type, status])
   @@index([status, createdAt])
   @@index([submittedById, createdAt])
+  @@index([name])
 }
 
 model Listing {
@@ -168,4 +175,28 @@ model SchoolRequest {
 
   @@index([status, createdAt])
   @@index([userId])
+}
+
+model VolunteerInterest {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  name         String
+  email        String
+  phone        String
+  city         String
+  areaId       String?
+  area         Area?    @relation(fields: [areaId], references: [id])
+  areaName     String   @default("")
+  address      String   @default("")
+  hoursPerWeek String
+  mode         String
+  notes        String   @default("")
+  status       String   @default("new") // new | contacted | archived
+  createdAt    DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([email, createdAt])
+  @@index([userId])
+  @@index([areaId])
 }

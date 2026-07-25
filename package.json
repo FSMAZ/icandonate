@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
-    "db:seed": "npx tsx prisma/seed.ts"
+    "db:seed": "npx tsx prisma/seed.ts",
+    "db:seed-schools": "npx tsx prisma/seed.ts",
+    "db:build-bsek": "python scripts/build-bsek-schools.py",
+    "db:build-schools": "python scripts/build-all-schools.py"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

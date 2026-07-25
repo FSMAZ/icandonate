@@ -155,6 +155,14 @@ export default function AdminSchoolsPage() {
       <p className="mt-2 text-sm text-ink-muted">
         {total} pending · page {page} of {totalPages}
       </p>
+      <div className="mt-3 flex flex-wrap gap-2 text-sm">
+        <Link
+          href="/admin/volunteers"
+          className="text-moss underline-offset-2 hover:underline"
+        >
+          Volunteer interest
+        </Link>
+      </div>
 
       {error && (
         <p className="mt-4 error-text" role="alert">
