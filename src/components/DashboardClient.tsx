@@ -291,7 +291,7 @@ export function DashboardClient({
             {listings.length === 0 ? (
               <div className="panel">
                 <p className="muted">
-                  Abhi koi listing nahi.{" "}
+                  No listings yet.{" "}
                   <Link
                     href="/books"
                     className="font-semibold text-wall underline"
@@ -525,7 +525,8 @@ export function DashboardClient({
             </p>
             {people.length === 0 ? (
               <p className="mt-3 muted">
-                Jab koi Contact ya Message karega, yahan detail dikhegi.
+                When someone contacts or messages you, their details will show
+                up here.
               </p>
             ) : (
               <ul className="mt-4 flex flex-col gap-3">
