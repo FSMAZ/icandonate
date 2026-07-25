@@ -42,14 +42,12 @@ async function main() {
   }
 
   const rejectIds: string[] = [];
-  const primaryIds = new Set<string>();
   let mergedGroups = 0;
 
-  for (const list of groups.values()) {
+  for (const list of Array.from(groups.values())) {
     if (list.length < 2) continue;
     mergedGroups += 1;
     const primary = pickPrimaryCampus(list);
-    primaryIds.add(primary.id);
     const clean = stripGenderSuffix(primary.name);
     if (clean !== primary.name) {
       await prisma.school.update({
@@ -74,7 +72,7 @@ async function main() {
     console.log(`reassigning ${listed.length} listings…`);
     // Build dup → primary map
     const primaryByDup = new Map<string, string>();
-    for (const list of groups.values()) {
+    for (const list of Array.from(groups.values())) {
       if (list.length < 2) continue;
       const primary = pickPrimaryCampus(list);
       for (const dup of list) {

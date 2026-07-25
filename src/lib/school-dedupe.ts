@@ -52,7 +52,7 @@ export function dedupeCampusSchools<T extends Coded>(schools: T[]): T[] {
   }
 
   const out: T[] = [];
-  for (const list of groups.values()) {
+  for (const list of Array.from(groups.values())) {
     const primary = pickPrimaryCampus(list);
     out.push({
       ...primary,
