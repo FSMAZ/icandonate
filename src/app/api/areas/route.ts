@@ -3,18 +3,24 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-/** Active areas - optional district / q filters for cascading dropdowns. */
+/** Active areas - optional town / q filters for cascading dropdowns. */
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const town = searchParams.get("town")?.trim() || "";
     const district = searchParams.get("district")?.trim() || "";
     const q = searchParams.get("q")?.trim() || "";
     const withCounts = searchParams.get("withCounts") === "1";
     const withSchools = searchParams.get("withSchools") === "1";
 
+    const schoolFilter = withSchools
+      ? { schools: { some: { status: "APPROVED" as const } } }
+      : {};
+
     const areas = await prisma.area.findMany({
       where: {
         isActive: true,
+        ...(town ? { town: { equals: town, mode: "insensitive" } } : {}),
         ...(district
           ? { district: { equals: district, mode: "insensitive" } }
           : {}),
@@ -26,11 +32,9 @@ export async function GET(request: Request) {
               ],
             }
           : {}),
-        ...(withSchools
-          ? { schools: { some: { status: "APPROVED" } } }
-          : {}),
+        ...schoolFilter,
       },
-      orderBy: [{ district: "asc" }, { name: "asc" }],
+      orderBy: [{ town: "asc" }, { name: "asc" }],
       select: {
         id: true,
         name: true,
@@ -49,8 +53,18 @@ export async function GET(request: Request) {
       },
     });
 
-    const districts = await prisma.area.findMany({
-      where: { isActive: true },
+    const townRows = await prisma.area.findMany({
+      where: {
+        isActive: true,
+        ...schoolFilter,
+      },
+      distinct: ["town"],
+      orderBy: { town: "asc" },
+      select: { town: true },
+    });
+
+    const districtRows = await prisma.area.findMany({
+      where: { isActive: true, ...schoolFilter },
       distinct: ["district"],
       orderBy: { district: "asc" },
       select: { district: true },
@@ -58,7 +72,10 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       areas,
-      districts: districts.map((d) => d.district),
+      /** Familiar places: Korangi, Landhi, Gulshan, Orangi… */
+      towns: townRows.map((t) => t.town).filter(Boolean),
+      /** Legacy admin districts (East/West/…) — prefer `towns` in UI */
+      districts: districtRows.map((d) => d.district),
     });
   } catch (error) {
     console.error("List areas error:", error);

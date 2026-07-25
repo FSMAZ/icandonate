@@ -119,6 +119,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const schoolId = searchParams.get("schoolId")?.trim() || "";
     const areaId = searchParams.get("areaId")?.trim() || "";
+    const town = searchParams.get("town")?.trim() || "";
     const district = searchParams.get("district")?.trim() || "";
     const institutionType =
       searchParams.get("institutionType")?.trim().toUpperCase() || "";
@@ -171,14 +172,24 @@ export async function GET(request: Request) {
 
     if (schoolId) {
       where.schoolId = schoolId;
-    } else if (areaId || district) {
+    } else if (areaId || town || district) {
       and.push({
         schoolRef: {
           ...(areaId ? { areaId } : {}),
-          ...(district
+          ...((town || district)
             ? {
                 area: {
-                  district: { equals: district, mode: "insensitive" },
+                  ...(town
+                    ? { town: { equals: town, mode: "insensitive" as const } }
+                    : {}),
+                  ...(district
+                    ? {
+                        district: {
+                          equals: district,
+                          mode: "insensitive" as const,
+                        },
+                      }
+                    : {}),
                 },
               }
             : {}),

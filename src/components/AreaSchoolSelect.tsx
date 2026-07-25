@@ -71,7 +71,7 @@ export function AreaSelect({
         </option>
         {areas.map((a) => (
           <option key={a.id} value={a.id}>
-            {a.name} ({a.district})
+            {a.name} ({a.town || a.district})
           </option>
         ))}
       </select>

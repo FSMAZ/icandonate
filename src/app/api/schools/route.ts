@@ -32,6 +32,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const typeParam = searchParams.get("type")?.trim().toUpperCase() || "";
     const areaId = searchParams.get("areaId")?.trim() || "";
+    const town = searchParams.get("town")?.trim() || "";
     const district = searchParams.get("district")?.trim() || "";
     const board = searchParams.get("board")?.trim() || "";
     const q = searchParams.get("q")?.trim() || "";
@@ -57,6 +58,7 @@ export async function GET(request: Request) {
       status: "APPROVED",
       area: {
         isActive: true,
+        ...(town ? { town: { equals: town, mode: "insensitive" } } : {}),
         ...(district
           ? { district: { equals: district, mode: "insensitive" } }
           : {}),

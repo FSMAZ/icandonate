@@ -20,7 +20,8 @@ export type InstitutionOption = {
 };
 
 export type InstitutionFilterValue = {
-  district: string;
+  /** Town / zone: Korangi, Landhi, Gulshan… (not East/West admin districts) */
+  town: string;
   areaId: string;
   institutionType: InstitutionTypeValue | "";
   schoolId: string;
@@ -63,7 +64,7 @@ export function InstitutionCascade({
   const [institutions, setInstitutions] = useState<InstitutionOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [districts, setDistricts] = useState<string[]>([]);
+  const [towns, setTowns] = useState<string[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [areasLoading, setAreasLoading] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
@@ -88,10 +89,11 @@ export function InstitutionCascade({
     let cancelled = false;
     async function loadMeta() {
       try {
-        const res = await fetch("/api/areas", { cache: "no-store" });
+        const params = new URLSearchParams({ withSchools: "1" });
+        const res = await fetch(`/api/areas?${params}`, { cache: "no-store" });
         const json = await res.json();
         if (!cancelled && res.ok) {
-          setDistricts(json.districts ?? []);
+          setTowns(json.towns ?? []);
         }
       } catch {
         // ignore
@@ -109,7 +111,7 @@ export function InstitutionCascade({
       setAreasLoading(true);
       try {
         const params = new URLSearchParams({ withSchools: "1" });
-        if (value.district) params.set("district", value.district);
+        if (value.town) params.set("town", value.town);
         const res = await fetch(`/api/areas?${params}`, { cache: "no-store" });
         const json = await res.json();
         if (!cancelled && res.ok) setAreas(json.areas ?? []);
@@ -123,7 +125,7 @@ export function InstitutionCascade({
     return () => {
       cancelled = true;
     };
-  }, [value.district]);
+  }, [value.town]);
 
   const loadInstitutions = useCallback(async () => {
     if (!needsInstitution || !value.institutionType || !value.areaId) {
@@ -155,20 +157,20 @@ export function InstitutionCascade({
   }, [loadInstitutions]);
 
   const areasForAdd = useMemo(() => {
-    if (!value.district) return areas;
+    if (!value.town) return areas;
     return areas.filter(
-      (a) => a.district.toLowerCase() === value.district.toLowerCase(),
+      (a) => (a.town || "").toLowerCase() === value.town.toLowerCase(),
     );
-  }, [areas, value.district]);
+  }, [areas, value.town]);
 
   function patch(partial: Partial<InstitutionFilterValue>) {
     onChange({ ...value, ...partial });
   }
 
-  function setDistrict(district: string) {
+  function setTown(town: string) {
     onChange({
       ...value,
-      district,
+      town,
       areaId: "",
       schoolId: "",
     });
@@ -261,17 +263,17 @@ export function InstitutionCascade({
       </label>
 
       <label className="flex flex-col gap-1.5 text-sm">
-        <span className="label-text">District</span>
+        <span className="label-text">Town</span>
         <select
           className="input"
-          value={value.district}
+          value={value.town}
           disabled={disabled}
-          onChange={(e) => setDistrict(e.target.value)}
+          onChange={(e) => setTown(e.target.value)}
         >
-          <option value="">{anyLabel ? "All districts" : "Select district"}</option>
-          {districts.map((d) => (
-            <option key={d} value={d}>
-              {d}
+          <option value="">{anyLabel ? "All towns" : "Select town"}</option>
+          {towns.map((t) => (
+            <option key={t} value={t}>
+              {t}
             </option>
           ))}
         </select>
@@ -282,14 +284,14 @@ export function InstitutionCascade({
         <select
           className="input"
           value={value.areaId}
-          disabled={disabled || areasLoading || (!value.district && mode === "form")}
+          disabled={disabled || areasLoading || (!value.town && mode === "form")}
           onChange={(e) => setAreaId(e.target.value)}
         >
           <option value="">
             {areasLoading
               ? "Loading areas…"
-              : !value.district && mode === "form"
-                ? "Select district first"
+              : !value.town && mode === "form"
+                ? "Select town first"
                 : anyLabel
                   ? "All areas"
                   : "Select area"}

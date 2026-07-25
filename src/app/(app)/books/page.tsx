@@ -147,11 +147,11 @@ export default function BooksPage() {
   const grade = watch("grade") ?? "";
   const selectedSubjects = watch("subjects") ?? [];
   const priceType = watch("priceType");
-  const [placeDistrict, setPlaceDistrict] = useState("");
+  const [placeTown, setPlaceTown] = useState("");
   const [placeAreaId, setPlaceAreaId] = useState("");
 
   const placeValue: InstitutionFilterValue = {
-    district: placeDistrict,
+    town: placeTown,
     areaId: placeAreaId,
     institutionType: institutionType ?? "",
     schoolId,
@@ -342,7 +342,7 @@ export default function BooksPage() {
                 mode="form"
                 value={placeValue}
                 onChange={(next) => {
-                  setPlaceDistrict(next.district);
+                  setPlaceTown(next.town);
                   setPlaceAreaId(next.areaId);
                   if (
                     next.institutionType === "SCHOOL" ||
