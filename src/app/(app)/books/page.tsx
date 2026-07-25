@@ -149,7 +149,6 @@ export default function BooksPage() {
   const priceType = watch("priceType");
   const [placeDistrict, setPlaceDistrict] = useState("");
   const [placeAreaId, setPlaceAreaId] = useState("");
-  const [placeSchoolQ, setPlaceSchoolQ] = useState("");
 
   const placeValue: InstitutionFilterValue = {
     district: placeDistrict,
@@ -157,7 +156,6 @@ export default function BooksPage() {
     institutionType: institutionType ?? "",
     schoolId,
     grade,
-    schoolQ: placeSchoolQ,
   };
 
   useEffect(() => {
@@ -346,7 +344,6 @@ export default function BooksPage() {
                 onChange={(next) => {
                   setPlaceDistrict(next.district);
                   setPlaceAreaId(next.areaId);
-                  setPlaceSchoolQ(next.schoolQ);
                   if (
                     next.institutionType === "SCHOOL" ||
                     next.institutionType === "COLLEGE" ||

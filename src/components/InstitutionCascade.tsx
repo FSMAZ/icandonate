@@ -25,7 +25,6 @@ export type InstitutionFilterValue = {
   institutionType: InstitutionTypeValue | "";
   schoolId: string;
   grade: string;
-  schoolQ: string;
 };
 
 type Area = {
@@ -74,7 +73,6 @@ export function InstitutionCascade({
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState("");
   const [addError, setAddError] = useState("");
-  const [searchInput, setSearchInput] = useState(value.schoolQ || "");
 
   const isOther = value.institutionType === "OTHER";
   const isSchool = value.institutionType === "SCHOOL";
@@ -85,20 +83,6 @@ export function InstitutionCascade({
     () => institutions.find((s) => s.id === value.schoolId) ?? null,
     [institutions, value.schoolId],
   );
-
-  useEffect(() => {
-    setSearchInput(value.schoolQ || "");
-  }, [value.schoolQ]);
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if (searchInput !== value.schoolQ) {
-        onChange({ ...value, schoolQ: searchInput, schoolId: "" });
-      }
-    }, 280);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchInput]);
 
   useEffect(() => {
     let cancelled = false;
@@ -154,7 +138,6 @@ export function InstitutionCascade({
         areaId: value.areaId,
         limit: "2000",
       });
-      if (value.schoolQ.trim()) params.set("q", value.schoolQ.trim());
       const res = await fetch(`/api/schools?${params}`, { cache: "no-store" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load");
@@ -165,12 +148,7 @@ export function InstitutionCascade({
     } finally {
       setLoading(false);
     }
-  }, [
-    needsInstitution,
-    value.institutionType,
-    value.areaId,
-    value.schoolQ,
-  ]);
+  }, [needsInstitution, value.institutionType, value.areaId]);
 
   useEffect(() => {
     void loadInstitutions();
@@ -193,9 +171,7 @@ export function InstitutionCascade({
       district,
       areaId: "",
       schoolId: "",
-      schoolQ: "",
     });
-    setSearchInput("");
     setShowAdd(false);
   }
 
@@ -204,11 +180,9 @@ export function InstitutionCascade({
       ...value,
       areaId,
       schoolId: "",
-      schoolQ: "",
       // Default to School once an area is chosen (form + filters).
       institutionType: value.institutionType || "SCHOOL",
     });
-    setSearchInput("");
   }
 
   function setType(institutionType: InstitutionTypeValue | "") {
@@ -217,9 +191,7 @@ export function InstitutionCascade({
       institutionType,
       schoolId: "",
       grade: "",
-      schoolQ: "",
     });
-    setSearchInput("");
     setShowAdd(false);
     setToast("");
   }
@@ -365,19 +337,6 @@ export function InstitutionCascade({
             </p>
           ) : (
             <>
-              {institutions.length > 12 && (
-                <label className="flex flex-col gap-1.5 text-sm">
-                  <span className="label-text">Search in this area</span>
-                  <input
-                    className="input"
-                    value={searchInput}
-                    disabled={disabled}
-                    placeholder="School name or code…"
-                    onChange={(e) => setSearchInput(e.target.value)}
-                  />
-                </label>
-              )}
-
               <label className="flex flex-col gap-1.5 text-sm">
                 <span className="label-text">{typeLabel}</span>
                 <select

@@ -74,7 +74,6 @@ const emptyFilters: Filters = {
   institutionType: "",
   schoolId: "",
   grade: "",
-  schoolQ: "",
   price: "",
 };
 
