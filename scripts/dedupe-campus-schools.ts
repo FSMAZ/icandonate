@@ -1,6 +1,6 @@
 /**
- * One school per area+name. Brand branches in different areas stay.
- * Same-area BSEK dual codes → keep one, reject rest.
+ * One school per area (exact + fuzzy near-duplicates).
+ * Brand branches in different areas stay.
  *
  * Run: npx tsx scripts/dedupe-campus-schools.ts
  */
@@ -8,9 +8,9 @@ import { PrismaClient, SchoolStatus } from "@prisma/client";
 import { config as loadEnv } from "dotenv";
 import path from "path";
 import {
-  campusDedupeKey,
+  dedupeCampusSchools,
+  isSameCampusName,
   pickPrimaryCampus,
-  stripGenderSuffix,
 } from "../src/lib/school-dedupe";
 
 loadEnv({ path: path.join(__dirname, "..", ".env") });
@@ -33,54 +33,64 @@ async function main() {
   });
   console.log(`loaded ${schools.length}`);
 
-  const groups = new Map<string, typeof schools>();
+  // Smoke-check fuzzy rules
+  const samples: [string, string, boolean][] = [
+    ["NEW DAWN ENGLISH GRAMMAR SECONDARY SCHOOL", "NEW DAWN GRAMMAR ENGLISH SECONDARY SCHOOL", true],
+    ["DMC MUHAMMAD ALI JINNAH MODEL SECONDARY", "DMC MUHAMMAD ALI JUNNAH MODEL SECONDARY", true],
+    ["THE NEXT SCHOOL", "THE NEXT SCHOOL MALIR", true],
+    ["IQRA PUBLIC SCHOOL", "IQRA HADIQAT UL ATFAL SECONDARY SCHOOL", false],
+  ];
+  for (const [a, b, expect] of samples) {
+    const got = isSameCampusName(a, b);
+    console.log(`  ${got === expect ? "ok" : "FAIL"} ${a.slice(0, 28)}… ~ ${b.slice(0, 28)}… => ${got}`);
+  }
+
+  const byArea = new Map<string, typeof schools>();
   for (const s of schools) {
-    const key = campusDedupeKey(s.areaId, s.name);
-    const list = groups.get(key);
+    const list = byArea.get(s.areaId);
     if (list) list.push(s);
-    else groups.set(key, [s]);
+    else byArea.set(s.areaId, [s]);
   }
 
   const rejectIds: string[] = [];
   let mergedGroups = 0;
 
-  for (const list of Array.from(groups.values())) {
-    if (list.length < 2) continue;
-    mergedGroups += 1;
-    const primary = pickPrimaryCampus(list);
-    const clean = stripGenderSuffix(primary.name);
-    if (clean !== primary.name) {
-      await prisma.school.update({
-        where: { id: primary.id },
-        data: { name: clean },
-      });
+  for (const areaSchools of Array.from(byArea.values())) {
+    const kept = dedupeCampusSchools(areaSchools);
+    const keepIds = new Set(kept.map((k) => k.id));
+    if (kept.length < areaSchools.length) {
+      mergedGroups += areaSchools.length - kept.length;
     }
-    for (const dup of list) {
-      if (dup.id === primary.id) continue;
-      rejectIds.push(dup.id);
+    for (const s of areaSchools) {
+      if (!keepIds.has(s.id)) rejectIds.push(s.id);
     }
   }
 
-  console.log(`merge groups ${mergedGroups}, will reject ${rejectIds.length}`);
+  // Also reject any leftover that fuzzy-match a kept primary in same area
+  // (already covered by dedupeCampusSchools)
 
-  // Only move listings that actually use duplicate school ids (usually few/none)
+  console.log(`will reject ${rejectIds.length} (collapsed ~${mergedGroups})`);
+
   const listed = await prisma.listing.findMany({
     where: { schoolId: { in: rejectIds } },
     select: { id: true, schoolId: true },
   });
   if (listed.length) {
     console.log(`reassigning ${listed.length} listings…`);
-    // Build dup → primary map
-    const primaryByDup = new Map<string, string>();
-    for (const list of Array.from(groups.values())) {
-      if (list.length < 2) continue;
-      const primary = pickPrimaryCampus(list);
-      for (const dup of list) {
-        if (dup.id !== primary.id) primaryByDup.set(dup.id, primary.id);
+    // Map each reject id → primary in its area via fuzzy pick
+    const primaryByReject = new Map<string, string>();
+    for (const areaSchools of Array.from(byArea.values())) {
+      const kept = dedupeCampusSchools(areaSchools);
+      for (const s of areaSchools) {
+        if (kept.some((k) => k.id === s.id)) continue;
+        const primary =
+          kept.find((k) => isSameCampusName(k.name, s.name)) ||
+          pickPrimaryCampus(kept);
+        if (primary) primaryByReject.set(s.id, primary.id);
       }
     }
     for (const row of listed) {
-      const to = row.schoolId ? primaryByDup.get(row.schoolId) : undefined;
+      const to = row.schoolId ? primaryByReject.get(row.schoolId) : undefined;
       if (!to) continue;
       await prisma.listing.update({
         where: { id: row.id },
@@ -91,26 +101,25 @@ async function main() {
     console.log("no listings on duplicate schools");
   }
 
-  // Reject in sequential chunks (avoid pooler max clients)
   for (let i = 0; i < rejectIds.length; i += 50) {
     const ids = rejectIds.slice(i, i + 50);
     await prisma.school.updateMany({
       where: { id: { in: ids } },
       data: {
         status: SchoolStatus.REJECTED,
-        reviewNote: "Duplicate same-area name; keep primary only",
+        reviewNote: "Near-duplicate same-area name; keep primary only",
       },
     });
     if ((i + 50) % 500 === 0 || i + 50 >= rejectIds.length) {
       console.log(`  rejected ${Math.min(i + 50, rejectIds.length)}/${rejectIds.length}`);
     }
-    await sleep(50);
+    await sleep(40);
   }
 
   const approved = await prisma.school.count({
     where: { status: SchoolStatus.APPROVED, externalCode: { not: null } },
   });
-  console.log(JSON.stringify({ mergedGroups, rejected: rejectIds.length, approvedCoded: approved }));
+  console.log(JSON.stringify({ rejected: rejectIds.length, approvedCoded: approved }));
 }
 
 main()
