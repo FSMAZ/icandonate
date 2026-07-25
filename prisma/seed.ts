@@ -210,22 +210,73 @@ async function seedBsekSchools(rows: BsekSchoolRow[]) {
   }
   console.log(`  areas ready (${byName.size} names)`);
 
-  // Bulk insert only (skipDuplicates). Avoids heavy findMany on pooler.
-  const createChunk = 80;
-  for (let i = 0; i < rows.length; i += createChunk) {
-    const slice = rows.slice(i, i + createChunk).map((row) => ({
-      name: row.name,
-      type: InstitutionType[row.type] ?? InstitutionType.SCHOOL,
-      board: row.board || "Sindh Board",
-      externalCode: row.externalCode,
-      address: row.address || "",
-      areaId: areaIdFor(row)!,
-      status: SchoolStatus.APPROVED,
-    }));
-    await withRetry(`create schools ${i}`, () =>
-      prisma.school.createMany({ data: slice, skipDuplicates: true }),
+  // Bulk insert new codes (skip when only remapping).
+  if (process.env.SEED_REMAP_ONLY !== "1") {
+    const createChunk = 80;
+    for (let i = 0; i < rows.length; i += createChunk) {
+      const slice = rows.slice(i, i + createChunk).map((row) => ({
+        name: row.name,
+        type: InstitutionType[row.type] ?? InstitutionType.SCHOOL,
+        board: row.board || "Sindh Board",
+        externalCode: row.externalCode,
+        address: row.address || "",
+        areaId: areaIdFor(row)!,
+        status: SchoolStatus.APPROVED,
+      }));
+      await withRetry(`create schools ${i}`, () =>
+        prisma.school.createMany({ data: slice, skipDuplicates: true }),
+      );
+      console.log(
+        `  inserted ${Math.min(i + createChunk, rows.length)}/${rows.length}`,
+      );
+    }
+  }
+
+  if (process.env.SEED_REMAP === "1" || process.env.SEED_REMAP_ONLY === "1") {
+    console.log("  remapping area/name for existing schools…");
+    // Keep concurrency low — Supabase session pooler caps ~15 clients.
+    const concurrency = 4;
+    for (let i = 0; i < rows.length; i += concurrency) {
+      const slice = rows.slice(i, i + concurrency);
+      await withRetry(`remap ${i}`, () =>
+        Promise.all(
+          slice.map((row) =>
+            prisma.school.updateMany({
+              where: { externalCode: row.externalCode },
+              data: {
+                name: row.name,
+                address: row.address || "",
+                areaId: areaIdFor(row)!,
+                board: row.board || "Sindh Board",
+                status: SchoolStatus.APPROVED,
+              },
+            }),
+          ),
+        ),
+      );
+      if ((i + concurrency) % 400 === 0 || i + concurrency >= rows.length) {
+        console.log(
+          `  remapped ${Math.min(i + concurrency, rows.length)}/${rows.length}`,
+        );
+      }
+    }
+
+    // Hide junk/address areas that still linger from older imports.
+    const keepNames = new Set(
+      rows.map((r) => r.areaName.toLowerCase()),
     );
-    console.log(`  inserted ${Math.min(i + createChunk, rows.length)}/${rows.length}`);
+    const stale = await prisma.area.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+    });
+    const toDisable = stale.filter((a) => !keepNames.has(a.name.toLowerCase()));
+    if (toDisable.length) {
+      await prisma.area.updateMany({
+        where: { id: { in: toDisable.map((a) => a.id) } },
+        data: { isActive: false },
+      });
+      console.log(`  deactivated ${toDisable.length} unused/junk areas`);
+    }
   }
 
   return rows.length;
@@ -343,22 +394,29 @@ async function main() {
     console.log("SEED_BSEK_ONLY=1 — skipped Malir/brand branches");
   }
 
-  const activeCount = await prisma.area.count({ where: { isActive: true } });
-  const schoolCount = await prisma.school.count();
-  const codedCount = await prisma.school.count({
-    where: { externalCode: { not: null } },
-  });
-  const byType = await prisma.school.groupBy({
-    by: ["type"],
-    _count: true,
-  });
-  console.log(
-    `Done. Active areas: ${activeCount}, institutions: ${schoolCount} (coded: ${codedCount}, brands: ${branchCount}, bsek rows: ${bsekCount})`,
-  );
-  console.log(
-    "By type:",
-    byType.map((r) => `${r.type}=${r._count}`).join(", "),
-  );
+  try {
+    const activeCount = await prisma.area.count({ where: { isActive: true } });
+    const schoolCount = await prisma.school.count();
+    const codedCount = await prisma.school.count({
+      where: { externalCode: { not: null } },
+    });
+    const byType = await prisma.school.groupBy({
+      by: ["type"],
+      _count: true,
+    });
+    console.log(
+      `Done. Active areas: ${activeCount}, institutions: ${schoolCount} (coded: ${codedCount}, brands: ${branchCount}, bsek rows: ${bsekCount})`,
+    );
+    console.log(
+      "By type:",
+      byType.map((r) => `${r.type}=${r._count}`).join(", "),
+    );
+  } catch (e) {
+    console.log(
+      `Done (stats unavailable). bsek rows processed: ${bsekCount}.`,
+      e instanceof Error ? e.message.slice(0, 80) : e,
+    );
+  }
 }
 
 main()

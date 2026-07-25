@@ -108,6 +108,16 @@ BASE_AREAS = [
     {"name": "Nasir Colony", "district": "Korangi", "town": "Korangi", "type": "Locality"},
     {"name": "Akhtar Colony", "district": "East", "town": "Jamshed", "type": "Locality"},
     {"name": "Zaman Town", "district": "Korangi", "town": "Korangi", "type": "Locality"},
+    {"name": "Azeem Pura", "district": "Korangi", "town": "Shah Faisal", "type": "Locality"},
+    {"name": "Majeed Colony", "district": "Korangi", "town": "Landhi", "type": "Locality"},
+    {"name": "Ittehad Town", "district": "Keamari", "town": "Keamari", "type": "Locality"},
+    {"name": "Machhar Colony", "district": "Keamari", "town": "Keamari", "type": "Locality"},
+    {"name": "Mauripur", "district": "Keamari", "town": "Mauripur", "type": "Locality"},
+    {"name": "Gulbahar", "district": "Central", "town": "Liaquatabad", "type": "Locality"},
+    {"name": "Golimar", "district": "West", "town": "SITE", "type": "Locality"},
+    {"name": "Qasba Colony", "district": "West", "town": "Orangi", "type": "Locality"},
+    {"name": "Muhammad Ali Society", "district": "East", "town": "Jamshed", "type": "Locality"},
+    {"name": "Bahadurabad", "district": "East", "town": "Bahadurabad", "type": "Locality"},
 ]
 
 
@@ -217,6 +227,16 @@ def build_rules() -> list[tuple[str, str]]:
         (r"SHAH\s*FAISAL\s*(COLONY\s*)?(NO\s*)?4\b", "Shah Faisal Colony No. 4"),
         (r"SHAH\s*FAISAL\s*(COLONY\s*)?(NO\s*)?5\b", "Shah Faisal Colony No. 5"),
         (r"SHAH\s*FAISAL", "Shah Faisal Colony"),
+        (r"AZEEM\s*PURA", "Azeem Pura"),
+        (r"MAJEED\s*COLONY", "Majeed Colony"),
+        (r"ITTEHAD\s*TOWN", "Ittehad Town"),
+        (r"MACHHAR\s*COLONY|MACHAR\s*COLONY", "Machhar Colony"),
+        (r"MAURIPUR", "Mauripur"),
+        (r"GULBAHAR", "Gulbahar"),
+        (r"GOLIMAR", "Golimar"),
+        (r"QASBA\s*COLONY", "Qasba Colony"),
+        (r"MUHAMMAD\s*ALI\s*SOCIETY|M\.?\s*A\.?\s*SOCIETY", "Muhammad Ali Society"),
+        (r"BAHADURABAD", "Bahadurabad"),
         (r"GULSHAN[\-\s]*E[\-\s]*HADEED", "Gulshan-e-Hadeed"),
         (r"BIN\s*QASIM", "Bin Qasim"),
         (r"MODEL\s*COLONY", "Model Colony"),
@@ -282,11 +302,54 @@ def is_junk_area_label(label: str) -> bool:
         return True
     if re.fullmatch(r"\d+", n):
         return True
-    if len(n) < 3 or len(n) > 60:
+    if len(n) < 3 or len(n) > 42:
         return True
-    if n.count(",") >= 2:
+    if "," in (label or ""):
         return True
     return False
+
+
+def is_address_like(label: str) -> bool:
+    """True for raw addresses / plot lines — never use as Area dropdown names."""
+    n = (label or "").strip()
+    if not n or is_junk_area_label(n):
+        return True
+    if re.search(
+        r"(STREET|PLOT\s*#|NEAR\s|HOUSE\s*#|FLAT\s|CAMPUS\s|FLOOR\s|SQ\.?\s*YARD)",
+        n,
+        re.I,
+    ):
+        return True
+    if re.search(r"^\d+[/\-]", n):
+        return True
+    if re.search(r"^[A-Z]\.?\-?\d", n, re.I):  # A-11, B.2/146
+        return True
+    # Trailing house/plot number (Azeem Pura 1443) but keep "No. 1"
+    if re.search(r"\s+\d{3,}$", n) and not re.search(r"\bNO\.?\s*\d+$", n, re.I):
+        return True
+    if re.search(r"\b(RD|ROAD)\b", n, re.I) and not re.search(
+        r"\b(DRIGH|SHAHRAH|MANGHOPIR)\b", n, re.I
+    ):
+        return True
+    return False
+
+
+def soft_locality(label: str) -> str:
+    """Strip plot noise → clean locality candidate."""
+    pretty = title_area(label)
+    pretty = re.sub(r"\s+\d{3,}$", "", pretty).strip()
+    pretty = re.sub(r"\s*\([^)]*\)\s*$", "", pretty).strip()
+    return pretty[:80]
+
+
+def is_clean_locality(name: str) -> bool:
+    if not name or is_address_like(name):
+        return False
+    # Prefer short locality-style names
+    words = name.split()
+    if len(words) > 5:
+        return False
+    return True
 
 
 def ensure_area(name: str, district: str, town: str, area_by_name: dict, areas: list) -> str:
@@ -319,33 +382,29 @@ def map_area(
             meta = area_by_name.get(name.lower())
             if meta:
                 return meta["name"], meta["district"], meta["town"]
-            # create under district fallback
-            dist, town, _ = DISTRICT_ID_MAP.get(district_id or -1, ("Central", "Karachi", "Karachi"))
+            dist, town, _ = DISTRICT_ID_MAP.get(
+                district_id or -1, ("Central", "Karachi", "Karachi")
+            )
             ensure_area(name, dist, town, area_by_name, areas)
             meta = area_by_name[name.lower()]
             return meta["name"], meta["district"], meta["town"]
 
-    # Exact / normalized Column 3 match
-    if area_col and not is_junk_area_label(area_col):
-        nk = norm_key(area_col)
-        for key, meta in area_by_name.items():
-            if norm_key(meta["name"]) == nk:
-                return meta["name"], meta["district"], meta["town"]
-            if nk in norm_key(meta["name"]) or norm_key(meta["name"]) in nk:
-                if abs(len(nk) - len(norm_key(meta["name"]))) <= 8:
+    # Clean Column 3 only (never raw addresses)
+    if area_col:
+        candidate = soft_locality(area_col)
+        if is_clean_locality(candidate):
+            nk = norm_key(candidate)
+            for meta in area_by_name.values():
+                if norm_key(meta["name"]) == nk:
                     return meta["name"], meta["district"], meta["town"]
-
-        # Create new locality from Column 3
-        dist, town, fallback = DISTRICT_ID_MAP.get(
-            district_id or -1, ("Central", "Karachi", "Karachi")
-        )
-        pretty = title_area(area_col)
-        if pretty and not is_junk_area_label(pretty):
-            ensure_area(pretty, dist, town, area_by_name, areas)
-            meta = area_by_name[pretty.lower()]
+            dist, town, _ = DISTRICT_ID_MAP.get(
+                district_id or -1, ("Central", "Karachi", "Karachi")
+            )
+            ensure_area(candidate, dist, town, area_by_name, areas)
+            meta = area_by_name[candidate.lower()]
             return meta["name"], meta["district"], meta["town"]
 
-    # DistrictID fallback
+    # DistrictID fallback — professional town-level name
     if district_id in DISTRICT_ID_MAP:
         dist, town, fallback = DISTRICT_ID_MAP[district_id]
         ensure_area(fallback, dist, town, area_by_name, areas)
@@ -370,7 +429,10 @@ def resolve_xlsx() -> Path:
 
 
 def main() -> None:
-    areas = json.loads(AREAS_PATH.read_text(encoding="utf-8"))
+    raw_areas = json.loads(AREAS_PATH.read_text(encoding="utf-8"))
+    # Drop address-like junk that previously leaked into the Area list
+    areas = [a for a in raw_areas if not is_address_like(a.get("name", ""))]
+    pruned = len(raw_areas) - len(areas)
     area_by_name = {a["name"].lower(): a for a in areas}
     added_base = 0
     for a in BASE_AREAS:

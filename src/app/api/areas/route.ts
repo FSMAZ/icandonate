@@ -10,6 +10,7 @@ export async function GET(request: Request) {
     const district = searchParams.get("district")?.trim() || "";
     const q = searchParams.get("q")?.trim() || "";
     const withCounts = searchParams.get("withCounts") === "1";
+    const withSchools = searchParams.get("withSchools") === "1";
 
     const areas = await prisma.area.findMany({
       where: {
@@ -24,6 +25,9 @@ export async function GET(request: Request) {
                 { town: { contains: q, mode: "insensitive" } },
               ],
             }
+          : {}),
+        ...(withSchools
+          ? { schools: { some: { status: "APPROVED" } } }
           : {}),
       },
       orderBy: [{ district: "asc" }, { name: "asc" }],
