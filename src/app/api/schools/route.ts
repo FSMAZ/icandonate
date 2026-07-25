@@ -4,6 +4,7 @@ import { z } from "zod";
 import { InstitutionType, Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { findSimilarSchool } from "@/lib/school-match";
+import { dedupeCampusSchools } from "@/lib/school-dedupe";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -80,27 +81,30 @@ export async function GET(request: Request) {
         : {}),
     };
 
-    const [total, schools] = await Promise.all([
-      prisma.school.count({ where }),
-      prisma.school.findMany({
-        where,
-        orderBy: [{ name: "asc" }, { area: { name: "asc" } }],
-        take: limit,
-        select: {
-          id: true,
-          name: true,
-          type: true,
-          board: true,
-          externalCode: true,
-          areaId: true,
-          area: {
-            select: { id: true, name: true, district: true, town: true },
-          },
+    // Fetch above limit so Boys/Girls campus pairs can be collapsed cleanly.
+    const fetchTake = Math.min(Math.max(limit * 3, limit), 6000);
+    const raw = await prisma.school.findMany({
+      where,
+      orderBy: [{ name: "asc" }, { area: { name: "asc" } }],
+      take: fetchTake,
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        board: true,
+        externalCode: true,
+        areaId: true,
+        area: {
+          select: { id: true, name: true, district: true, town: true },
         },
-      }),
-    ]);
+      },
+    });
 
-    return NextResponse.json({ schools, total, limit });
+    const deduped = dedupeCampusSchools(raw);
+    const schools = deduped.slice(0, limit);
+    const total = deduped.length;
+
+    return NextResponse.json({ schools, total, limit, deduped: true });
   } catch (error) {
     console.error("List schools error:", error);
     return NextResponse.json(

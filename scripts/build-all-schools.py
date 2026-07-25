@@ -493,12 +493,8 @@ def main() -> None:
             if type_id == "2" or code.startswith("G")
             else ""
         )
-        display = name
-        if gender and not re.search(rf"\b{gender}\b", name, re.I):
-            if gender == "Boys" and not re.search(r"\bGIRLS?\b", name, re.I):
-                display = f"{name} (Boys)"
-            elif gender == "Girls" and not re.search(r"\bBOYS?\b", name, re.I):
-                display = f"{name} (Girls)"
+        # One campus name — do not suffix (Boys)/(Girls); BSEK dual codes collapse later.
+        display = re.sub(r"\s*\((Boys|Girls)\)\s*$", "", name, flags=re.I).strip() or name
 
         area_name, district, town = map_area(
             address, area_col, district_id, area_by_name, areas
@@ -520,6 +516,27 @@ def main() -> None:
 
     wb.close()
 
+    # Collapse Boys/Girls (and other same-campus dual codes) to one row per area+name.
+    def campus_key(s: dict) -> str:
+        base = re.sub(r"\s*\((Boys|Girls)\)\s*$", "", s["name"], flags=re.I)
+        base = re.sub(r"[^a-z0-9\s]", " ", base.lower())
+        base = re.sub(r"\s+", " ", base).strip()
+        return f"{s['areaName'].lower()}|{base}"
+
+    def code_rank(code: str) -> tuple[int, str]:
+        c = (code or "").upper()
+        pref = 0 if c.startswith("B") else 1 if c.startswith("G") else 2
+        return pref, c
+
+    by_campus: dict[str, dict] = {}
+    for s in schools:
+        key = campus_key(s)
+        prev = by_campus.get(key)
+        if not prev or code_rank(s["externalCode"]) < code_rank(prev["externalCode"]):
+            by_campus[key] = s
+    before = len(schools)
+    schools = sorted(by_campus.values(), key=lambda x: (x["areaName"], x["name"], x["externalCode"]))
+
     AREAS_PATH.write_text(
         json.dumps(areas, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -532,7 +549,7 @@ def main() -> None:
     by_area = collections.Counter(s["areaName"] for s in schools)
     by_dist = collections.Counter(s["district"] for s in schools)
     print(f"base areas added: {added_base}; total areas: {len(areas)}")
-    print(f"schools: {len(schools)} (deleted skipped: {skipped_deleted})")
+    print(f"schools: {len(schools)} (from {before}; deleted skipped: {skipped_deleted})")
     print("by district:")
     for d, c in by_dist.most_common():
         print(f"  {c:5d}  {d}")

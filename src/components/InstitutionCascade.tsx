@@ -49,10 +49,6 @@ type Props = {
   showAddInstitution?: boolean;
 };
 
-function schoolDisplayName(name: string) {
-  return name.replace(/\s*\((Boys|Girls)\)\s*$/i, "").trim() || name;
-}
-
 export function InstitutionCascade({
   mode,
   value,
@@ -356,7 +352,7 @@ export function InstitutionCascade({
                   </option>
                   {institutions.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {schoolDisplayName(s.name)}
+                      {s.name}
                     </option>
                   ))}
                 </select>
