@@ -92,7 +92,7 @@ export function CampaignList({
           },
           {
             label: "How verification works",
-            href: "/assist",
+            href: "/verification",
             variant: "secondary",
           },
         ]}

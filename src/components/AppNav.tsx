@@ -24,6 +24,7 @@ const moreLinks = [
   { href: "/books", label: "List books" },
   { href: "/assist/fee", label: "Fee assistance" },
   { href: "/assist/medical", label: "Medical assistance" },
+  { href: "/verification", label: "How verification works" },
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/feedback", label: "Feedback" },
   { href: "/settings", label: "Settings" },

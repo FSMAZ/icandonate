@@ -23,6 +23,12 @@ export default function MedicalAssistBrowsePage({
             Verified patient support. Donations go to the hospital or pharmacy —
             never to the patient. Treatment docs close each campaign.
           </p>
+          <Link
+            href="/verification#medical"
+            className="mt-2 inline-block text-sm font-semibold text-wall underline"
+          >
+            How medical verification works
+          </Link>
         </div>
         <Link href="/assist/medical/new" className="btn-primary">
           Create request

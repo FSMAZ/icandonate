@@ -23,6 +23,12 @@ export default function FeeAssistBrowsePage({
             Verified student fee support. Donations go directly to the school —
             never to the student. School receipt closes each campaign.
           </p>
+          <Link
+            href="/verification#education-fees"
+            className="mt-2 inline-block text-sm font-semibold text-wall underline"
+          >
+            How fee verification works
+          </Link>
         </div>
         <Link href="/assist/fee/new" className="btn-primary">
           Create request

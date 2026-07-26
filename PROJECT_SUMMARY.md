@@ -317,6 +317,7 @@ Parser reads SharePoint cards (`City='Karachi'`, Province, Sector, Discipline).
 | `/books` | Create book listing wizard |
 | `/messages` | Inbox / thread |
 | `/settings` | Profile + contact priority |
+| `/verification` | Public explainer: verification pipeline + Education fee & Medical modules |
 | `/ops/login` | **Separate ops console login** (not linked from public site) |
 | `/admin` | Ops dashboard (isolated shell, no AppNav) — requires admin session |
 | `/admin/pending` · `/approved` · `/medical` · `/education` | Campaign lists |
