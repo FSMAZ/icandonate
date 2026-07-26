@@ -76,6 +76,7 @@ type BsekSchoolRow = {
   name: string;
   type: keyof typeof InstitutionType;
   board: string | null;
+  ownership?: string | null;
   address?: string;
   areaName: string;
   district: string;
@@ -218,6 +219,7 @@ async function seedBsekSchools(rows: BsekSchoolRow[]) {
         name: row.name,
         type: InstitutionType[row.type] ?? InstitutionType.SCHOOL,
         board: row.board || "Sindh Board",
+        ownership: row.ownership || null,
         externalCode: row.externalCode,
         address: row.address || "",
         areaId: areaIdFor(row)!,
@@ -248,6 +250,7 @@ async function seedBsekSchools(rows: BsekSchoolRow[]) {
                 address: row.address || "",
                 areaId: areaIdFor(row)!,
                 board: row.board || "Sindh Board",
+                ownership: row.ownership || null,
                 status: SchoolStatus.APPROVED,
               },
             }),
@@ -284,6 +287,7 @@ async function seedBsekSchools(rows: BsekSchoolRow[]) {
 
 async function main() {
   const bsekOnly = process.env.SEED_BSEK_ONLY === "1";
+  const collegesOnly = process.env.SEED_COLLEGES_ONLY === "1";
   const areasFile = path.join(__dirname, "data", "karachi-areas.json");
   const areas = JSON.parse(readFileSync(areasFile, "utf8")) as AreaRow[];
 
@@ -314,15 +318,46 @@ async function main() {
   // BSEK registry first (largest payload).
   const bsekFile = path.join(__dirname, "data", "bsek-schools.json");
   let bsekCount = 0;
+  if (!collegesOnly) {
+    try {
+      const bsek = JSON.parse(readFileSync(bsekFile, "utf8")) as BsekSchoolRow[];
+      bsekCount = await seedBsekSchools(bsek);
+    } catch (e) {
+      console.warn("BSEK seed skipped:", e instanceof Error ? e.message : e);
+    }
+  }
+
+  // Government + private affiliated colleges.
+  let collegeCount = 0;
+  for (const file of ["gov-colleges.json", "private-colleges.json"] as const) {
+    const collegesFile = path.join(__dirname, "data", file);
+    try {
+      const colleges = JSON.parse(
+        readFileSync(collegesFile, "utf8"),
+      ) as BsekSchoolRow[];
+      console.log(`Seeding ${colleges.length} from ${file}…`);
+      collegeCount += await seedBsekSchools(colleges);
+    } catch (e) {
+      console.warn(`${file} seed skipped:`, e instanceof Error ? e.message : e);
+    }
+  }
+
+  // HEC recognised universities (Karachi campuses).
+  let universityCount = 0;
+  const unisFile = path.join(__dirname, "data", "hec-universities.json");
   try {
-    const bsek = JSON.parse(readFileSync(bsekFile, "utf8")) as BsekSchoolRow[];
-    bsekCount = await seedBsekSchools(bsek);
+    const unis = JSON.parse(readFileSync(unisFile, "utf8")) as BsekSchoolRow[];
+    console.log(`Seeding ${unis.length} HEC universities…`);
+    universityCount = await seedBsekSchools(unis);
   } catch (e) {
-    console.warn("BSEK seed skipped:", e instanceof Error ? e.message : e);
+    console.warn(
+      "University seed skipped:",
+      e instanceof Error ? e.message : e,
+    );
   }
 
   let branchCount = 0;
-  if (!bsekOnly) {
+  if (!bsekOnly && !collegesOnly) {
     const malirCantt = await withRetry("malir cantt area", () =>
       prisma.area.upsert({
         where: {
@@ -391,7 +426,7 @@ async function main() {
       }
     }
   } else {
-    console.log("SEED_BSEK_ONLY=1 — skipped Malir/brand branches");
+    console.log("Skipped Malir/brand branches (SEED_BSEK_ONLY / SEED_COLLEGES_ONLY)");
   }
 
   try {
@@ -405,7 +440,7 @@ async function main() {
       _count: true,
     });
     console.log(
-      `Done. Active areas: ${activeCount}, institutions: ${schoolCount} (coded: ${codedCount}, brands: ${branchCount}, bsek rows: ${bsekCount})`,
+      `Done. Active areas: ${activeCount}, institutions: ${schoolCount} (coded: ${codedCount}, brands: ${branchCount}, bsek: ${bsekCount}, colleges: ${collegeCount}, universities: ${universityCount})`,
     );
     console.log(
       "By type:",
@@ -413,7 +448,7 @@ async function main() {
     );
   } catch (e) {
     console.log(
-      `Done (stats unavailable). bsek rows processed: ${bsekCount}.`,
+      `Done (stats unavailable). bsek=${bsekCount} colleges=${collegeCount}.`,
       e instanceof Error ? e.message.slice(0, 80) : e,
     );
   }

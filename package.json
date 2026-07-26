@@ -11,7 +11,9 @@
     "db:seed": "npx tsx prisma/seed.ts",
     "db:seed-schools": "npx tsx prisma/seed.ts",
     "db:build-bsek": "python scripts/build-bsek-schools.py",
-    "db:build-schools": "python scripts/build-all-schools.py"
+    "db:build-schools": "python scripts/build-all-schools.py",
+    "db:build-colleges": "python scripts/build-gov-colleges.py && python scripts/build-private-colleges.py",
+    "db:build-universities": "python scripts/build-hec-universities.py"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

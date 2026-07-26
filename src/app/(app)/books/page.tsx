@@ -149,11 +149,15 @@ export default function BooksPage() {
   const priceType = watch("priceType");
   const [placeTown, setPlaceTown] = useState("");
   const [placeAreaId, setPlaceAreaId] = useState("");
+  const [placeOwnership, setPlaceOwnership] = useState<
+    InstitutionFilterValue["ownership"]
+  >("");
 
   const placeValue: InstitutionFilterValue = {
     town: placeTown,
     areaId: placeAreaId,
     institutionType: institutionType ?? "",
+    ownership: placeOwnership,
     schoolId,
     grade,
   };
@@ -344,6 +348,7 @@ export default function BooksPage() {
                 onChange={(next) => {
                   setPlaceTown(next.town);
                   setPlaceAreaId(next.areaId);
+                  setPlaceOwnership(next.ownership);
                   if (
                     next.institutionType === "SCHOOL" ||
                     next.institutionType === "COLLEGE" ||

@@ -12,9 +12,29 @@ export async function GET(request: Request) {
     const q = searchParams.get("q")?.trim() || "";
     const withCounts = searchParams.get("withCounts") === "1";
     const withSchools = searchParams.get("withSchools") === "1";
+    const institutionType = searchParams.get("type")?.trim().toUpperCase() || "";
+    const ownership = searchParams.get("ownership")?.trim().toUpperCase() || "";
 
     const schoolFilter = withSchools
-      ? { schools: { some: { status: "APPROVED" as const } } }
+      ? {
+          schools: {
+            some: {
+              status: "APPROVED" as const,
+              ...(institutionType
+                ? {
+                    type: institutionType as
+                      | "SCHOOL"
+                      | "COLLEGE"
+                      | "UNIVERSITY"
+                      | "INSTITUTE",
+                  }
+                : {}),
+              ...(ownership === "GOVERNMENT" || ownership === "PRIVATE"
+                ? { ownership }
+                : {}),
+            },
+          },
+        }
       : {};
 
     const areas = await prisma.area.findMany({
@@ -70,10 +90,18 @@ export async function GET(request: Request) {
       select: { district: true },
     });
 
+    // Karachi is the city, not a town/zone — never offer it in the town list.
+    const CITY_NOT_TOWN = new Set(["karachi"]);
+
     return NextResponse.json({
       areas,
       /** Familiar places: Korangi, Landhi, Gulshan, Orangi… */
-      towns: townRows.map((t) => t.town).filter(Boolean),
+      towns: townRows
+        .map((t) => t.town)
+        .filter(
+          (t): t is string =>
+            Boolean(t) && !CITY_NOT_TOWN.has(t.trim().toLowerCase()),
+        ),
       /** Legacy admin districts (East/West/…) — prefer `towns` in UI */
       districts: districtRows.map((d) => d.district),
     });

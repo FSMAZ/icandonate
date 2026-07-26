@@ -25,6 +25,7 @@ const createSchema = z.object({
     .max(120),
   board: z.string().trim().max(80).optional().nullable(),
   type: z.enum(institutionTypes).default("SCHOOL"),
+  ownership: z.enum(["GOVERNMENT", "PRIVATE"]).optional().nullable(),
 });
 
 /** Approved institutions - filter by type, area, district, board, search. */
@@ -36,6 +37,7 @@ export async function GET(request: Request) {
     const town = searchParams.get("town")?.trim() || "";
     const district = searchParams.get("district")?.trim() || "";
     const board = searchParams.get("board")?.trim() || "";
+    const ownership = searchParams.get("ownership")?.trim().toUpperCase() || "";
     const q = searchParams.get("q")?.trim() || "";
     const rawLimit = Number(searchParams.get("limit") || "500");
     const limit = Math.min(
@@ -66,6 +68,9 @@ export async function GET(request: Request) {
       },
       ...(typeParam ? { type: typeParam as InstitutionType } : {}),
       ...(areaId ? { areaId } : {}),
+      ...(ownership === "GOVERNMENT" || ownership === "PRIVATE"
+        ? { ownership }
+        : {}),
       ...(board
         ? { board: { equals: board, mode: "insensitive" } }
         : {}),
@@ -92,6 +97,7 @@ export async function GET(request: Request) {
         name: true,
         type: true,
         board: true,
+        ownership: true,
         externalCode: true,
         areaId: true,
         area: {
@@ -131,7 +137,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { areaId, name, board, type } = parsed.data;
+    const { areaId, name, board, type, ownership } = parsed.data;
     const userId = session.user.id;
 
     const area = await prisma.area.findFirst({
@@ -186,6 +192,11 @@ export async function POST(request: Request) {
         name: name.trim(),
         type,
         board: board?.trim() || null,
+        ownership:
+          type === "COLLEGE" &&
+          (ownership === "GOVERNMENT" || ownership === "PRIVATE")
+            ? ownership
+            : null,
         areaId,
         status: "PENDING",
         submittedById: userId,

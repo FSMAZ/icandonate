@@ -3636,7 +3636,7 @@
     "type": "Locality"
   },
   {
-    "name": "Gulzar-e-hijri",
+    "name": "Gulzar-e-Hijri",
     "district": "East",
     "town": "Gulshan",
     "type": "Locality"
@@ -5024,7 +5024,7 @@
   {
     "name": "Hussainabad No. 1",
     "district": "Central",
-    "town": "Karachi",
+    "town": "Federal B Area",
     "type": "Locality"
   },
   {
@@ -5396,7 +5396,26 @@
   {
     "name": "Karachi",
     "district": "Central",
-    "town": "Karachi",
+    "town": "Saddar",
+    "type": "Locality",
+    "isActive": false
+  },
+  {
+    "name": "University Road",
+    "district": "East",
+    "town": "Gulshan-e-Iqbal",
+    "type": "Locality"
+  },
+  {
+    "name": "Defence (DHA)",
+    "district": "South",
+    "town": "Clifton",
+    "type": "Locality"
+  },
+  {
+    "name": "Madinat al-Hikmah",
+    "district": "Malir",
+    "town": "Malir",
     "type": "Locality"
   }
 ]

@@ -123,6 +123,8 @@ export async function GET(request: Request) {
     const district = searchParams.get("district")?.trim() || "";
     const institutionType =
       searchParams.get("institutionType")?.trim().toUpperCase() || "";
+    const ownership =
+      searchParams.get("ownership")?.trim().toUpperCase() || "";
     const grade = searchParams.get("grade")?.trim() || "";
     const type = searchParams.get("type")?.trim() || "";
     const price = searchParams.get("price")?.trim() || "";
@@ -167,6 +169,12 @@ export async function GET(request: Request) {
     ) {
       and.push({
         schoolRef: { type: institutionType as InstitutionType },
+      });
+    }
+
+    if (ownership === "GOVERNMENT" || ownership === "PRIVATE") {
+      and.push({
+        schoolRef: { ownership },
       });
     }
 

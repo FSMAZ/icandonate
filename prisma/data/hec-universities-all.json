@@ -1,0 +1,1955 @@
+[
+  {
+    "name": "Abasyn University",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Abbottabad University of Science and Technology (AUST)",
+    "city": "Abbottabad",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Abdul Wali Khan University",
+    "city": "Mardan",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Aga Khan University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Air University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Al-Ghazali University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Al-Hamd Islamic University",
+    "city": "Quetta",
+    "province": "Balochistan",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Ali Bin Usman Institute, Multan",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Ali Institute of Education",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Al-Karam International Institute, Bhera",
+    "city": "Bhera",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Al-Kawthar University, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Al-Khair University",
+    "city": "Bhimber",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Allama Iqbal Open University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Aror University of Art, Architecture, Design and Heritage, Sukkur",
+    "city": "Sukkur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "Arts & Design"
+  },
+  {
+    "name": "Baba Guru Nanak University, Nankana Sahib",
+    "city": "Nankana Sahib",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Bacha Khan University",
+    "city": "Charsada",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Bahauddin Zakariya University",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Bahria University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Balochistan University of Engineering & Technology",
+    "city": "Khuzdar",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Balochistan University of Information Technology, Engineering & Management Sciences (BUITEMS)",
+    "city": "Quetta",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Baqai Medical University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Beaconhouse National University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Begum Nustrat Bhutto Women University, Sukkur",
+    "city": "Sukkur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Benazir Bhutto Shaheed University Lyari",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Benazir Bhutto Shaheed University of Technology & Skill Development, Khairpur Mirs",
+    "city": "Khairpur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Brains Institute Peshawar",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Capital University of Science & Technology",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "CECOS University of Information Technology & Emerging Sciences",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Cholistan University of Veterinary and Animal Sciences, Bahawalpur",
+    "city": "Bahawal Pur",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Agriculture & Veterinary"
+  },
+  {
+    "name": "City University of Science and Information Technology",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Commecs Institute of Business & Emerging Sciences",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "COMSATS University, Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Dadabhoy Institute of Higher Education",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Dar-ul-Madina International University, Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Dawood University of Engineering & Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Denning Institute of Technology and Entrepreneurship, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "DHA Suffa University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "DOW University of Health Sciences",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Emaan Institute of Management & Sciences, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Emerson University, Multan",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Faisalabad Medical University, Faisalabad",
+    "city": "Faisalabad",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "Fatima Jinnah Medical University, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "Fatima Jinnah Women University, Rawalpindi",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Federal Urdu University of Arts, Sciences & Technology",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Forman Christian College",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Foundation University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Gambat Institute of Medical Sciences",
+    "city": "Khairpur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Gandhara University",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Ghazi National Institute of Engineering and Sciences, Dera Ghazi Khan",
+    "city": "Dera Ghazi Khan",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Ghazi University, Dera Ghazi Khan",
+    "city": "Dera Ghazi Khan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Ghulam Ishaq Khan Institute of Engineering Sciences & Technology",
+    "city": "Abbottabad",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "GIFT University",
+    "city": "Gujranwala",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Gomal University",
+    "city": "Dera Ismail Khan",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Government College for Women University, Sialkot",
+    "city": "Sialkot",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Government College University, Faisalabad",
+    "city": "Faisalabad",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Government College University, Hyderabad",
+    "city": "Hyderabad",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Government College University, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Government College Women University, Faisalabad",
+    "city": "Faisalabad",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Government Sadiq College Women University",
+    "city": "Bahawal Pur",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Grand Asian University, Sialkot",
+    "city": "Sialkot",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Greenwich University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Habib University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Hajvery University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Hamdard University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Hands-Institute of Development Studies, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Hazara University",
+    "city": "Mansehra",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Health Services Academy (HSA), Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "HITEC University",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Hyderabad Institute for Technology & Management Sciences",
+    "city": "Hyderabad",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Ibadat International University, Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Ibn-e-Sina University, Mirpurkhas",
+    "city": "Mirpur Khas",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "ILMA University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Imperial College of Business Studies",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Indus University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Indus Valley School of Art & Architecture",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Information Technology University of the Punjab",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Institute for Art and Culture",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "Arts & Design"
+  },
+  {
+    "name": "Institute of Business Administration",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Institute of Business Management",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Institute of Management Science",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Institute of Management Sciences",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Institute of Space Technology",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "International Institute of Science, Arts and Technology, Gujranwala",
+    "city": "Gujranwala",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "International Islamic University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Iqra National University",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Iqra University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Islamabad University of Health Sciences and Emerging Technologies (IUHT) ,Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Islamia College Peshawar",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Islamia University",
+    "city": "Bahawal Pur",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Isra University",
+    "city": "Hyderabad",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Jinnah Sindh Medical University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Jinnah University for Women",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Kalam Bibi International Women Institute, Bannu",
+    "city": "Bannu",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Karachi Institute of Economics & Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Karachi Institute of Technology and Entrepreneurship (KITE), Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Karachi Metropolitan University, Karachi",
+    "city": "Abbottabad",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Karachi School of Business and Leadership",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Karakurum International University",
+    "city": "Gilgit",
+    "province": "Gilgit Baltistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "KASB Institute of Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Khawaja Freed University of Engineering & Information Technology, Rahim Yar Khan",
+    "city": "Rahim Yar Khan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Khushal Khan Khattak University",
+    "city": "Karak",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Khyber Medical University",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "King Edward Medical University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Kinnaird College for Women",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Kohat University of Science and Technology",
+    "city": "Kohat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Kohsar University, Murree",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Lahore College for Women University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Lahore Garrison University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Lahore Leads University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Lahore School of Economics",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Lahore University of Biological and Applied Sciences, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Lahore University of Management Sciences",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Lasbela University of Agriculture, Water & Marine Sciences",
+    "city": "Lasbella",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Liaquat University of Medical & Health Sciences",
+    "city": "Jamshoro",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Malir University of Science & Technology, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Mehran University of Engineering & Technology",
+    "city": "Khairpur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Metropolitan University Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Millennium Institute of Technology and Entrepreneurship, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Minhaj University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Mir Chakar Khan Rind University of Technology, Dera Ghazi Khan",
+    "city": "Dera Ghazi Khan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Mir Chakar Khan Rind University, Sibi Balochistan",
+    "city": "Sibi",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Mirpur University of Science & Technology",
+    "city": "Mirpur",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Mohi-ud-Din Islamic University",
+    "city": "Nerian Sharif",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Muhammad Ali Jinnah University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Muhammad Nawaz Shareef University of Agriculture",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Agriculture & Veterinary"
+  },
+  {
+    "name": "Muhammad Nawaz Sharif University of Engineering & Technology",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Mukabbir University of Science & Technology, Gujrat",
+    "city": "Gujrat",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Multan University of Science & Technology, Multan",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "MY University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Namal University, Mainwali",
+    "city": "Mianwali",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "National College of Arts",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Arts & Design"
+  },
+  {
+    "name": "National College of Business Administration & Economics",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "National Defense University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "National Excellence Institute (NEI), Rawalpindi",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "National Institute of Technology, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "National Skills University, Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "National Textile University",
+    "city": "Faisalabad",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "National University of Computer & Emerging Sciences",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "National University of Medical Sciences",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "National University of Modern Languages",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "National University of Pakistan",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "National University of Sciences & Technology",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "National University of Technology (NUTECH), Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "NED University of Engineering & Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Newport Institute of Communications & Economics",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "NFC Institute of Engineering & Technology",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Nippon Institute of Advanced Sciences, Sheikhupura",
+    "city": "Sheikhupura",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Nishtar Medical University, Multan",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "Northern University",
+    "city": "Nowshehra",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Nur International University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "PAF Air War College Institute, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Pak-Austria Fachhochschule Institute of Applied Sciences and Technology, Haripur",
+    "city": "Haripur",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Pakistan Global Institute, Rawat",
+    "city": "Rawat",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Pakistan Institute of Development Economics",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Pakistan Institute of Engineering & Applied Sciences",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Pakistan Institute of Fashion & Design",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Arts & Design"
+  },
+  {
+    "name": "Pakistan Military Academy",
+    "city": "Abbottabad",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Pakistan Naval Academy",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Peoples University of Medical & Health Sciences for Women",
+    "city": "Nawabshah",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Pir Mehr Ali Shah Arid Agriculture University",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Preston Institute of Management, Science & Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Preston University, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Preston University, Kohat",
+    "city": "Kohat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Punjab Tianjin University of Technology, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Punjab University of Technology, Rasul-Mandi Bahauddin",
+    "city": "Mandi Bahauddin",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Qarshi University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Quaid-e-Awam University of Engineering, Sciences & Technology",
+    "city": "Nawabshah",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Quaid-i-Azam University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Qurtaba University of Science & Information Technology",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Rashid Latif Khan University, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Rawalpindi Medical University",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "Rawalpindi Women University, Rawalpindi",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Riphah International University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Saifee Burhani University, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Salim Habib University (Former Barret Hodgson University), Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Sardar Bahadur Khan Women University",
+    "city": "Quetta",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Sarhad University of Science & Information Technology",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Shah Abdul Latif University",
+    "city": "Khairpur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Allah Buksh Soomro University of Arts, Design and Heritages, Jamshoro",
+    "city": "Jamshoro",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "Arts & Design"
+  },
+  {
+    "name": "Shaheed Benazir Bhutto City University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Benazir Bhutto Dewan University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Benazir Bhutto University",
+    "city": "Upper Dir",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Benazir Bhutto University of Veterinary & Animal Sciences",
+    "city": "Nawabshah",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Benazir Bhutto University, Shaheed Benazirabad",
+    "city": "Nawabshah",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Benazir Bhutto Women University",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Mohtarma Benazir Bhutto Medical University",
+    "city": "Larkana",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Zulfikar Ali Bhutto Institute of Science & Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Shaheed Zulfiqar Ali Bhutto Medical University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "Shaheed Zulfiqar Ali Bhutto University of Law",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Shifa Tameer-e-Millat University",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Shuhada-e-Army Public School University of Technology, Nowshera",
+    "city": "Nowshehra",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "Sindh Agriculture University, Tandojam",
+    "city": "Hyderabad",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Sindh Institute of Management & Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Sindh Institute of Medical Sciences",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Sindh Madresatul Islam University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Sir Syed (CASE) Institute of Technology, Islamabad",
+    "city": "Islamabad",
+    "province": "Islamabad Capital Territory",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Sir Syed University of Engineering & Technology",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Sohail University, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "South Punjab Institute of Science and Technology, Dera Ghazi Khan",
+    "city": "Dera Ghazi Khan",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Sukkur IBA University",
+    "city": "Sukkur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Textile Institute of Pakistan",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Thal University, Bhakkar",
+    "city": "Bhakkar",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "The Azad Jammu & Kashmir University of Bhimber",
+    "city": "Bhimber",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "The Bolan University of Medical and Health Sciences, Quetta",
+    "city": "Quetta",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "The Green International University, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "The Nazeer Hussain University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "The Shaikh Ayaz University, Shikarpur Sindh",
+    "city": "Shikarpur",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "The Sindh Institute of Physical Medicine and Rehabilitation, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "The Superior University",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "The University of Agriculture, D. I. Khan",
+    "city": "Dera Ismail Khan",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "The University of Agriculture, Peshawar",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "The University of Agriculture, Swat",
+    "city": "Swat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "Agriculture & Veterinary"
+  },
+  {
+    "name": "The University of Faisalabad",
+    "city": "Faisalabad",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "The University of Larkano",
+    "city": "Larkana",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "The University of Veterinary & Animal Sciences, Swat",
+    "city": "Swat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "The Women University",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "TIMES University, Multan",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "UIT University, Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Agriculture",
+    "city": "Faisalabad",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Art and Culture, Jamshoro",
+    "city": "Jamshoro",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "Arts & Design"
+  },
+  {
+    "name": "University of Azad Jammu & Kashmir",
+    "city": "Muzaffarabad",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Balochistan",
+    "city": "Quetta",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Baltistan, Skardu",
+    "city": "Skardu",
+    "province": "Gilgit Baltistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Buner",
+    "city": "Bunair",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Central Punjab",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Chakwal, Chakwal",
+    "city": "Chakwal",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Chenab, Gujrat",
+    "city": "Gujrat",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Child Health Sciences, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Medical"
+  },
+  {
+    "name": "University of Chitral",
+    "city": "Chitral",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Education",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Engineering & Technology",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Engineering & Technology",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "University of Engineering & Technology (UET), Mardan",
+    "city": "Mardan",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "University of Engineering & Technology, Taxila",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Engineering and Applied Sciences, Swat",
+    "city": "Swat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "Engineering & Technology"
+  },
+  {
+    "name": "University of FATA",
+    "city": "Kohat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Gujrat",
+    "city": "Gujrat",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Gwadar",
+    "city": "Gawadar",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Haripur",
+    "city": "Haripur",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Health Sciences",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Home Economics, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Jhang",
+    "city": "Jhang",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Kamalia",
+    "city": "Kamalia",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Karachi",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Kotli",
+    "city": "Kotli",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Lakki Marwat",
+    "city": "Lakki Marwat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Layyah",
+    "city": "Layyah",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Loralai",
+    "city": "Loralai",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Makran, Panjgur",
+    "city": "Punjgur",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Malakand",
+    "city": "Malakand",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Management & Technology",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Mianwali",
+    "city": "Mianwali",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Modern Sciences, Tando Muhammad Khan",
+    "city": "Tando Muhammad  Khan",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Narowal",
+    "city": "Narowal",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Okara",
+    "city": "Okara",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Peshawar",
+    "city": "Peshawar",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Poonch",
+    "city": "Poonch",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Sahiwal",
+    "city": "Sahiwal",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Sargodha",
+    "city": "Sargodha",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Science & Technology",
+    "city": "Bannu",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Science and Technology, Lahore",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Shangla",
+    "city": "Shangla",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Sialkot, Sialkot",
+    "city": "Sialkot",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Sindh",
+    "city": "Mirpur Khas",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of South Asia",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Southern Punjab",
+    "city": "Multan",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Sufism and Modern Sciences, Bhitshah Sindh",
+    "city": "Bhit Shah",
+    "province": "Sindh",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Swabi",
+    "city": "Swabi",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Swat",
+    "city": "Swat",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of the Punjab",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Turbat",
+    "city": "Turbat",
+    "province": "Balochistan",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Veterinary & Animal Sciences",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "University of Wah",
+    "city": "Rawalpindi",
+    "province": "Punjab",
+    "sector": "Private",
+    "discipline": "General"
+  },
+  {
+    "name": "Virtual University of Pakistan",
+    "city": "Lahore",
+    "province": "Punjab",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Woman University Swabi",
+    "city": "Swabi",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Women University Mardan",
+    "city": "Mardan",
+    "province": "Khyber Pakhtunkhwa",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Women University of Azad Jammu & Kashmir",
+    "city": "Bagh",
+    "province": "Azad Jammu & Kashmir",
+    "sector": "Public",
+    "discipline": "General"
+  },
+  {
+    "name": "Zia-ud-Din University",
+    "city": "Karachi",
+    "province": "Sindh",
+    "sector": "Private",
+    "discipline": "General"
+  }
+]

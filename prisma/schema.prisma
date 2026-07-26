@@ -75,6 +75,8 @@ model School {
   name          String
   type          InstitutionType @default(SCHOOL)
   board         String?
+  /// GOVERNMENT | PRIVATE — used mainly for colleges
+  ownership     String?
   /// External registry code (e.g. BSEK B26127) - unique when set
   externalCode  String?
   address       String          @default("")
@@ -93,6 +95,7 @@ model School {
   @@unique([externalCode])
   @@index([areaId, status])
   @@index([type, status])
+  @@index([type, ownership, status])
   @@index([status, createdAt])
   @@index([submittedById, createdAt])
   @@index([name])

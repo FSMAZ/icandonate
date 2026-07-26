@@ -19,11 +19,15 @@ export type InstitutionOption = {
   area: { id: string; name: string; district?: string };
 };
 
+export type OwnershipValue = "GOVERNMENT" | "PRIVATE";
+
 export type InstitutionFilterValue = {
   /** Town / zone: Korangi, Landhi, Gulshan… (not East/West admin districts) */
   town: string;
   areaId: string;
   institutionType: InstitutionTypeValue | "";
+  /** Government / Private — used when type is COLLEGE */
+  ownership: OwnershipValue | "";
   schoolId: string;
   grade: string;
 };
@@ -123,8 +127,27 @@ export function InstitutionCascade({
     };
   }, [value.town]);
 
+  const isCollege = value.institutionType === "COLLEGE";
+  const isUniversity = value.institutionType === "UNIVERSITY";
+  const ownershipReady = !isCollege || Boolean(value.ownership);
+  // Universities are city-wide (HEC list); schools/colleges stay area-scoped.
+  const placeReady = isUniversity || areaReady;
+
   const loadInstitutions = useCallback(async () => {
-    if (!needsInstitution || !value.institutionType || !value.areaId) {
+    if (!needsInstitution || !value.institutionType) {
+      setInstitutions([]);
+      return;
+    }
+    if (!isUniversity && !value.areaId) {
+      setInstitutions([]);
+      return;
+    }
+    // Form flow: college list only after Gov/Private is chosen.
+    if (
+      mode === "form" &&
+      value.institutionType === "COLLEGE" &&
+      !value.ownership
+    ) {
       setInstitutions([]);
       return;
     }
@@ -133,9 +156,14 @@ export function InstitutionCascade({
     try {
       const params = new URLSearchParams({
         type: value.institutionType,
-        areaId: value.areaId,
         limit: "2000",
       });
+      if (!isUniversity && value.areaId) {
+        params.set("areaId", value.areaId);
+      }
+      if (value.institutionType === "COLLEGE" && value.ownership) {
+        params.set("ownership", value.ownership);
+      }
       const res = await fetch(`/api/schools?${params}`, { cache: "no-store" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load");
@@ -146,7 +174,14 @@ export function InstitutionCascade({
     } finally {
       setLoading(false);
     }
-  }, [needsInstitution, value.institutionType, value.areaId]);
+  }, [
+    mode,
+    needsInstitution,
+    isUniversity,
+    value.institutionType,
+    value.areaId,
+    value.ownership,
+  ]);
 
   useEffect(() => {
     void loadInstitutions();
@@ -168,6 +203,7 @@ export function InstitutionCascade({
       ...value,
       town,
       areaId: "",
+      ownership: "",
       schoolId: "",
     });
     setShowAdd(false);
@@ -177,6 +213,7 @@ export function InstitutionCascade({
     onChange({
       ...value,
       areaId,
+      ownership: "",
       schoolId: "",
       // Default to School once an area is chosen (form + filters).
       institutionType: value.institutionType || "SCHOOL",
@@ -187,11 +224,20 @@ export function InstitutionCascade({
     onChange({
       ...value,
       institutionType,
+      ownership: "",
       schoolId: "",
       grade: "",
     });
     setShowAdd(false);
     setToast("");
+  }
+
+  function setOwnership(ownership: OwnershipValue | "") {
+    onChange({
+      ...value,
+      ownership,
+      schoolId: "",
+    });
   }
 
   async function submitInstitution(e: React.FormEvent) {
@@ -209,6 +255,9 @@ export function InstitutionCascade({
           name: addName,
           board: addBoard || null,
           type: value.institutionType,
+          ...(value.institutionType === "COLLEGE" && value.ownership
+            ? { ownership: value.ownership }
+            : {}),
         }),
       });
       const json = await res.json();
@@ -327,11 +376,35 @@ export function InstitutionCascade({
         )}
       </label>
 
+      {needsInstitution && isCollege && areaReady && (
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="label-text">College type</span>
+          <select
+            className="input"
+            value={value.ownership}
+            disabled={disabled}
+            onChange={(e) =>
+              setOwnership(e.target.value as OwnershipValue | "")
+            }
+          >
+            <option value="">
+              {anyLabel ? "All (gov & private)" : "Select government or private"}
+            </option>
+            <option value="GOVERNMENT">Government</option>
+            <option value="PRIVATE">Private</option>
+          </select>
+        </label>
+      )}
+
       {needsInstitution && (
         <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-2">
-          {!areaReady ? (
+          {!placeReady ? (
             <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
-              Select an area to see its schools.
+              Select an area to see institutions.
+            </p>
+          ) : isCollege && !ownershipReady && !anyLabel ? (
+            <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
+              Select Government or Private to see colleges in this area.
             </p>
           ) : (
             <>
@@ -340,14 +413,18 @@ export function InstitutionCascade({
                 <select
                   className="input"
                   value={value.schoolId}
-                  disabled={disabled || loading}
+                  disabled={
+                    disabled ||
+                    loading ||
+                    (isCollege && !ownershipReady && !anyLabel)
+                  }
                   onChange={(e) => patch({ schoolId: e.target.value })}
                 >
                   <option value="">
                     {loading
-                      ? "Loading schools…"
+                      ? `Loading ${typeLabel.toLowerCase()}s…`
                       : anyLabel
-                        ? "All schools"
+                        ? `All ${typeLabel.toLowerCase()}s`
                         : `Select ${typeLabel.toLowerCase()}`}
                   </option>
                   {institutions.map((s) => (
@@ -361,16 +438,34 @@ export function InstitutionCascade({
                     {errors?.schoolId || loadError}
                   </span>
                 )}
-                {!loading && institutions.length === 0 && (
+                {isUniversity && (
                   <span className="text-xs text-ink-muted">
-                    No schools found in this area yet.
+                    HEC recognised universities in Karachi (city-wide list).
+                  </span>
+                )}
+                {!loading &&
+                  ownershipReady &&
+                  institutions.length === 0 && (
+                  <span className="text-xs text-ink-muted">
+                    No {typeLabel.toLowerCase()}s found
+                    {!isUniversity ? " in this area yet" : " yet"}
+                    {isCollege && value.ownership
+                      ? ` (${value.ownership === "GOVERNMENT" ? "government" : "private"})`
+                      : ""}
+                    .
                   </span>
                 )}
               </label>
 
               {selectedSchool?.externalCode ? (
                 <label className="flex flex-col gap-1.5 text-sm">
-                  <span className="label-text">School code</span>
+                  <span className="label-text">
+                    {isUniversity
+                      ? "University code"
+                      : isCollege
+                        ? "College code"
+                        : "School code"}
+                  </span>
                   <input
                     className="input bg-sand/50 font-mono tracking-wide"
                     value={selectedSchool.externalCode}
@@ -382,7 +477,11 @@ export function InstitutionCascade({
             </>
           )}
 
-          {mode === "form" && showAddInstitution && areaReady && (
+          {mode === "form" &&
+            showAddInstitution &&
+            placeReady &&
+            ownershipReady &&
+            !isUniversity && (
             <div className="rounded-xl border border-border/70 bg-sand/40 px-3 py-2.5">
               {!showAdd ? (
                 <button

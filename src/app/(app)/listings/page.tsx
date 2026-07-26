@@ -72,6 +72,7 @@ const emptyFilters: Filters = {
   town: "",
   areaId: "",
   institutionType: "",
+  ownership: "",
   schoolId: "",
   grade: "",
   price: "",
@@ -102,6 +103,7 @@ function ListingsPageInner() {
     if (filters.institutionType) {
       params.set("institutionType", filters.institutionType);
     }
+    if (filters.ownership) params.set("ownership", filters.ownership);
     if (filters.schoolId) params.set("schoolId", filters.schoolId);
     if (filters.grade) params.set("grade", filters.grade);
     if (filters.price) params.set("price", filters.price);
