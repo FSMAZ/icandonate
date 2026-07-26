@@ -114,25 +114,24 @@ export default function VerificationPage() {
             <li className="flex gap-3">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>
-                <strong className="text-ink">Never cash to the beneficiary</strong>
-                {" - "}students, patients, and families do not receive direct
-                transfers from the platform.
+                <strong className="text-ink">Never cash to the beneficiary.</strong>{" "}
+                Students, patients, and families do not receive direct transfers
+                from the platform.
               </span>
             </li>
             <li className="flex gap-3">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>
-                <strong className="text-ink">Bank transfer + proof</strong>
-                {" - "}donations are confirmed by our team before they count
-                toward the goal.
+                <strong className="text-ink">Bank transfer + proof.</strong>{" "}
+                Donations are confirmed by our team before they count toward the
+                goal.
               </span>
             </li>
             <li className="flex gap-3">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>
-                <strong className="text-ink">Zakat &amp; sadaqah flags</strong>
-                {" - "}campaigns mark eligibility so donors can choose
-                intentionally.
+                <strong className="text-ink">Zakat &amp; sadaqah flags.</strong>{" "}
+                Campaigns mark eligibility so donors can choose intentionally.
               </span>
             </li>
           </ul>
