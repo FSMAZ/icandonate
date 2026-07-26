@@ -16,7 +16,7 @@ const AnimatedBookshelf = dynamic(
     ssr: false,
     loading: () => (
       <div
-        className="mx-auto h-48 w-full max-w-md rounded-2xl bg-sand/60 sm:h-56"
+        className="skeleton mx-auto h-48 w-full max-w-md rounded-2xl sm:h-56"
         aria-hidden
       />
     ),
@@ -112,6 +112,7 @@ export default async function LandingPage() {
       <LandingHeader />
 
       {/* Hero */}
+      <main id="main-content">
       <section className="relative overflow-hidden pt-[5.5rem] sm:pt-28">
         <div className="pointer-events-none absolute inset-0">
           <div className="glow-moss absolute -left-24 top-0 h-80 w-80 rounded-full blur-3xl" />
@@ -121,14 +122,14 @@ export default async function LandingPage() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:pb-24">
           <div className="fade-up max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-moss">
-              Sharing is Caring. Verified. Trusted. Local.
+              Verified Assistance · Sharing is Caring
             </p>
             <h1 className="mt-5 font-display text-display-xl font-semibold text-wall">
-              Give books a second life.
+              Help that is verified first.
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-              Buy, sell, or donate used books with verified local community. Save
-              money, reduce waste, and help another person succeed.
+              Books, education fees, and medical support — one trusted platform.
+              Cases are verified before fundraising; book sharing stays school-local.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
@@ -137,9 +138,9 @@ export default async function LandingPage() {
               >
                 Get started free
               </Link>
-              <a href="#faq" className="btn-secondary px-7">
-                Read FAQ
-              </a>
+              <Link href="/assist" className="btn-secondary px-7">
+                Explore assistance
+              </Link>
             </div>
           </div>
 
@@ -453,6 +454,7 @@ export default async function LandingPage() {
           </Reveal>
         </div>
       </section>
+      </main>
 
       <LandingFooter />
     </div>

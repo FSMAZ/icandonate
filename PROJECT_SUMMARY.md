@@ -1,22 +1,76 @@
 # icandonate — Project Summary (End to End)
 
-**Product:** Verified local used-book sharing for Karachi  
+**Product:** Verified Social Assistance Platform (Karachi-first)  
+**Was:** Book marketplace → **Now:** scalable assistance platform (Books is one module)  
+**Live modules:** Book donation & selling · Education fee assistance · Medical assistance · Volunteer · Messaging  
 **Tagline:** Sharing is Caring. Verified. Trusted. Local.  
-**Hero:** Give books a second life.  
+**Hero:** Help that is verified first.  
 **Live:** https://icandonate.com · https://www.icandonate.com  
 **Repo:** https://github.com/LoopVerses/icandonate  
 
 **Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS · Prisma + Supabase Postgres · next-auth (Credentials + Google) · Zod + React Hook Form · Resend (optional email) · Google Analytics (`G-VTHPNT52J4`) · deploy on Vercel  
 
+**Design system:** Warm wall/moss/sand tokens with light + dark modes (`html.dark`), AA focus/contrast, skip link, motion (respects `prefers-reduced-motion`), loading skeletons, empty/error/success state panels.
+
 **No AI/LLM** in this product (by design).
+
+---
+
+## 0. Platform architecture (why this design)
+
+Books are **one module**. Education and Medical are **new modules**. Future types (Scholarship, Food, Disaster Relief, Uniform, Wheelchair, …) plug into the same core — **no engine rewrite**.
+
+```
+Core Platform
+│
+├── Book Donation          ← module (legacy Listing; BOOK plugin)
+├── Book Selling           ← module (same)
+├── Education Fee Assistance
+├── Medical Assistance
+├── Future: Scholarship / Food / Disaster / Uniform / Wheelchair …
+├── Volunteer
+├── Messaging
+├── Verification Engine    ← shared (type-agnostic)
+├── Campaign Engine        ← shared
+├── Donation Engine        ← shared
+├── Payment Engine         ← shared
+├── Notification Engine    ← shared
+└── Admin Platform         ← shared
+```
+
+**Invariant:** business logic in shared engines must **not** depend on `CampaignType`. Type-specific behaviour lives only in an `AssistanceTypeDefinition` plugin (`src/modules/shared/domain/plugin.ts`), registered in `src/modules/shared/registry.ts`.
+
+**Adding a new type (e.g. Uniform Assistance):**
+
+1. Prisma `CampaignType` enum + migration  
+2. `CampaignCategory` seed  
+3. Plugin (`createSchema`, `toCreateInput`, docs, FAQ, checklist, disbursement hooks)  
+4. One line in the registry  
+5. Thin UI pages under `/assist/...`  
+
+Documented in [`ADDING_ASSISTANCE_TYPE.md`](ADDING_ASSISTANCE_TYPE.md).
+
+**Why this is best**
+
+| Benefit | Meaning |
+|---------|---------|
+| **No duplicate engines** | Auth, verification, campaign, donation, payment, notifications, messaging, admin stay once |
+| **Unlimited future types** | New `CampaignType` + plugin — not a fork of the product |
+| **Configuration-driven** | Forms, checklists, FAQ, payee copy, disbursement UI come from the plugin |
+| **Enterprise-ready** | Clear module boundaries; engines stay stable as product surface grows |
+| **Client-speed** | “Add Scholarship” = days of form/config work, not months of rewrite |
 
 ---
 
 ## 1. What the product does
 
-Users in **Karachi** list books they want to **buy** or **sell/donate**, scoped to a real institution (school, college, university, institute, or Other/Home). Others browse with the same filters, open a listing, reveal contact (per owner settings), message the owner, or share a public link.
+**Assistance hub** (`/assist`): choose Books, Fee, or Medical (more types via plugins later).
 
-Core promise: **local + verified institutions** so matching stays campus-relevant, not a generic city marketplace.
+- **Books:** Marketplace module — buy/sell/donate used books scoped to verified institutions; listings, share links, messaging (`usesCampaignEngine: false` until migrated).
+- **Fee / Medical:** Campaign modules — request → verify → publish → donate → disburse to institution → receipt closes campaign. Same engines; different plugins.
+- **Volunteer / Institutions:** Intake + school approve queue; linked from the unified admin hub.
+
+Core promise: **verify first, then help** — one trusted process across all assistance types.
 
 ---
 
@@ -206,7 +260,17 @@ Parser reads SharePoint cards (`City='Karachi'`, Province, Sector, Discipline).
 | **Message** | Listing-scoped chat |
 | **SchoolRequest** | Legacy add-school form |
 | **VolunteerInterest** | Volunteer applications |
+| **Campaign** | Aggregate root: type/status enums, goal/raised, zakat/sadaqah, partial/anonymous/recurring, expiry |
+| **CampaignCategory** | Enum-linked category catalog (`BOOK`, `EDUCATION_FEES`, `MEDICAL`, …) |
+| **Beneficiary** · **Hospital** | Campaign parties (School institution reused for fees) |
+| **Verification** · stages · attachments · activity logs | Universal verification engine (all campaign types) |
+| **Donation** · **Payment** · **Receipt** | Partial/anonymous/recurring gifts; multi-gateway payments |
+| **CampaignTimeline** · **CampaignUpdate** · **CampaignMedia** | History, public updates, media |
+| **AuditLog** · **NotificationOutbox** | Audit trail + async notifications |
 
+**CampaignType:** `BOOK` \| `EDUCATION_FEES` \| `MEDICAL` (Prisma enum — never hardcode).  
+**CampaignStatus:** Draft → Pending Verification → Under Review → Approved/Rejected → Published → Funded/Completed/Cancelled/Expired.  
+**Listing** remains the books marketplace model (`BOOK` plugin uses `usesCampaignEngine: false`).  
 **School.ownership:** `GOVERNMENT` \| `PRIVATE` (colleges; universities may mirror HEC sector).  
 
 **RLS:** Area + School locked for anon/authenticated in Supabase; app uses Prisma `DATABASE_URL` / `DIRECT_URL`.
@@ -229,22 +293,56 @@ Parser reads SharePoint cards (`City='Karachi'`, Province, Sector, Discipline).
 | `/api/admin/volunteers` · `[id]` | Admin volunteers |
 | `/api/signup` · `/api/auth/*` | Auth + verify |
 | `/api/feedback` | Feedback email |
+| `/api/assist/cases` | Create/list campaigns (**plugin-driven**, no type switches) |
+| `/api/assist/campaigns` | Public published campaigns |
+| `/api/assist/campaigns/[id]/donate` · payments · share | Donation + payment + share |
+| `/api/admin/assist/*` | Verification, checklist, disbursements, receipts, requests |
+| `/api/webhooks/payments/[gateway]` | Provider webhooks → donation engine |
 
 ---
 
 ## 9. App routes (after login)
 
-**Nav:** Dashboard · Listings · Messages · Support · Feedback · Future Plans  
+**Nav:** Dashboard · Assist · Books · Messages · Volunteer · Plans  
 
 | Route | Purpose |
 |-------|---------|
-| `/dashboard` | Stats + your listings (English empty states) |
-| `/listings` | Feed + cascade filters + View / Share |
-| `/books` | Create listing wizard |
+| `/dashboard` | Stats + your listings |
+| `/assist` | Assistance type hub |
+| `/assist/fee` · `/new` | Education fee campaigns + Zadqa-style multi-step request |
+| `/assist/medical` · `/new` | Medical campaigns + multi-step patient request |
+| `/assist/c/[slug]` | Premium campaign page (hero, story, verification, docs, timeline, gallery, updates, donors, progress, related, FAQ, share, donate) + OG/Twitter/JSON-LD |
+| `/admin/disbursements` | Pay school + upload receipt → auto-complete |
+| `/listings` | Book feed + filters + View / Share |
+| `/books` | Create book listing wizard |
 | `/messages` | Inbox / thread |
 | `/settings` | Profile + contact priority |
-| `/admin/schools` | Approve institutions |
-| `/admin/volunteers` | Volunteer triage |
+| `/admin` | Admin dashboard (sidebar shell) |
+| `/admin/pending` · `/approved` · `/medical` · `/education` | Campaign lists |
+| `/admin/requests/[id]` | Request workspace: Timeline, Documents, Verification, Payments, Receipts, Comments, History |
+| `/admin/verification` | Verification queue → opens request Verification tab |
+| `/admin/payments` · `/receipts` | Payment confirmation + receipts |
+| `/admin/books` · `/hospitals` · `/schools` · `/donors` · `/beneficiaries` | Directories |
+| `/admin/reports` · `/audit` | Reports + audit logs |
+| `/admin/volunteers` · `/disbursements` | Volunteers + payouts (Dashboard shortcuts) |
+
+### Shared engines & plugins (`src/modules/`)
+
+| Layer | Path | Role |
+|-------|------|------|
+| Registry | `shared/registry.ts` | All `AssistanceTypeDefinition` plugins |
+| Plugin contract | `shared/domain/plugin.ts` | Config hooks — engines call these only |
+| Verification | `verification-engine/` + `verification/` | Universal stages; checklist via plugin |
+| Campaign | `campaign/` + `shared/application/campaign-create-service` | Create/publish/public page |
+| Donation | `donation-engine/` | Type-agnostic gifts |
+| Payment | `payment/` | Bank, JazzCash, EasyPaisa, Stripe, PayFast |
+| Notification | `notification/` | Outbox events |
+| Admin | `admin/` | Stats, directories, request workspace |
+| Modules | `books/adapter`, `fee-assistance/plugin`, `medical-assistance/plugin` | Type config only |
+
+**Donation Engine:** one-time / recurring / anonymous / corporate · share · receipts + tax receipts · history · refunds · pending/failed · payment logs · webhooks.
+
+See [`ADDING_ASSISTANCE_TYPE.md`](ADDING_ASSISTANCE_TYPE.md).
 
 ---
 
@@ -286,21 +384,26 @@ npm run dev
 1. Final Instagram URL on marketing  
 2. Verify domain on Resend for production email  
 3. Soft-delete policy polish  
-4. Message polling → websockets if volume needs it  
+4. Message polling to websockets if volume needs it  
 5. Institutes registry (structured list beyond brand seed)  
-6. Optional: more HEC campuses / private college updates as lists change  
+6. Optional future modules via plugins: Scholarship, Food, Disaster Relief, Uniform, Wheelchair  
+7. Optional: migrate Books Listing onto Campaign engine (`usesCampaignEngine: true`)  
+8. Optional: unify School/Medical disbursement tables into one generic disbursement model  
 
 ---
 
-## 14. Changelog snapshot (institutions work)
+## 14. Changelog snapshot
 
 | When | What |
 |------|------|
 | Jul 2026 | Karachi areas + BSEK schools cascade; dedupe; English UI |
-| Jul 2026 | College ownership field; 181 gov + 173 private colleges; Gov/Private UI step |
-| Jul 2026 | Town list excludes city name “Karachi” |
-| Jul 2026 | HEC scrape → 59 Karachi universities; city-wide university dropdown |
+| Jul 2026 | School ownership; 181 gov + 173 private colleges; HEC universities |
+| Jul 2026 | **Assistance platform:** CampaignType plugins, Fee + Medical modules |
+| Jul 2026 | Universal verification engine; donation/payment engines; admin shell |
+| Jul 2026 | Premium public campaign pages; design system (light/dark) |
+| Jul 2026 | Config-driven architecture — engines type-agnostic; see `ADDING_ASSISTANCE_TYPE.md` |
 
 ---
 
-*Updated 26 Jul 2026 — End-to-end: auth → cascade (town/area/type/ownership) → schools · colleges · HEC universities → listings · share · messages · volunteer · admin.*
+*Updated 26 Jul 2026 — Verified Social Assistance Platform: plugin registry + shared engines; Books / Education / Medical modules; unlimited future CampaignTypes without core rewrite.*
+

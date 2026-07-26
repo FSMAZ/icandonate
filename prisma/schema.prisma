@@ -10,6 +10,8 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// ─── Legacy / books marketplace ──────────────────────────────────────────────
+
 enum SchoolStatus {
   PENDING
   APPROVED
@@ -21,6 +23,210 @@ enum InstitutionType {
   COLLEGE
   UNIVERSITY
   INSTITUTE
+}
+
+// ─── Campaign platform (enum-driven) ─────────────────────────────────────────
+
+enum CampaignType {
+  BOOK
+  EDUCATION_FEES
+  MEDICAL
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PUBLISHED
+  FUNDED
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum VerificationStatus {
+  PENDING
+  IN_PROGRESS
+  APPROVED
+  REJECTED
+  NEEDS_MORE_INFORMATION
+}
+
+/// Universal verification pipeline — every campaign type uses these stages.
+enum VerificationStageKind {
+  SUBMITTED
+  DOCUMENTS_RECEIVED
+  IDENTITY_VERIFIED
+  INSTITUTION_VERIFIED
+  FRAUD_CHECK
+  MANUAL_REVIEW
+  APPROVED
+  REJECTED
+  NEEDS_MORE_INFORMATION
+}
+
+enum VerificationStageResult {
+  PENDING
+  PASSED
+  FAILED
+  SKIPPED
+  INFO_REQUESTED
+}
+
+enum VerificationDocumentKind {
+  CNIC
+  CHALLAN
+  MEDICAL_BILL
+  MEDICAL_REPORT
+  ENROLLMENT
+  GUARDIAN_CNIC
+  STUDENT_B_FORM
+  FEE_VOUCHER
+  INCOME_PROOF
+  UTILITY_BILL
+  SUPPORTING
+  PRESCRIPTION
+  LAB_REPORT
+  HOSPITAL_LETTER
+  MEDICAL_IMAGE
+  INVOICE
+  MEDICINE_BILL
+  HOSPITAL_BILL
+  DISCHARGE_SUMMARY
+  TREATMENT_REPORT
+  OTHER
+}
+
+enum DisbursementStatus {
+  PENDING
+  SENT_TO_SCHOOL
+  SENT_TO_HOSPITAL
+  SENT_TO_PHARMACY
+  RECEIPT_UPLOADED
+  VERIFIED
+  COMPLETED
+  FAILED
+}
+
+enum MedicalPayee {
+  HOSPITAL
+  PHARMACY
+}
+
+enum DonationStatus {
+  PENDING
+  PARTIAL
+  CONFIRMED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum DonationFrequency {
+  ONE_TIME
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum PaymentGateway {
+  BANK_TRANSFER
+  JAZZCASH
+  EASYPAISA
+  STRIPE
+  PAYFAST
+  OTHER
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  AWAITING_PROOF
+  UNDER_REVIEW
+  AUTHORIZED
+  CAPTURED
+  CONFIRMED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum ReceiptStatus {
+  ISSUED
+  VOID
+}
+
+enum ReceiptKind {
+  DONATION
+  TAX
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  COMPLETED
+  REJECTED
+  FAILED
+}
+
+enum WebhookEventStatus {
+  PENDING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum PaymentLogLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+enum ShareChannel {
+  LINK
+  WHATSAPP
+  FACEBOOK
+  TWITTER
+  EMAIL
+  OTHER
+}
+
+enum CampaignMediaKind {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+enum TimelineEventType {
+  CREATED
+  SUBMITTED
+  STATUS_CHANGED
+  VERIFIED
+  PUBLISHED
+  DONATION_RECEIVED
+  FUNDED
+  DISBURSED
+  RECEIPT_UPLOADED
+  TREATMENT_UPDATE
+  UPDATE_POSTED
+  EXPIRED
+  CANCELLED
+  NOTE
+}
+
+enum AuditEntityType {
+  CAMPAIGN
+  VERIFICATION
+  DONATION
+  PAYMENT
+  DISBURSEMENT
+  BENEFICIARY
+  USER
+  OTHER
 }
 
 model User {
@@ -49,6 +255,21 @@ model User {
   reviewedSchools    School[]  @relation("SchoolReviewer")
   volunteerInterests VolunteerInterest[]
 
+  campaignsCreated   Campaign[]      @relation("CampaignCreator")
+  verificationsDone       Verification[]            @relation("Verifier")
+  verificationStagesDone  VerificationStageEntry[]   @relation("StageReviewer")
+  verificationActivities  VerificationActivityLog[]  @relation("ActivityActor")
+  donationsMade           Donation[]
+  paymentsConfirmed         Payment[]             @relation("PaymentConfirmer")
+  refundsRequested          Refund[]              @relation("RefundRequester")
+  refundsProcessed          Refund[]              @relation("RefundProcessor")
+  disbursementsDone         SchoolDisbursement[]  @relation("DisbursementActor")
+  medicalDisbursementsDone  MedicalDisbursement[] @relation("MedicalDisbursementActor")
+  campaignUpdates           CampaignUpdate[]
+  campaignShares            CampaignShare[]
+  auditLogs                 AuditLog[]
+  adminComments             AdminComment[]
+
   @@index([emailVerifyToken])
   @@index([deletedAt])
   @@index([primaryAreaId])
@@ -65,19 +286,21 @@ model Area {
   schools   School[]
   users     User[]   @relation("UserPrimaryArea")
   volunteerInterests VolunteerInterest[]
+  campaigns Campaign[]
+  hospitals Hospital[]
+  beneficiaries Beneficiary[]
 
   @@unique([name, district, town])
   @@index([isActive, name])
 }
 
+/// Institution registry (BSEK / colleges / HEC) — also used by EDUCATION_FEES campaigns.
 model School {
   id            String          @id @default(cuid())
   name          String
   type          InstitutionType @default(SCHOOL)
   board         String?
-  /// GOVERNMENT | PRIVATE — used mainly for colleges
   ownership     String?
-  /// External registry code (e.g. BSEK B26127) - unique when set
   externalCode  String?
   address       String          @default("")
   areaId        String
@@ -91,6 +314,8 @@ model School {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
   listings      Listing[]
+  campaigns     Campaign[]
+  disbursements SchoolDisbursement[]
 
   @@unique([externalCode])
   @@index([areaId, status])
@@ -101,6 +326,7 @@ model School {
   @@index([name])
 }
 
+/// Book marketplace listing — unchanged domain for buy/sell/donate books.
 model Listing {
   id           String        @id @default(cuid())
   userId       String
@@ -118,7 +344,7 @@ model Listing {
   notes        String        @default("")
   meetupMethod String        @default("school")
   address      String        @default("")
-  status       String        @default("active") // active | sold | donated | fulfilled | removed | expired
+  status       String        @default("active")
   createdAt    DateTime      @default(now())
   expiresAt    DateTime?
   views        ListingView[]
@@ -173,7 +399,7 @@ model SchoolRequest {
   mapLocation    String   @default("")
   board          String
   classesOffered String
-  status         String   @default("pending") // pending | approved | rejected
+  status         String   @default("pending")
   createdAt      DateTime @default(now())
 
   @@index([status, createdAt])
@@ -195,11 +421,530 @@ model VolunteerInterest {
   hoursPerWeek String
   mode         String
   notes        String   @default("")
-  status       String   @default("new") // new | contacted | archived
+  status       String   @default("new")
   createdAt    DateTime @default(now())
 
   @@index([status, createdAt])
   @@index([email, createdAt])
   @@index([userId])
   @@index([areaId])
+}
+
+// ─── Campaign domain ─────────────────────────────────────────────────────────
+
+model CampaignCategory {
+  id          String     @id @default(cuid())
+  /// Stable key; new categories can map to CampaignType without code forks
+  slug        String     @unique
+  name        String
+  description String     @default("")
+  type        CampaignType
+  isActive    Boolean    @default(true)
+  sortOrder   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  campaigns   Campaign[]
+
+  @@index([type, isActive])
+}
+
+model Beneficiary {
+  id        String   @id @default(cuid())
+  fullName  String
+  phone     String   @default("")
+  email     String   @default("")
+  cnicMasked String  @default("")
+  city      String   @default("Karachi")
+  areaId    String?
+  area      Area?    @relation(fields: [areaId], references: [id])
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  campaigns Campaign[]
+
+  @@index([fullName])
+  @@index([areaId])
+}
+
+model Hospital {
+  id        String   @id @default(cuid())
+  name      String
+  address   String   @default("")
+  phone     String   @default("")
+  city      String   @default("Karachi")
+  areaId    String?
+  area      Area?    @relation(fields: [areaId], references: [id])
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  campaigns Campaign[]
+  medicalDisbursements MedicalDisbursement[]
+
+  @@index([name])
+  @@index([city, isActive])
+  @@index([areaId])
+}
+
+model Campaign {
+  id              String         @id @default(cuid())
+  type            CampaignType
+  status          CampaignStatus @default(DRAFT)
+  categoryId      String?
+  category        CampaignCategory? @relation(fields: [categoryId], references: [id])
+  title           String
+  summary         String         @default("")
+  story           String         @default("")
+  /// Type-specific payload (fee challan fields, medical urgency, etc.) — not hardcoded columns per type
+  details         Json?
+  slug            String         @unique
+  goalAmount      Int
+  raisedAmount    Int            @default(0)
+  /// Allow gifts smaller than remaining goal
+  allowPartialDonations Boolean  @default(true)
+  /// Allow donors without revealing identity publicly
+  allowAnonymousDonations Boolean @default(true)
+  /// Allow recurring donation schedules
+  allowRecurringDonations Boolean @default(false)
+  zakatEligible   Boolean        @default(false)
+  sadaqahEligible Boolean        @default(true)
+  currency        String         @default("PKR")
+  city            String         @default("Karachi")
+  areaId          String?
+  area            Area?          @relation(fields: [areaId], references: [id])
+  schoolId        String?
+  school          School?        @relation(fields: [schoolId], references: [id])
+  hospitalId      String?
+  hospital        Hospital?      @relation(fields: [hospitalId], references: [id])
+  beneficiaryId   String?
+  beneficiary     Beneficiary?   @relation(fields: [beneficiaryId], references: [id])
+  creatorId       String
+  creator         User           @relation("CampaignCreator", fields: [creatorId], references: [id])
+  publishedAt     DateTime?
+  expiresAt       DateTime?
+  fundedAt        DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  verification         Verification?
+  donations            Donation[]
+  timeline             CampaignTimeline[]
+  updates              CampaignUpdate[]
+  media                CampaignMedia[]
+  shares               CampaignShare[]
+  disbursement         SchoolDisbursement?
+  medicalDisbursement  MedicalDisbursement?
+  adminComments        AdminComment[]
+
+  @@index([type, status, createdAt])
+  @@index([status, expiresAt])
+  @@index([creatorId, createdAt])
+  @@index([categoryId])
+  @@index([schoolId])
+  @@index([hospitalId])
+  @@index([beneficiaryId])
+  @@index([zakatEligible, status])
+  @@index([sadaqahEligible, status])
+}
+
+/// Internal admin notes on a campaign (never public).
+model AdminComment {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  body       String
+  createdAt  DateTime @default(now())
+
+  @@index([campaignId, createdAt])
+  @@index([authorId])
+}
+
+/// Funds paid to the school (never to the student). Receipt closes the campaign.
+model SchoolDisbursement {
+  id              String             @id @default(cuid())
+  campaignId      String             @unique
+  campaign        Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  schoolId        String?
+  school          School?            @relation(fields: [schoolId], references: [id])
+  amount          Int
+  status          DisbursementStatus @default(PENDING)
+  /// School bank / transfer details used for payout
+  schoolAccount   String             @default("")
+  transferRef     String             @default("")
+  receiptUrl      String             @default("")
+  receiptNote     String             @default("")
+  paidAt          DateTime?
+  receiptAt       DateTime?
+  verifiedAt      DateTime?
+  completedAt     DateTime?
+  actorId         String?
+  actor           User?              @relation("DisbursementActor", fields: [actorId], references: [id])
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([status, createdAt])
+  @@index([schoolId])
+}
+
+/// Funds paid to hospital or pharmacy (never to the patient). Completion docs close the campaign.
+model MedicalDisbursement {
+  id              String             @id @default(cuid())
+  campaignId      String             @unique
+  campaign        Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  hospitalId      String?
+  hospital        Hospital?          @relation(fields: [hospitalId], references: [id])
+  payeeType       MedicalPayee       @default(HOSPITAL)
+  payeeName       String             @default("")
+  amount          Int
+  status          DisbursementStatus @default(PENDING)
+  payeeAccount    String             @default("")
+  transferRef     String             @default("")
+  /// Completion uploads: invoices, medicine/hospital bills, discharge, treatment report
+  completionDocs  Json?
+  receiptNote     String             @default("")
+  paidAt          DateTime?
+  receiptAt       DateTime?
+  verifiedAt      DateTime?
+  completedAt     DateTime?
+  actorId         String?
+  actor           User?              @relation("MedicalDisbursementActor", fields: [actorId], references: [id])
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([status, createdAt])
+  @@index([hospitalId])
+  @@index([payeeType, status])
+}
+
+model Verification {
+  id            String                @id @default(cuid())
+  campaignId    String                @unique
+  campaign      Campaign              @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  status        VerificationStatus    @default(PENDING)
+  currentStage  VerificationStageKind @default(SUBMITTED)
+  notes         String                @default("")
+  checklist     Json?
+  reviewerId    String?
+  reviewer      User?                 @relation("Verifier", fields: [reviewerId], references: [id])
+  submittedAt   DateTime?
+  decidedAt     DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  documents     VerificationDocument[]
+  stages        VerificationStageEntry[]
+  activityLogs  VerificationActivityLog[]
+
+  @@index([status, createdAt])
+  @@index([currentStage, status])
+  @@index([reviewerId])
+}
+
+model VerificationDocument {
+  id             String                   @id @default(cuid())
+  verificationId String
+  verification   Verification             @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  kind           VerificationDocumentKind
+  label          String                   @default("")
+  url            String
+  createdAt      DateTime                 @default(now())
+
+  @@index([verificationId, kind])
+}
+
+/// One record per stage in the universal pipeline (updated as review progresses).
+model VerificationStageEntry {
+  id              String                   @id @default(cuid())
+  verificationId  String
+  verification    Verification             @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  stage           VerificationStageKind
+  result          VerificationStageResult  @default(PENDING)
+  reviewerId      String?
+  reviewer        User?                    @relation("StageReviewer", fields: [reviewerId], references: [id])
+  /// Internal admin comment
+  comment         String                   @default("")
+  /// Safe text shown on public timeline when visibleToPublic
+  publicComment   String                   @default("")
+  completedAt     DateTime?
+  /// Public campaigns only expose stages with this flag
+  visibleToPublic Boolean                  @default(false)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  attachments     VerificationStageAttachment[]
+
+  @@unique([verificationId, stage])
+  @@index([verificationId, completedAt])
+  @@index([stage, result])
+  @@index([visibleToPublic])
+}
+
+model VerificationStageAttachment {
+  id        String                 @id @default(cuid())
+  stageId   String
+  stage     VerificationStageEntry @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  label     String                 @default("")
+  url       String
+  createdAt DateTime               @default(now())
+
+  @@index([stageId])
+}
+
+model VerificationActivityLog {
+  id             String                @id @default(cuid())
+  verificationId String
+  verification   Verification          @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  stage          VerificationStageKind?
+  action         String
+  message        String                @default("")
+  meta           Json?
+  actorId        String?
+  actor          User?                 @relation("ActivityActor", fields: [actorId], references: [id])
+  createdAt      DateTime              @default(now())
+
+  @@index([verificationId, createdAt])
+  @@index([stage, createdAt])
+  @@index([action, createdAt])
+}
+
+model Donation {
+  id              String            @id @default(cuid())
+  campaignId      String
+  campaign        Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  donorId         String?
+  donor           User?             @relation(fields: [donorId], references: [id])
+  donorName       String            @default("")
+  donorEmail      String            @default("")
+  donorPhone      String            @default("")
+  amount          Int
+  /// Amount already confirmed via payments (supports partial)
+  amountPaid      Int               @default(0)
+  status          DonationStatus    @default(PENDING)
+  isAnonymous     Boolean           @default(false)
+  isCorporate     Boolean           @default(false)
+  organizationName String           @default("")
+  /// National tax number / corporate tax id for tax receipts
+  taxId           String            @default("")
+  isZakat         Boolean           @default(false)
+  isSadaqah       Boolean           @default(false)
+  frequency       DonationFrequency @default(ONE_TIME)
+  /// Next charge date for recurring donations
+  nextChargeAt    DateTime?
+  recurringActive Boolean           @default(false)
+  message         String            @default("")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  payments        Payment[]
+  receipts        Receipt[]
+  refunds         Refund[]
+  logs            PaymentLog[]
+
+  @@index([campaignId, status, createdAt])
+  @@index([donorId, createdAt])
+  @@index([status, createdAt])
+  @@index([isCorporate, createdAt])
+  @@index([frequency, recurringActive, nextChargeAt])
+}
+
+model Payment {
+  id              String         @id @default(cuid())
+  donationId      String
+  donation        Donation       @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  gateway         PaymentGateway
+  amount          Int
+  status          PaymentStatus  @default(CREATED)
+  externalId      String         @default("")
+  reference       String         @default("")
+  proofUrl        String         @default("")
+  failureCode     String         @default("")
+  failureMessage  String         @default("")
+  checkoutUrl     String         @default("")
+  providerPayload Json?
+  confirmedById   String?
+  confirmedBy     User?          @relation("PaymentConfirmer", fields: [confirmedById], references: [id])
+  confirmedAt     DateTime?
+  failedAt        DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  receipts        Receipt[]
+  refunds         Refund[]
+  logs            PaymentLog[]
+  webhookEvents   PaymentWebhookEvent[]
+
+  @@index([donationId, status])
+  @@index([gateway, status])
+  @@index([status, createdAt])
+  @@index([externalId])
+}
+
+model Receipt {
+  id          String        @id @default(cuid())
+  donationId  String
+  donation    Donation      @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  paymentId   String
+  payment     Payment       @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  kind        ReceiptKind   @default(DONATION)
+  receiptNo   String        @unique
+  amount      Int
+  status      ReceiptStatus @default(ISSUED)
+  taxYear     Int?
+  issuedAt    DateTime      @default(now())
+  pdfUrl      String        @default("")
+  meta        Json?
+
+  @@unique([paymentId, kind])
+  @@index([donationId])
+  @@index([kind, issuedAt])
+  @@index([issuedAt])
+}
+
+model Refund {
+  id              String       @id @default(cuid())
+  paymentId       String
+  payment         Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  donationId      String
+  donation        Donation     @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  amount          Int
+  reason          String       @default("")
+  status          RefundStatus @default(REQUESTED)
+  externalId      String       @default("")
+  requestedById   String?
+  requestedBy     User?        @relation("RefundRequester", fields: [requestedById], references: [id])
+  processedById   String?
+  processedBy     User?        @relation("RefundProcessor", fields: [processedById], references: [id])
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  completedAt     DateTime?
+
+  @@index([paymentId, status])
+  @@index([donationId, status])
+  @@index([status, createdAt])
+}
+
+model PaymentLog {
+  id         String           @id @default(cuid())
+  paymentId  String?
+  payment    Payment?         @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  donationId String?
+  donation   Donation?        @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  gateway    PaymentGateway?
+  event      String
+  level      PaymentLogLevel  @default(INFO)
+  message    String           @default("")
+  payload    Json?
+  createdAt  DateTime         @default(now())
+
+  @@index([paymentId, createdAt])
+  @@index([donationId, createdAt])
+  @@index([gateway, createdAt])
+  @@index([event, createdAt])
+}
+
+model PaymentWebhookEvent {
+  id              String             @id @default(cuid())
+  gateway         PaymentGateway
+  externalEventId String             @default("")
+  eventType       String
+  payload         Json
+  status          WebhookEventStatus @default(PENDING)
+  paymentId       String?
+  payment         Payment?           @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  error           String             @default("")
+  receivedAt      DateTime           @default(now())
+  processedAt     DateTime?
+
+  @@unique([gateway, externalEventId])
+  @@index([status, receivedAt])
+  @@index([paymentId])
+}
+
+model CampaignShare {
+  id         String       @id @default(cuid())
+  campaignId String
+  campaign   Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  channel    ShareChannel @default(LINK)
+  sharedById String?
+  sharedBy   User?        @relation(fields: [sharedById], references: [id])
+  url        String       @default("")
+  createdAt  DateTime     @default(now())
+
+  @@index([campaignId, createdAt])
+  @@index([channel, createdAt])
+}
+
+model CampaignTimeline {
+  id        String            @id @default(cuid())
+  campaignId String
+  campaign  Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  eventType TimelineEventType
+  title     String
+  body      String            @default("")
+  meta      Json?
+  createdAt DateTime          @default(now())
+
+  @@index([campaignId, createdAt])
+  @@index([eventType, createdAt])
+}
+
+model CampaignUpdate {
+  id               String   @id @default(cuid())
+  campaignId       String
+  campaign         Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  authorId         String?
+  author           User?    @relation(fields: [authorId], references: [id])
+  title            String
+  body             String
+  isPublic         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([campaignId, createdAt])
+  @@index([authorId])
+}
+
+model CampaignMedia {
+  id         String            @id @default(cuid())
+  campaignId String
+  campaign   Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  kind       CampaignMediaKind
+  url        String
+  caption    String            @default("")
+  sortOrder  Int               @default(0)
+  createdAt  DateTime          @default(now())
+
+  @@index([campaignId, sortOrder])
+}
+
+model AuditLog {
+  id         String          @id @default(cuid())
+  entityType AuditEntityType
+  entityId   String
+  action     String
+  actorId    String?
+  actor      User?           @relation(fields: [actorId], references: [id])
+  before     Json?
+  after      Json?
+  ip         String          @default("")
+  createdAt  DateTime        @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}
+
+model NotificationOutbox {
+  id          String   @id @default(cuid())
+  eventType   String
+  channel     String   @default("email")
+  recipient   String
+  subject     String   @default("")
+  body        String
+  payload     Json?
+  status      String   @default("PENDING")
+  attempts    Int      @default(0)
+  lastError   String   @default("")
+  createdAt   DateTime @default(now())
+  processedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([eventType, createdAt])
 }

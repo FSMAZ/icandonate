@@ -7,21 +7,27 @@ import { signOut, useSession } from "next-auth/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ProfileAvatarLink } from "@/components/ProfileAvatarLink";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 /** Core app links - kept short so the bar never wraps. */
 const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/listings", label: "Listings" },
+  { href: "/assist", label: "Assist" },
+  { href: "/listings", label: "Books" },
   { href: "/messages", label: "Messages" },
   { href: "/volunteer", label: "Volunteer" },
-  { href: "/feedback", label: "Feedback" },
   { href: "/future-plans", label: "Plans" },
 ];
 
 const moreLinks = [
+  { href: "/books", label: "List books" },
+  { href: "/assist/fee", label: "Fee assistance" },
+  { href: "/assist/medical", label: "Medical assistance" },
   { href: "/dashboard#listings", label: "My listings" },
+  { href: "/feedback", label: "Feedback" },
   { href: "/settings", label: "Settings" },
+  { href: "/admin", label: "Admin" },
 ];
 
 export function AppNav() {
@@ -98,6 +104,7 @@ export function AppNav() {
               className="!gap-1.5 flex-nowrap"
             />
           </div>
+          <ThemeToggle compact />
           <NotificationBell />
 
           <ProfileAvatarLink

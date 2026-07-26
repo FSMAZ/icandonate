@@ -24,7 +24,10 @@ export function SiteShell({
     return (
       <div className="min-h-screen text-ink">
         <AppNav />
-        <main className={`mx-auto ${width} px-4 pb-20 pt-8 sm:px-6`}>
+        <main
+          id="main-content"
+          className={`mx-auto ${width} px-4 pb-20 pt-8 sm:px-6`}
+        >
           {children}
         </main>
         <LandingFooter />
@@ -35,7 +38,10 @@ export function SiteShell({
   return (
     <div className="min-h-screen text-ink">
       <LandingHeader />
-      <main className={`mx-auto ${width} px-4 pb-20 pt-[6.5rem] sm:px-6`}>
+      <main
+        id="main-content"
+        className={`mx-auto ${width} px-4 pb-20 pt-[6.5rem] sm:px-6`}
+      >
         {children}
       </main>
       <LandingFooter />

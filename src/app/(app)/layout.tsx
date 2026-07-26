@@ -19,7 +19,7 @@ export default async function AppLayout({
   return (
     <div className="min-h-screen text-ink">
       <AppNav />
-      {children}
+      <div id="main-content">{children}</div>
     </div>
   );
 }

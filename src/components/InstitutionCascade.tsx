@@ -53,6 +53,24 @@ type Props = {
   showAddInstitution?: boolean;
 };
 
+function institutionNoun(
+  type: InstitutionTypeValue | "",
+  plural = false,
+): string {
+  switch (type) {
+    case "COLLEGE":
+      return plural ? "colleges" : "college";
+    case "UNIVERSITY":
+      return plural ? "universities" : "university";
+    case "INSTITUTE":
+      return plural ? "institutes" : "institute";
+    case "SCHOOL":
+      return plural ? "schools" : "school";
+    default:
+      return plural ? "institutions" : "institution";
+  }
+}
+
 export function InstitutionCascade({
   mode,
   value,
@@ -77,6 +95,8 @@ export function InstitutionCascade({
 
   const isOther = value.institutionType === "OTHER";
   const isSchool = value.institutionType === "SCHOOL";
+  const isCollege = value.institutionType === "COLLEGE";
+  const isUniversity = value.institutionType === "UNIVERSITY";
   const needsInstitution =
     Boolean(value.institutionType) && value.institutionType !== "OTHER";
   const areaReady = Boolean(value.areaId);
@@ -85,16 +105,23 @@ export function InstitutionCascade({
     [institutions, value.schoolId],
   );
 
-  const isCollege = value.institutionType === "COLLEGE";
-  const isUniversity = value.institutionType === "UNIVERSITY";
-  const ownershipReady = !isCollege || Boolean(value.ownership);
-  // Universities: city-wide. Colleges: town + gov/private (not fine school localities).
-  // Schools/institutes: area-scoped.
+  // Filter mode: "All (gov & private)" is valid without picking ownership.
+  const ownershipReady =
+    !isCollege || Boolean(value.ownership) || mode === "filter";
+
+  // Universities: city-wide. Colleges: town (campus optional). Schools: area.
   const placeReady = isUniversity
     ? true
     : isCollege
-      ? Boolean(value.town) && (mode === "filter" || ownershipReady)
+      ? Boolean(value.town)
       : areaReady;
+
+  const typeLabel = useMemo(() => {
+    const n = institutionNoun(value.institutionType, false);
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }, [value.institutionType]);
+
+  const typeLabelPlural = institutionNoun(value.institutionType, true);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,7 +146,7 @@ export function InstitutionCascade({
         // ignore
       }
     }
-    loadMeta();
+    void loadMeta();
     return () => {
       cancelled = true;
     };
@@ -132,6 +159,7 @@ export function InstitutionCascade({
       try {
         const params = new URLSearchParams({ withSchools: "1" });
         if (value.town) params.set("town", value.town);
+        // College campus list: only areas that actually have colleges
         if (value.institutionType === "COLLEGE") {
           params.set("type", "COLLEGE");
           if (value.ownership) params.set("ownership", value.ownership);
@@ -150,11 +178,22 @@ export function InstitutionCascade({
         if (!cancelled) setAreasLoading(false);
       }
     }
-    loadAreas();
+    void loadAreas();
     return () => {
       cancelled = true;
     };
   }, [value.town, value.institutionType, value.ownership]);
+
+  // Drop stale school-locality area ids when browsing colleges
+  // (e.g. "Landhi No. 6" has schools but colleges live on town campus "Landhi").
+  useEffect(() => {
+    if (!isCollege || !value.areaId || areasLoading) return;
+    if (areas.length === 0) return;
+    if (!areas.some((a) => a.id === value.areaId)) {
+      onChange({ ...value, areaId: "", schoolId: "" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only reconcile stale campus
+  }, [isCollege, areas, areasLoading, value.areaId]);
 
   const loadInstitutions = useCallback(async () => {
     if (!needsInstitution || !value.institutionType) {
@@ -162,7 +201,7 @@ export function InstitutionCascade({
       return;
     }
     if (isUniversity) {
-      // city-wide — no town/area gate
+      // city-wide
     } else if (isCollege) {
       if (!value.town) {
         setInstitutions([]);
@@ -184,16 +223,34 @@ export function InstitutionCascade({
         limit: "2000",
       });
       if (isCollege) {
-        // Colleges are mapped to town-level areas; don't require exact locality.
+        // Town-wide college list. Optional campus area narrows results.
         params.set("town", value.town);
         if (value.ownership) params.set("ownership", value.ownership);
+        if (value.areaId) params.set("areaId", value.areaId);
       } else if (!isUniversity && value.areaId) {
         params.set("areaId", value.areaId);
       }
       const res = await fetch(`/api/schools?${params}`, { cache: "no-store" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load");
-      setInstitutions(json.schools ?? []);
+      let list: InstitutionOption[] = json.schools ?? [];
+
+      // If a campus filter returned nothing, fall back to whole town for colleges.
+      if (isCollege && value.areaId && list.length === 0) {
+        const fallback = new URLSearchParams({
+          type: "COLLEGE",
+          town: value.town,
+          limit: "2000",
+        });
+        if (value.ownership) fallback.set("ownership", value.ownership);
+        const res2 = await fetch(`/api/schools?${fallback}`, {
+          cache: "no-store",
+        });
+        const json2 = await res2.json();
+        if (res2.ok) list = json2.schools ?? [];
+      }
+
+      setInstitutions(list);
     } catch (e) {
       setLoadError(e instanceof Error ? e.message : "Failed to load");
       setInstitutions([]);
@@ -231,7 +288,7 @@ export function InstitutionCascade({
       ...value,
       town,
       areaId: "",
-      ownership: "",
+      ownership: isCollege ? value.ownership : "",
       schoolId: "",
     });
     setShowAdd(false);
@@ -241,10 +298,12 @@ export function InstitutionCascade({
     onChange({
       ...value,
       areaId,
-      ownership: "",
       schoolId: "",
-      // Default to School once an area is chosen (form + filters).
-      institutionType: value.institutionType || "SCHOOL",
+      // Only default to School for school/institute flows — never for college.
+      institutionType:
+        value.institutionType ||
+        (isCollege ? "COLLEGE" : "SCHOOL"),
+      ...(isCollege ? {} : { ownership: "" }),
     });
   }
 
@@ -252,7 +311,7 @@ export function InstitutionCascade({
     onChange({
       ...value,
       institutionType,
-      // Town/area lists depend on type (college towns ≠ school localities).
+      // Town/area lists depend on type (college campuses ≠ school localities).
       town: "",
       areaId: "",
       ownership: "",
@@ -315,16 +374,6 @@ export function InstitutionCascade({
   }
 
   const anyLabel = mode === "filter";
-  const typeLabel =
-    value.institutionType === "SCHOOL"
-      ? "School"
-      : value.institutionType === "COLLEGE"
-        ? "College"
-        : value.institutionType === "UNIVERSITY"
-          ? "University"
-          : value.institutionType === "INSTITUTE"
-            ? "Institute"
-            : "Institution";
 
   return (
     <div className="contents">
@@ -387,7 +436,37 @@ export function InstitutionCascade({
         </label>
       )}
 
-      {!isCollege && !isUniversity && (
+      {/* Colleges: campus areas that have colleges. Schools/institutes: fine localities. */}
+      {isCollege && Boolean(value.town) ? (
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="label-text">Campus area</span>
+          <select
+            className="input"
+            value={value.areaId}
+            disabled={disabled || areasLoading}
+            onChange={(e) => setAreaId(e.target.value)}
+          >
+            <option value="">
+              {areasLoading
+                ? "Loading campuses…"
+                : anyLabel
+                  ? `All campuses in ${value.town}`
+                  : "All campuses (optional)"}
+            </option>
+            {areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs text-ink-muted">
+            Shows only campuses with colleges (e.g. Landhi) — not school blocks
+            like Landhi No. 6.
+          </span>
+        </label>
+      ) : null}
+
+      {!isCollege && !isUniversity ? (
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="label-text">Area</span>
           <select
@@ -417,11 +496,11 @@ export function InstitutionCascade({
             <span className="error-text">{errors.areaId}</span>
           )}
         </label>
-      )}
+      ) : null}
 
       {needsInstitution && isCollege && Boolean(value.town) && (
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="label-text">College type</span>
+          <span className="label-text">Gov / Private</span>
           <select
             className="input"
             value={value.ownership}
@@ -444,12 +523,10 @@ export function InstitutionCascade({
           {!placeReady ? (
             <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
               {isCollege
-                ? value.town
-                  ? "Select Government or Private to see colleges in this town."
-                  : "Select a town to see colleges."
+                ? "Select a town to see colleges (Landhi, Korangi, …)."
                 : "Select an area to see institutions."}
             </p>
-          ) : isCollege && !ownershipReady && !anyLabel ? (
+          ) : isCollege && !ownershipReady && mode === "form" ? (
             <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
               Select Government or Private to see colleges in this town.
             </p>
@@ -463,23 +540,22 @@ export function InstitutionCascade({
                   disabled={
                     disabled ||
                     loading ||
-                    (isCollege && !ownershipReady && !anyLabel)
+                    (isCollege && !ownershipReady && mode === "form")
                   }
                   onChange={(e) => {
                     const id = e.target.value;
                     const picked = institutions.find((s) => s.id === id);
                     patch({
                       schoolId: id,
-                      // Keep listing geo in sync with the college campus area.
                       ...(picked?.areaId ? { areaId: picked.areaId } : {}),
                     });
                   }}
                 >
                   <option value="">
                     {loading
-                      ? `Loading ${typeLabel.toLowerCase()}s…`
+                      ? `Loading ${typeLabelPlural}…`
                       : anyLabel
-                        ? `All ${typeLabel.toLowerCase()}s`
+                        ? `All ${typeLabelPlural}`
                         : `Select ${typeLabel.toLowerCase()}`}
                   </option>
                   {institutions.map((s) => (
@@ -502,18 +578,18 @@ export function InstitutionCascade({
                 )}
                 {isCollege && !loading && institutions.length > 0 && (
                   <span className="text-xs text-ink-muted">
-                    Showing colleges in {value.town}
+                    Showing {institutions.length}{" "}
+                    {institutions.length === 1 ? "college" : "colleges"} in{" "}
+                    {value.town}
                     {value.ownership
                       ? ` (${value.ownership === "GOVERNMENT" ? "government" : "private"})`
                       : ""}
                     .
                   </span>
                 )}
-                {!loading &&
-                  ownershipReady &&
-                  institutions.length === 0 && (
+                {!loading && ownershipReady && institutions.length === 0 && (
                   <span className="text-xs text-ink-muted">
-                    No {typeLabel.toLowerCase()}s found
+                    No {typeLabelPlural} found
                     {isCollege
                       ? ` in ${value.town || "this town"} yet`
                       : isUniversity
@@ -523,6 +599,9 @@ export function InstitutionCascade({
                       ? ` (${value.ownership === "GOVERNMENT" ? "government" : "private"})`
                       : ""}
                     .
+                    {isCollege
+                      ? " Try another town, or leave campus / gov-private as All."
+                      : ""}
                   </span>
                 )}
               </label>
@@ -552,88 +631,90 @@ export function InstitutionCascade({
             placeReady &&
             ownershipReady &&
             !isUniversity && (
-            <div className="rounded-xl border border-border/70 bg-sand/40 px-3 py-2.5">
-              {!showAdd ? (
-                <button
-                  type="button"
-                  className="text-sm font-semibold text-wall underline-offset-2 hover:underline"
-                  onClick={() => {
-                    setShowAdd(true);
-                    setAddAreaId(value.areaId);
-                  }}
-                >
-                  Can&apos;t find yours? Add it
-                </button>
-              ) : (
-                <form
-                  onSubmit={submitInstitution}
-                  className="flex flex-col gap-2.5"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-moss">
-                    Submit for verification
+              <div className="rounded-xl border border-border/70 bg-sand/40 px-3 py-2.5">
+                {!showAdd ? (
+                  <button
+                    type="button"
+                    className="text-sm font-semibold text-wall underline-offset-2 hover:underline"
+                    onClick={() => {
+                      setShowAdd(true);
+                      setAddAreaId(value.areaId);
+                    }}
+                  >
+                    Can&apos;t find yours? Add it
+                  </button>
+                ) : (
+                  <form
+                    onSubmit={submitInstitution}
+                    className="flex flex-col gap-2.5"
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-moss">
+                      Submit for verification
+                    </p>
+                    <select
+                      className="input"
+                      value={addAreaId}
+                      onChange={(e) => setAddAreaId(e.target.value)}
+                      required
+                    >
+                      <option value="">
+                        {isCollege ? "Campus area" : "Area"}
+                      </option>
+                      {(areasForAdd.length ? areasForAdd : areas).map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      className="input"
+                      placeholder={`Full ${typeLabel.toLowerCase()} name`}
+                      value={addName}
+                      onChange={(e) => setAddName(e.target.value)}
+                      required
+                      minLength={3}
+                    />
+                    <select
+                      className="input"
+                      value={addBoard}
+                      onChange={(e) => setAddBoard(e.target.value)}
+                    >
+                      <option value="">Board (optional)</option>
+                      {SCHOOL_BOARDS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                    {addError && <span className="error-text">{addError}</span>}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="btn-primary !min-h-10 !px-4 !py-2 text-sm"
+                      >
+                        {submitting ? "Submitting…" : "Submit"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary !min-h-10 !px-4 !py-2 text-sm"
+                        onClick={() => {
+                          setShowAdd(false);
+                          setAddError("");
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+                {toast && (
+                  <p className="mt-2 rounded-lg bg-sand-deep px-2.5 py-2 text-sm text-ink">
+                    {toast}
                   </p>
-                  <select
-                    className="input"
-                    value={addAreaId}
-                    onChange={(e) => setAddAreaId(e.target.value)}
-                    required
-                  >
-                    <option value="">Area</option>
-                    {(areasForAdd.length ? areasForAdd : areas).map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    className="input"
-                    placeholder="Full school name"
-                    value={addName}
-                    onChange={(e) => setAddName(e.target.value)}
-                    required
-                    minLength={3}
-                  />
-                  <select
-                    className="input"
-                    value={addBoard}
-                    onChange={(e) => setAddBoard(e.target.value)}
-                  >
-                    <option value="">Board (optional)</option>
-                    {SCHOOL_BOARDS.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
-                  {addError && <span className="error-text">{addError}</span>}
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="btn-primary !min-h-10 !px-4 !py-2 text-sm"
-                    >
-                      {submitting ? "Submitting…" : "Submit"}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-secondary !min-h-10 !px-4 !py-2 text-sm"
-                      onClick={() => {
-                        setShowAdd(false);
-                        setAddError("");
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              )}
-              {toast && (
-                <p className="mt-2 rounded-lg bg-sand-deep px-2.5 py-2 text-sm text-ink">
-                  {toast}
-                </p>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
         </div>
       )}
 

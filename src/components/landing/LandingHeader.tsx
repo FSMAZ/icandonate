@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CountrySelect } from "@/components/CountrySelect";
 import { ProfileAvatarLink } from "@/components/ProfileAvatarLink";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
 const guestLinks = [
@@ -132,6 +133,8 @@ export function LandingHeader() {
           <div className="hidden items-center md:flex">
             <SocialIconLinks size="compact" className="flex-nowrap" />
           </div>
+
+          <ThemeToggle compact />
 
           {loggedIn ? (
             <div className="hidden lg:block">
