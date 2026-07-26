@@ -85,11 +85,31 @@ export function InstitutionCascade({
     [institutions, value.schoolId],
   );
 
+  const isCollege = value.institutionType === "COLLEGE";
+  const isUniversity = value.institutionType === "UNIVERSITY";
+  const ownershipReady = !isCollege || Boolean(value.ownership);
+  // Universities: city-wide. Colleges: town + gov/private (not fine school localities).
+  // Schools/institutes: area-scoped.
+  const placeReady = isUniversity
+    ? true
+    : isCollege
+      ? Boolean(value.town) && (mode === "filter" || ownershipReady)
+      : areaReady;
+
   useEffect(() => {
     let cancelled = false;
     async function loadMeta() {
       try {
         const params = new URLSearchParams({ withSchools: "1" });
+        if (value.institutionType === "COLLEGE") {
+          params.set("type", "COLLEGE");
+          if (value.ownership) params.set("ownership", value.ownership);
+        } else if (
+          value.institutionType &&
+          value.institutionType !== "OTHER"
+        ) {
+          params.set("type", value.institutionType);
+        }
         const res = await fetch(`/api/areas?${params}`, { cache: "no-store" });
         const json = await res.json();
         if (!cancelled && res.ok) {
@@ -103,7 +123,7 @@ export function InstitutionCascade({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [value.institutionType, value.ownership]);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,6 +132,15 @@ export function InstitutionCascade({
       try {
         const params = new URLSearchParams({ withSchools: "1" });
         if (value.town) params.set("town", value.town);
+        if (value.institutionType === "COLLEGE") {
+          params.set("type", "COLLEGE");
+          if (value.ownership) params.set("ownership", value.ownership);
+        } else if (
+          value.institutionType &&
+          value.institutionType !== "OTHER"
+        ) {
+          params.set("type", value.institutionType);
+        }
         const res = await fetch(`/api/areas?${params}`, { cache: "no-store" });
         const json = await res.json();
         if (!cancelled && res.ok) setAreas(json.areas ?? []);
@@ -125,29 +154,25 @@ export function InstitutionCascade({
     return () => {
       cancelled = true;
     };
-  }, [value.town]);
-
-  const isCollege = value.institutionType === "COLLEGE";
-  const isUniversity = value.institutionType === "UNIVERSITY";
-  const ownershipReady = !isCollege || Boolean(value.ownership);
-  // Universities are city-wide (HEC list); schools/colleges stay area-scoped.
-  const placeReady = isUniversity || areaReady;
+  }, [value.town, value.institutionType, value.ownership]);
 
   const loadInstitutions = useCallback(async () => {
     if (!needsInstitution || !value.institutionType) {
       setInstitutions([]);
       return;
     }
-    if (!isUniversity && !value.areaId) {
-      setInstitutions([]);
-      return;
-    }
-    // Form flow: college list only after Gov/Private is chosen.
-    if (
-      mode === "form" &&
-      value.institutionType === "COLLEGE" &&
-      !value.ownership
-    ) {
+    if (isUniversity) {
+      // city-wide — no town/area gate
+    } else if (isCollege) {
+      if (!value.town) {
+        setInstitutions([]);
+        return;
+      }
+      if (mode === "form" && !value.ownership) {
+        setInstitutions([]);
+        return;
+      }
+    } else if (!value.areaId) {
       setInstitutions([]);
       return;
     }
@@ -158,11 +183,12 @@ export function InstitutionCascade({
         type: value.institutionType,
         limit: "2000",
       });
-      if (!isUniversity && value.areaId) {
+      if (isCollege) {
+        // Colleges are mapped to town-level areas; don't require exact locality.
+        params.set("town", value.town);
+        if (value.ownership) params.set("ownership", value.ownership);
+      } else if (!isUniversity && value.areaId) {
         params.set("areaId", value.areaId);
-      }
-      if (value.institutionType === "COLLEGE" && value.ownership) {
-        params.set("ownership", value.ownership);
       }
       const res = await fetch(`/api/schools?${params}`, { cache: "no-store" });
       const json = await res.json();
@@ -178,8 +204,10 @@ export function InstitutionCascade({
     mode,
     needsInstitution,
     isUniversity,
+    isCollege,
     value.institutionType,
     value.areaId,
+    value.town,
     value.ownership,
   ]);
 
@@ -224,6 +252,9 @@ export function InstitutionCascade({
     onChange({
       ...value,
       institutionType,
+      // Town/area lists depend on type (college towns ≠ school localities).
+      town: "",
+      areaId: "",
       ownership: "",
       schoolId: "",
       grade: "",
@@ -308,51 +339,6 @@ export function InstitutionCascade({
       </label>
 
       <label className="flex flex-col gap-1.5 text-sm">
-        <span className="label-text">Town</span>
-        <select
-          className="input"
-          value={value.town}
-          disabled={disabled}
-          onChange={(e) => setTown(e.target.value)}
-        >
-          <option value="">{anyLabel ? "All towns" : "Select town"}</option>
-          {towns.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="label-text">Area</span>
-        <select
-          className="input"
-          value={value.areaId}
-          disabled={disabled || areasLoading || (!value.town && mode === "form")}
-          onChange={(e) => setAreaId(e.target.value)}
-        >
-          <option value="">
-            {areasLoading
-              ? "Loading areas…"
-              : !value.town && mode === "form"
-                ? "Select town first"
-                : anyLabel
-                  ? "All areas"
-                  : "Select area"}
-          </option>
-          {areas.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-        {errors?.areaId && (
-          <span className="error-text">{errors.areaId}</span>
-        )}
-      </label>
-
-      <label className="flex flex-col gap-1.5 text-sm">
         <span className="label-text">Type</span>
         <select
           className="input"
@@ -376,7 +362,64 @@ export function InstitutionCascade({
         )}
       </label>
 
-      {needsInstitution && isCollege && areaReady && (
+      {!isUniversity && (
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="label-text">Town</span>
+          <select
+            className="input"
+            value={value.town}
+            disabled={disabled || (!value.institutionType && mode === "form")}
+            onChange={(e) => setTown(e.target.value)}
+          >
+            <option value="">
+              {!value.institutionType && mode === "form"
+                ? "Select type first"
+                : anyLabel
+                  ? "All towns"
+                  : "Select town"}
+            </option>
+            {towns.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {!isCollege && !isUniversity && (
+        <label className="flex flex-col gap-1.5 text-sm">
+          <span className="label-text">Area</span>
+          <select
+            className="input"
+            value={value.areaId}
+            disabled={
+              disabled || areasLoading || (!value.town && mode === "form")
+            }
+            onChange={(e) => setAreaId(e.target.value)}
+          >
+            <option value="">
+              {areasLoading
+                ? "Loading areas…"
+                : !value.town && mode === "form"
+                  ? "Select town first"
+                  : anyLabel
+                    ? "All areas"
+                    : "Select area"}
+            </option>
+            {areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+          {errors?.areaId && (
+            <span className="error-text">{errors.areaId}</span>
+          )}
+        </label>
+      )}
+
+      {needsInstitution && isCollege && Boolean(value.town) && (
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="label-text">College type</span>
           <select
@@ -400,11 +443,15 @@ export function InstitutionCascade({
         <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-2">
           {!placeReady ? (
             <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
-              Select an area to see institutions.
+              {isCollege
+                ? value.town
+                  ? "Select Government or Private to see colleges in this town."
+                  : "Select a town to see colleges."
+                : "Select an area to see institutions."}
             </p>
           ) : isCollege && !ownershipReady && !anyLabel ? (
             <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
-              Select Government or Private to see colleges in this area.
+              Select Government or Private to see colleges in this town.
             </p>
           ) : (
             <>
@@ -418,7 +465,15 @@ export function InstitutionCascade({
                     loading ||
                     (isCollege && !ownershipReady && !anyLabel)
                   }
-                  onChange={(e) => patch({ schoolId: e.target.value })}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    const picked = institutions.find((s) => s.id === id);
+                    patch({
+                      schoolId: id,
+                      // Keep listing geo in sync with the college campus area.
+                      ...(picked?.areaId ? { areaId: picked.areaId } : {}),
+                    });
+                  }}
                 >
                   <option value="">
                     {loading
@@ -429,7 +484,9 @@ export function InstitutionCascade({
                   </option>
                   {institutions.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name}
+                      {isCollege && s.area?.name
+                        ? `${s.name} — ${s.area.name}`
+                        : s.name}
                     </option>
                   ))}
                 </select>
@@ -443,12 +500,25 @@ export function InstitutionCascade({
                     HEC recognised universities in Karachi (city-wide list).
                   </span>
                 )}
+                {isCollege && !loading && institutions.length > 0 && (
+                  <span className="text-xs text-ink-muted">
+                    Showing colleges in {value.town}
+                    {value.ownership
+                      ? ` (${value.ownership === "GOVERNMENT" ? "government" : "private"})`
+                      : ""}
+                    .
+                  </span>
+                )}
                 {!loading &&
                   ownershipReady &&
                   institutions.length === 0 && (
                   <span className="text-xs text-ink-muted">
                     No {typeLabel.toLowerCase()}s found
-                    {!isUniversity ? " in this area yet" : " yet"}
+                    {isCollege
+                      ? ` in ${value.town || "this town"} yet`
+                      : isUniversity
+                        ? " yet"
+                        : " in this area yet"}
                     {isCollege && value.ownership
                       ? ` (${value.ownership === "GOVERNMENT" ? "government" : "private"})`
                       : ""}

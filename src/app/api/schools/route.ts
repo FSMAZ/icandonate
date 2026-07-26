@@ -106,11 +106,20 @@ export async function GET(request: Request) {
       },
     });
 
-    const deduped = dedupeCampusSchools(raw);
+    // School-name fuzzy dedupe is for BSEK campuses only — do not collapse colleges/unis.
+    const deduped =
+      typeParam === "SCHOOL" || !typeParam
+        ? dedupeCampusSchools(raw)
+        : raw;
     const schools = deduped.slice(0, limit);
     const total = deduped.length;
 
-    return NextResponse.json({ schools, total, limit, deduped: true });
+    return NextResponse.json({
+      schools,
+      total,
+      limit,
+      deduped: typeParam === "SCHOOL" || !typeParam,
+    });
   } catch (error) {
     console.error("List schools error:", error);
     return NextResponse.json(
