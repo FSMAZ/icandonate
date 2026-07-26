@@ -155,12 +155,12 @@ export async function getAdminRequestDetail(campaignId: string) {
     },
   });
 
-  const { donations: _d, adminComments, ...campaignRest } = campaign;
+  const { donations, adminComments, ...campaignRest } = campaign;
 
   return {
     campaign: {
       ...campaignRest,
-      donorCount: campaign.donations.filter((d) =>
+      donorCount: donations.filter((d) =>
         (
           [
             DonationStatus.CONFIRMED,
@@ -173,7 +173,7 @@ export async function getAdminRequestDetail(campaignId: string) {
     documents,
     verification,
     payments,
-    donations: campaign.donations.map((d) => ({
+    donations: donations.map((d) => ({
       id: d.id,
       amount: d.amount,
       amountPaid: d.amountPaid,

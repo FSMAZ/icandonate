@@ -60,7 +60,7 @@ export async function processProviderWebhook(input: {
   });
 
   try {
-    let payment =
+    const payment =
       (normalized.paymentId
         ? await prisma.payment.findUnique({ where: { id: normalized.paymentId } })
         : null) ||
