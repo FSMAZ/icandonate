@@ -9,6 +9,7 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
       needsPhone?: boolean;
+      isAdmin?: boolean;
     };
   }
 
@@ -24,5 +25,6 @@ declare module "next-auth/jwt" {
   interface JWT {
     id: string;
     needsPhone?: boolean;
+    isAdmin?: boolean;
   }
 }

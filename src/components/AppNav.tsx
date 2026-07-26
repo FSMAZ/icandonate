@@ -27,7 +27,6 @@ const moreLinks = [
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/feedback", label: "Feedback" },
   { href: "/settings", label: "Settings" },
-  { href: "/admin", label: "Admin" },
 ];
 
 export function AppNav() {

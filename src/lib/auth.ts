@@ -84,6 +84,56 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+    /** Ops console only — never used by public /login */
+    CredentialsProvider({
+      id: "admin-credentials",
+      name: "Admin",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          return null;
+        }
+
+        const email = credentials.email.toLowerCase().trim();
+        const user = await prisma.user.findUnique({
+          where: { email },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+            passwordHash: true,
+            deletedAt: true,
+            emailVerifiedAt: true,
+            isAdmin: true,
+          },
+        });
+
+        if (!user?.passwordHash || user.deletedAt || !user.isAdmin) {
+          return null;
+        }
+
+        if (!user.emailVerifiedAt) {
+          return null;
+        }
+
+        const valid = await bcrypt.compare(
+          credentials.password,
+          user.passwordHash,
+        );
+        if (!valid) return null;
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        };
+      },
+    }),
   ],
   callbacks: {
     async signIn({ user, account }) {
@@ -158,6 +208,7 @@ export const authOptions: NextAuthOptions = {
             email: true,
             image: true,
             phone: true,
+            isAdmin: true,
           },
         });
 
@@ -167,10 +218,16 @@ export const authOptions: NextAuthOptions = {
           token.email = dbUser.email;
           token.picture = dbUser.image ?? token.picture;
           token.needsPhone = !dbUser.phone;
-        } else if (user.id && account?.provider === "credentials") {
+          token.isAdmin = dbUser.isAdmin;
+        } else if (
+          user.id &&
+          (account?.provider === "credentials" ||
+            account?.provider === "admin-credentials")
+        ) {
           token.id = user.id;
           token.name = user.name;
           token.email = user.email;
+          token.isAdmin = account?.provider === "admin-credentials";
         }
       } else if (user?.id) {
         token.id = user.id;
@@ -187,6 +244,7 @@ export const authOptions: NextAuthOptions = {
         if (token.email) session.user.email = token.email as string;
         if (token.picture) session.user.image = token.picture as string;
         session.user.needsPhone = Boolean(token.needsPhone);
+        session.user.isAdmin = Boolean(token.isAdmin);
       }
       return session;
     },
