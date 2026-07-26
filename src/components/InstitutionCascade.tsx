@@ -375,8 +375,10 @@ export function InstitutionCascade({
 
   const anyLabel = mode === "filter";
 
+  // Own grid (not `contents`) so town → area → school stay ordered and sync
+  // correctly inside parent layouts on mobile + desktop.
   return (
-    <div className="contents">
+    <div className="col-span-full grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="label-text">City</span>
         <input

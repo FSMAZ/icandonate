@@ -1,4 +1,12 @@
+/**
+ * Promote a user to admin (and optionally set password).
+ *
+ * Usage:
+ *   npx tsx scripts/make-admin.ts
+ *   npx tsx scripts/make-admin.ts you@email.com YourTempPass123
+ */
 import path from "path";
+import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { config as loadEnv } from "dotenv";
 
@@ -7,13 +15,35 @@ loadEnv({ path: path.join(process.cwd(), ".env") });
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = "faizan.freelance@gmail.com";
+  const email = (process.argv[2] || "faizan.freelance@gmail.com").trim().toLowerCase();
+  const password = process.argv[3]?.trim();
+
+  const data: {
+    isAdmin: boolean;
+    passwordHash?: string;
+    emailVerifiedAt?: Date;
+  } = { isAdmin: true };
+  if (password) {
+    if (password.length < 8) {
+      throw new Error("Password must be at least 8 characters");
+    }
+    data.passwordHash = await bcrypt.hash(password, 12);
+    data.emailVerifiedAt = new Date();
+  }
+
   const user = await prisma.user.update({
     where: { email },
-    data: { isAdmin: true },
-    select: { id: true, email: true, name: true, isAdmin: true },
+    data,
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      isAdmin: true,
+      emailVerifiedAt: true,
+    },
   });
-  console.log(JSON.stringify(user, null, 2));
+
+  console.log(JSON.stringify({ ...user, passwordSet: Boolean(password) }, null, 2));
 }
 
 main()

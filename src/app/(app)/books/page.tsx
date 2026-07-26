@@ -341,7 +341,7 @@ export default function BooksPage() {
             <p className="text-sm font-medium text-ink">
               City, type and institution
             </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-3">
               <InstitutionCascade
                 mode="form"
                 value={placeValue}

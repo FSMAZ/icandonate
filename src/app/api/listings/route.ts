@@ -161,48 +161,44 @@ export async function GET(request: Request) {
           { school: OTHER_HOME_LABEL },
         ],
       });
-    } else if (
-      institutionType &&
-      institutionTypes.includes(
-        institutionType as (typeof institutionTypes)[number],
-      )
-    ) {
-      and.push({
-        schoolRef: { type: institutionType as InstitutionType },
-      });
     }
 
-    if (ownership === "GOVERNMENT" || ownership === "PRIVATE") {
-      and.push({
-        schoolRef: { ownership },
-      });
-    }
-
+    // Single schoolRef filter so town / area / type / ownership stay AND-synced
     if (schoolId) {
       where.schoolId = schoolId;
-    } else if (areaId || town || district) {
-      and.push({
-        schoolRef: {
-          ...(areaId ? { areaId } : {}),
-          ...((town || district)
+    } else {
+      const schoolRef: Prisma.SchoolWhereInput = {};
+      if (
+        institutionType &&
+        institutionType !== "OTHER" &&
+        institutionTypes.includes(
+          institutionType as (typeof institutionTypes)[number],
+        )
+      ) {
+        schoolRef.type = institutionType as InstitutionType;
+      }
+      if (ownership === "GOVERNMENT" || ownership === "PRIVATE") {
+        schoolRef.ownership = ownership;
+      }
+      if (areaId) schoolRef.areaId = areaId;
+      if (town || district) {
+        schoolRef.area = {
+          ...(town
+            ? { town: { equals: town, mode: "insensitive" as const } }
+            : {}),
+          ...(district
             ? {
-                area: {
-                  ...(town
-                    ? { town: { equals: town, mode: "insensitive" as const } }
-                    : {}),
-                  ...(district
-                    ? {
-                        district: {
-                          equals: district,
-                          mode: "insensitive" as const,
-                        },
-                      }
-                    : {}),
+                district: {
+                  equals: district,
+                  mode: "insensitive" as const,
                 },
               }
             : {}),
-        },
-      });
+        };
+      }
+      if (Object.keys(schoolRef).length > 0) {
+        and.push({ schoolRef });
+      }
     }
 
     if (grade && SCHOOL_GRADES.includes(grade)) {

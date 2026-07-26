@@ -78,6 +78,22 @@ const emptyFilters: Filters = {
   price: "",
 };
 
+function filtersFromParams(params: URLSearchParams): Filters {
+  return {
+    town: params.get("town")?.trim() || "",
+    areaId: params.get("areaId")?.trim() || "",
+    institutionType:
+      (params.get("institutionType")?.trim().toUpperCase() as Filters["institutionType"]) ||
+      "",
+    ownership:
+      (params.get("ownership")?.trim().toUpperCase() as Filters["ownership"]) ||
+      "",
+    schoolId: params.get("schoolId")?.trim() || "",
+    grade: params.get("grade")?.trim() || "",
+    price: params.get("price")?.trim() || "",
+  };
+}
+
 function ListingsPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -85,8 +101,10 @@ function ListingsPageInner() {
   const [listings, setListings] = useState<FeedListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
-  const [draft, setDraft] = useState<Filters>(emptyFilters);
+  /** Live filters — cascade + price stay in sync with results + URL */
+  const [filters, setFilters] = useState<Filters>(() =>
+    filtersFromParams(new URLSearchParams(searchParams.toString())),
+  );
   const [contactingId, setContactingId] = useState<string | null>(null);
   const [revealed, setRevealed] = useState<{
     listing: FeedListing;
@@ -144,7 +162,16 @@ function ListingsPageInner() {
     load();
   }, [load]);
 
-  // Deep link: /listings?view=<id>
+  // Keep browser URL in sync with cascade filters (shareable / refresh-safe)
+  useEffect(() => {
+    const next = queryString ? `/listings?${queryString}` : "/listings";
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== next) {
+      router.replace(next, { scroll: false });
+    }
+  }, [queryString, router]);
+
+  // Deep link: /listings?view=<id> (preserve other filter params)
   useEffect(() => {
     const viewId = searchParams.get("view")?.trim();
     if (!viewId) return;
@@ -157,7 +184,10 @@ function ListingsPageInner() {
         const json = await res.json();
         if (!res.ok || !json.listing || cancelled) return;
         setViewListing(json.listing);
-        router.replace("/listings", { scroll: false });
+        const kept = new URLSearchParams(searchParams.toString());
+        kept.delete("view");
+        const path = kept.toString() ? `/listings?${kept}` : "/listings";
+        router.replace(path, { scroll: false });
       } catch {
         // ignore
       }
@@ -168,13 +198,14 @@ function ListingsPageInner() {
     };
   }, [searchParams, router]);
 
-  function applyFilters(e: React.FormEvent) {
-    e.preventDefault();
-    setFilters({ ...draft });
+  function updateCascade(next: InstitutionFilterValue) {
+    setFilters((prev) => ({
+      ...next,
+      price: prev.price,
+    }));
   }
 
   function clearFilters() {
-    setDraft(emptyFilters);
     setFilters(emptyFilters);
   }
 
@@ -257,27 +288,22 @@ function ListingsPageInner() {
         </Link>
       </div>
 
-      <form
-        onSubmit={applyFilters}
-        className="panel mt-6 fade-up-delay space-y-3"
-      >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <InstitutionCascade
-            mode="filter"
-            value={draft}
-            onChange={(next) =>
-              setDraft((d) => ({ ...d, ...next, price: d.price }))
-            }
-            showAddInstitution={false}
-          />
+      <div className="panel mt-6 fade-up-delay space-y-3">
+        <InstitutionCascade
+          mode="filter"
+          value={filters}
+          onChange={updateCascade}
+          showAddInstitution={false}
+        />
 
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">Free / Pricing</span>
             <select
               className="input"
-              value={draft.price}
+              value={filters.price}
               onChange={(e) =>
-                setDraft((d) => ({ ...d, price: e.target.value }))
+                setFilters((f) => ({ ...f, price: e.target.value }))
               }
             >
               <option value="">All</option>
@@ -288,18 +314,18 @@ function ListingsPageInner() {
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">
-          <button type="submit" className="btn-primary !min-h-10 px-4 text-sm">
-            Apply filters
-          </button>
           <button
             type="button"
             onClick={clearFilters}
             className="btn-secondary !min-h-10 px-4 text-sm"
           >
-            Clear
+            Clear filters
           </button>
+          <p className="self-center text-xs text-ink-muted">
+            Town, area, and school update results as you change them.
+          </p>
         </div>
-      </form>
+      </div>
 
       {loading && <p className="mt-8 muted">Loading listings…</p>}
       {error && (
@@ -526,7 +552,7 @@ function ListingsPageInner() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-xl">
             <h2 className="text-xl font-bold tracking-tight text-wall">
               Share listing
             </h2>
@@ -563,7 +589,7 @@ function ListingsPageInner() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-xl">
             <h2 className="text-xl font-bold tracking-tight text-wall">
               Contact details
             </h2>
