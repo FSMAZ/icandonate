@@ -62,22 +62,22 @@ export default function AdminDashboardPage() {
         {[
           {
             label: "Pending verification",
-            value: stats?.pendingVerification ?? "—",
+            value: stats?.pendingVerification ?? "-",
             href: "/admin/pending",
           },
           {
             label: "Payments to confirm",
-            value: stats?.pendingPayments ?? "—",
+            value: stats?.pendingPayments ?? "-",
             href: "/admin/payments",
           },
           {
             label: "Active campaigns",
-            value: stats?.activeCampaigns ?? "—",
+            value: stats?.activeCampaigns ?? "-",
             href: "/admin/approved",
           },
           {
             label: "Total raised (PKR)",
-            value: stats ? stats.totalRaised.toLocaleString() : "—",
+            value: stats ? stats.totalRaised.toLocaleString() : "-",
             href: "/admin/receipts",
           },
         ].map((card) => (

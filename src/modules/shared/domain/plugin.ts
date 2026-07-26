@@ -103,7 +103,7 @@ export type DisbursementReceiptInput = {
 /**
  * Configuration contract for every assistance module.
  * Engines (auth, verification, campaign, donation, payment, notifications,
- * messaging, admin) must call these hooks — never `if (type === …)`.
+ * messaging, admin) must call these hooks - never `if (type === …)`.
  */
 export interface AssistanceTypeDefinition {
   type: CampaignType;
@@ -147,7 +147,7 @@ export interface AssistanceTypeDefinition {
   disbursementUi?: "school" | "medical_payee";
 }
 
-/** @deprecated Prefer AssistanceTypeDefinition — alias kept for gradual migration */
+/** @deprecated Prefer AssistanceTypeDefinition - alias kept for gradual migration */
 export type CampaignTypePlugin = AssistanceTypeDefinition;
 
 /** Shared FAQ answers every campaign type can append. */
@@ -160,7 +160,7 @@ export function sharedCampaignFaq(payee: string): CampaignFaqItem[] {
     },
     {
       question: "Where does my donation go?",
-      answer: `Funds are paid to ${payee} — never directly to the beneficiary. Disbursement receipts close the campaign.`,
+      answer: `Funds are paid to ${payee} - never directly to the beneficiary. Disbursement receipts close the campaign.`,
     },
     {
       question: "Can I donate anonymously?",

@@ -105,7 +105,7 @@ export function isSameCampusName(a: string, b: string): boolean {
   const contained = smallArr.every((t) => largeSet.has(t));
   if (contained) {
     if (smallArr.length >= 2) return true;
-    // "NEXT" vs "NEXT MALIR" — only if extras look like locality labels
+    // "NEXT" vs "NEXT MALIR" - only if extras look like locality labels
     if (smallArr.length === 1) {
       const extras = largeArr.filter((t) => !smallArr.includes(t));
       if (

@@ -95,13 +95,13 @@ function toMedicalCreateInput(
     `Diagnosis / condition: ${d.disease}.`,
     `Treatment plan: ${d.treatmentPlan}`,
     `Care at ${d.hospitalName} under ${d.doctorName}.`,
-    "Donations are paid directly to the hospital or pharmacy — never to the patient.",
+    "Donations are paid directly to the hospital or pharmacy - never to the patient.",
   ].join("\n\n");
 
   return {
     type: CampaignType.MEDICAL,
     creatorId,
-    title: `Medical assistance for ${d.patientName} — ${d.disease}`,
+    title: `Medical assistance for ${d.patientName} - ${d.disease}`,
     summary: `Help cover verified treatment costs for ${d.patientName} at ${d.hospitalName}.`,
     story,
     beneficiaryName: d.patientName,
@@ -156,7 +156,7 @@ export const medicalCampaignPlugin: AssistanceTypeDefinition = {
   type: CampaignType.MEDICAL,
   label: "Medical Assistance",
   description:
-    "Verified treatment support — donations go to the hospital or pharmacy, never to the patient.",
+    "Verified treatment support - donations go to the hospital or pharmacy, never to the patient.",
   enabled: true,
   usesCampaignEngine: true,
   href: "/assist/medical",

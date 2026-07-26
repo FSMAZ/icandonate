@@ -87,7 +87,7 @@ export default function AdminPaymentLogsPage() {
                 {p.amount.toLocaleString()} · {p.status}
                 <span className="text-ink-muted">
                   {" "}
-                  — {p.donation.campaign.title}
+                  - {p.donation.campaign.title}
                 </span>
               </li>
             ))
@@ -107,7 +107,7 @@ export default function AdminPaymentLogsPage() {
                 className="rounded-xl border border-border px-3 py-2 text-sm"
               >
                 {p.gateway} · Rs {p.amount.toLocaleString()}
-                {p.failureMessage ? ` — ${p.failureMessage}` : ""}
+                {p.failureMessage ? ` - ${p.failureMessage}` : ""}
               </li>
             ))
           )}

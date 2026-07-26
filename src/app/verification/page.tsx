@@ -5,7 +5,7 @@ import { SiteShell } from "@/components/SiteShell";
 export const metadata: Metadata = {
   title: "How verification works",
   description:
-    "How icandonate verifies education fee and medical assistance requests before fundraising — identity, institution, fraud checks, and institution payouts only.",
+    "How icandonate verifies education fee and medical assistance requests before fundraising - identity, institution, fraud checks, and institution payouts only.",
   alternates: { canonical: "/verification" },
 };
 
@@ -16,7 +16,7 @@ const STAGES = [
   },
   {
     title: "Documents received",
-    body: "Our team confirms that required files are present and readable — CNIC, vouchers, medical reports, or other type-specific proofs.",
+    body: "Our team confirms that required files are present and readable - CNIC, vouchers, medical reports, or other type-specific proofs.",
   },
   {
     title: "Identity verified",
@@ -36,7 +36,7 @@ const STAGES = [
   },
   {
     title: "Published for donors",
-    body: "Only approved campaigns open for donations. Public pages show a verification timeline — not private documents.",
+    body: "Only approved campaigns open for donations. Public pages show a verification timeline - not private documents.",
   },
 ];
 
@@ -44,7 +44,7 @@ export default function VerificationPage() {
   return (
     <SiteShell>
       <article className="mx-auto max-w-3xl">
-        {/* Hero — brand + one job */}
+        {/* Hero - brand + one job */}
         <header className="motion-fade-up">
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-moss">
             icandonate
@@ -54,7 +54,7 @@ export default function VerificationPage() {
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-muted">
             Help that is verified first. Every education fee and medical request
-            passes the same review pipeline before donors see it — so money
+            passes the same review pipeline before donors see it - so money
             reaches institutions, not unverified individuals.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -77,7 +77,7 @@ export default function VerificationPage() {
           </h2>
           <p className="mt-2 text-ink-muted">
             Books remain a marketplace. Fee and medical assistance use campaigns
-            with this shared engine — type-specific documents and checklists, one
+            with this shared engine - type-specific documents and checklists, one
             trusted process.
           </p>
           <ol className="mt-8 space-y-0 border-l border-border pl-6">
@@ -115,7 +115,7 @@ export default function VerificationPage() {
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>
                 <strong className="text-ink">Never cash to the beneficiary</strong>
-                {" — "}students, patients, and families do not receive direct
+                {" - "}students, patients, and families do not receive direct
                 transfers from the platform.
               </span>
             </li>
@@ -123,7 +123,7 @@ export default function VerificationPage() {
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>
                 <strong className="text-ink">Bank transfer + proof</strong>
-                {" — "}donations are confirmed by our team before they count
+                {" - "}donations are confirmed by our team before they count
                 toward the goal.
               </span>
             </li>
@@ -131,7 +131,7 @@ export default function VerificationPage() {
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>
                 <strong className="text-ink">Zakat &amp; sadaqah flags</strong>
-                {" — "}campaigns mark eligibility so donors can choose
+                {" - "}campaigns mark eligibility so donors can choose
                 intentionally.
               </span>
             </li>
@@ -155,7 +155,7 @@ export default function VerificationPage() {
           </h2>
           <p className="mt-3 leading-relaxed text-ink-muted">
             For students who need verified support with outstanding school or
-            college fees. Donations are paid to the institution — never to the
+            college fees. Donations are paid to the institution - never to the
             student or guardian.
           </p>
 
@@ -167,7 +167,7 @@ export default function VerificationPage() {
               ["Student & guardian", "Names, CNIC, B-Form, phone, income"],
               ["Institution", "School or college, class, board, contacts"],
               ["Fee breakdown", "Outstanding, admission, and exam fees"],
-              ["Story", "Why help is needed — shown after approval"],
+              ["Story", "Why help is needed - shown after approval"],
             ].map(([dt, dd]) => (
               <div key={dt}>
                 <dt className="text-sm font-semibold text-ink">{dt}</dt>
@@ -238,7 +238,7 @@ export default function VerificationPage() {
           </h2>
           <p className="mt-3 leading-relaxed text-ink-muted">
             For patients who need verified support with treatment costs.
-            Donations go to the hospital or pharmacy — never to the patient or
+            Donations go to the hospital or pharmacy - never to the patient or
             family as cash.
           </p>
 

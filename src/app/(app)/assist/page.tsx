@@ -61,7 +61,7 @@ export default function AssistHubPage() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
             Treatment support paid to the hospital or pharmacy after hospital,
-            doctor, and report verification — never cash to the patient.
+            doctor, and report verification - never cash to the patient.
           </p>
           <Link
             href="/verification#medical"

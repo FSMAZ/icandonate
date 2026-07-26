@@ -35,22 +35,22 @@ The biggest wins were **stopping expire-on-every-request write storms**, **slimm
 
 #### 1. Throttle listing expiry (implemented)
 - **Why slow:** Every listings/dashboard hit ran `updateMany` on active listings → write amplification + lock contention on Supabase.
-- **Estimated improvement:** 40–70% fewer writes on hot paths; feed latency often −100–400ms under load.
+- **Estimated improvement:** 40-70% fewer writes on hot paths; feed latency often −100-400ms under load.
 - **Files:** `src/lib/listing-expiry.ts`, `src/app/api/listings/route.ts`, `src/app/api/dashboard/route.ts`
 
 #### 2. Composite indexes for feed / dashboard / filters (implemented)
 - **Why slow:** Filters on `status`, `school`, `grade`, `city`, `userId`, `createdAt`, `expiresAt` without indexes → sequential scans.
-- **Estimated improvement:** 2–10× faster filtered listing queries as data grows.
+- **Estimated improvement:** 2-10× faster filtered listing queries as data grows.
 - **Files:** `prisma/schema.prisma`, `prisma/migrations/20260716180000_performance_indexes/migration.sql`
 
 #### 3. Dashboard: stop loading all views + messages (implemented)
 - **Why slow:** `include: { views, messages }` pulled full rows per listing (classic over-fetch / N+1 shape).
-- **Estimated improvement:** 60–90% less dashboard payload/DB time for active sellers.
+- **Estimated improvement:** 60-90% less dashboard payload/DB time for active sellers.
 - **Files:** `src/app/api/dashboard/route.ts`
 
 #### 4. Listings feed pagination + `select` (implemented)
 - **Why slow:** Unbounded `findMany` + heavy includes; no cursor.
-- **Estimated improvement:** Stable p95 as inventory grows; first page often −30–50% vs full table.
+- **Estimated improvement:** Stable p95 as inventory grows; first page often −30-50% vs full table.
 - **Files:** `src/app/api/listings/route.ts`, `src/app/(app)/listings/page.tsx`, `src/components/landing/ListingsPortal.tsx`
 
 #### 5. Reduce notification / dashboard / messages polling (implemented)
@@ -64,12 +64,12 @@ The biggest wins were **stopping expire-on-every-request write storms**, **slimm
 
 #### 6. Messages inbox: cap + indexed dual query (implemented)
 - **Why slow:** Unbounded OR on `senderId`/`receiverId` scans large message tables poorly.
-- **Estimated improvement:** 40–70% faster inbox as chats grow.
+- **Estimated improvement:** 40-70% faster inbox as chats grow.
 - **Files:** `src/app/api/messages/route.ts`, `src/app/api/messages/[threadId]/route.ts`
 
 #### 7. Prisma `select` everywhere hot paths (implemented / verified)
 - **Why slow:** Default `include`/`findUnique` returns unused columns and nested graphs.
-- **Estimated improvement:** 10–30% less I/O per request.
+- **Estimated improvement:** 10-30% less I/O per request.
 - **Files:** listings, dashboard, messages, view, auth, me, settings, verify-status
 
 #### 8. NextAuth JWT strategy (already good) + lean selects (implemented)
@@ -79,12 +79,12 @@ The biggest wins were **stopping expire-on-every-request write storms**, **slimm
 
 #### 9. Parallel independent fetches (implemented where safe)
 - **Why slow:** Sequential await of independent queries/API calls.
-- **Estimated improvement:** −50–150ms on listings GET and dashboard client load.
+- **Estimated improvement:** −50-150ms on listings GET and dashboard client load.
 - **Files:** listings API, messages POST/thread, dashboard page (`/dashboard` + `/me`)
 
 #### 10. Server Components + `unstable_cache` / `revalidate` (recommended, not fully applied)
 - **Why slow:** Client `"use client"` pages refetch on mount; public feed is dynamic every time.
-- **Estimated improvement:** Landing portal could cache 30–60s public listings (−1 DB round-trip per visitor).
+- **Estimated improvement:** Landing portal could cache 30-60s public listings (−1 DB round-trip per visitor).
 - **Files to modify later:** consider RSC wrapper for `ListingsPortal` data; `unstable_cache` around a public listings loader with `revalidate: 60`. **Do not cache** dashboard, messages, notifications, or session-specific contacted flags without careful keying.
 
 ---

@@ -210,7 +210,7 @@ export default function NewFeeAssistancePage() {
       </h1>
       <p className="mt-2 text-sm text-ink-muted">
         Zadqa-style verified support. Donations are paid directly to the school
-        — never to the student.
+        - never to the student.
       </p>
 
       <ol className="mt-6 flex flex-wrap gap-2">
@@ -413,7 +413,7 @@ export default function NewFeeAssistancePage() {
             </p>
             <p className="rounded-lg bg-moss/10 px-3 py-2 text-moss">
               Funds go directly to the school. After fundraising, admin pays the
-              school and uploads the receipt — then the campaign closes
+              school and uploads the receipt - then the campaign closes
               automatically.
             </p>
             <ul className="list-inside list-disc text-ink-muted">

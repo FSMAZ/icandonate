@@ -128,7 +128,7 @@ export default async function LandingPage() {
               Help that is verified first.
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-              Books, education fees, and medical support — one trusted platform.
+              Books, education fees, and medical support - one trusted platform.
               Cases are verified before fundraising; book sharing stays school-local.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">

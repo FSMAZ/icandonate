@@ -236,7 +236,7 @@ async function seedBsekSchools(rows: BsekSchoolRow[]) {
 
   if (process.env.SEED_REMAP === "1" || process.env.SEED_REMAP_ONLY === "1") {
     console.log("  remapping area/name for existing schools…");
-    // Keep concurrency low — Supabase session pooler caps ~15 clients.
+    // Keep concurrency low - Supabase session pooler caps ~15 clients.
     const concurrency = 4;
     for (let i = 0; i < rows.length; i += concurrency) {
       const slice = rows.slice(i, i + concurrency);

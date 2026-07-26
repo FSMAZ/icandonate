@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 
 /**
  * Type-agnostic create: plugin validates + maps to CreateCampaignInput.
- * No CampaignType branches — new modules only need a plugin.
+ * No CampaignType branches - new modules only need a plugin.
  */
 export async function POST(request: Request) {
   try {

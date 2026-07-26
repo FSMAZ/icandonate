@@ -4,7 +4,7 @@ import type { AssistanceTypeDefinition } from "@/modules/shared/domain/plugin";
 import { sharedCampaignFaq } from "@/modules/shared/domain/plugin";
 
 /**
- * Books module adapter — registers BOOK in the CampaignType taxonomy.
+ * Books module adapter - registers BOOK in the CampaignType taxonomy.
  * Create/browse still use legacy Listing routes (/books, /listings).
  * Shared engines are unused until Books migrates onto Campaign.
  */

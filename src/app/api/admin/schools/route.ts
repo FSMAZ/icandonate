@@ -4,7 +4,7 @@ import { listAdminSchools } from "@/modules/admin/directory-admin";
 
 export const dynamic = "force-dynamic";
 
-/** Schools directory — `?pending=1` for approvals queue only. */
+/** Schools directory - `?pending=1` for approvals queue only. */
 export async function GET(request: Request) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;

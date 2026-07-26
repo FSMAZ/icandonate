@@ -26,7 +26,7 @@ export type InstitutionFilterValue = {
   town: string;
   areaId: string;
   institutionType: InstitutionTypeValue | "";
-  /** Government / Private — used when type is COLLEGE */
+  /** Government / Private - used when type is COLLEGE */
   ownership: OwnershipValue | "";
   schoolId: string;
   grade: string;
@@ -299,7 +299,7 @@ export function InstitutionCascade({
       ...value,
       areaId,
       schoolId: "",
-      // Only default to School for school/institute flows — never for college.
+      // Only default to School for school/institute flows - never for college.
       institutionType:
         value.institutionType ||
         (isCollege ? "COLLEGE" : "SCHOOL"),
@@ -462,7 +462,7 @@ export function InstitutionCascade({
             ))}
           </select>
           <span className="text-xs text-ink-muted">
-            Shows only campuses with colleges (e.g. Landhi) — not school blocks
+            Shows only campuses with colleges (e.g. Landhi) - not school blocks
             like Landhi No. 6.
           </span>
         </label>
@@ -563,7 +563,7 @@ export function InstitutionCascade({
                   {institutions.map((s) => (
                     <option key={s.id} value={s.id}>
                       {isCollege && s.area?.name
-                        ? `${s.name} — ${s.area.name}`
+                        ? `${s.name} - ${s.area.name}`
                         : s.name}
                     </option>
                   ))}

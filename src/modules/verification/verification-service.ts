@@ -116,7 +116,7 @@ async function markUnderReview(campaignId: string, fromStatus: CampaignStatus) {
   });
 }
 
-/** Type-agnostic checklist save — plugin owns schema + serialization. */
+/** Type-agnostic checklist save - plugin owns schema + serialization. */
 export async function saveVerificationChecklist(input: {
   campaignId: string;
   adminId: string;

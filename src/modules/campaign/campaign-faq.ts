@@ -7,7 +7,7 @@ import {
 
 export type { CampaignFaqItem };
 
-/** Public FAQ — delegated to the assistance type plugin (no type switches). */
+/** Public FAQ - delegated to the assistance type plugin (no type switches). */
 export function getCampaignFaq(
   type: CampaignType,
   ctx: {

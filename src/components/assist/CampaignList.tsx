@@ -28,7 +28,7 @@ export function CampaignList({
   browseCta,
 }: {
   type?: string;
-  /** From assistance plugin — avoid hardcoding CampaignType in UI */
+  /** From assistance plugin - avoid hardcoding CampaignType in UI */
   newHref?: string;
   browseCta?: string;
 }) {

@@ -1,6 +1,6 @@
 # Adding a new assistance type
 
-icandonate is a **Verified Assistance Platform**. Books, Education fees, and Medical are modules of the same platform — not separate products.
+icandonate is a **Verified Assistance Platform**. Books, Education fees, and Medical are modules of the same platform - not separate products.
 
 Every module uses the same engines:
 
@@ -19,21 +19,21 @@ Every module uses the same engines:
 
 ## Checklist (new CampaignType)
 
-1. **Prisma enum** — add value to `CampaignType` in `prisma/schema.prisma` + migration.
+1. **Prisma enum** - add value to `CampaignType` in `prisma/schema.prisma` + migration.
 
-2. **Seed category** — `CampaignCategory` row (`slug`, `name`, `type`).
+2. **Seed category** - `CampaignCategory` row (`slug`, `name`, `type`).
 
-3. **Plugin** — `src/modules/<name>-assistance/plugin.ts` implementing `AssistanceTypeDefinition`:
-   - `createSchema` (Zod) — type-specific fields only
-   - `toCreateInput` — map parsed body → shared `CreateCampaignInput` (`details` JSON for custom fields)
+3. **Plugin** - `src/modules/<name>-assistance/plugin.ts` implementing `AssistanceTypeDefinition`:
+   - `createSchema` (Zod) - type-specific fields only
+   - `toCreateInput` - map parsed body → shared `CreateCampaignInput` (`details` JSON for custom fields)
    - `requiredDocKinds` / `docKindAliases`
-   - `presentation` — public copy (story heading, payee, beneficiary, CTAs)
+   - `presentation` - public copy (story heading, payee, beneficiary, CTAs)
    - `buildFaq`
    - `runRiskChecks`, checklist serialize/parse/complete (+ `checklistBodySchema`)
    - `markDisbursementSent` / `attachDisbursementReceipt` when payout applies
    - `usesCampaignEngine: true`
 
-4. **Register** — one line in [`src/modules/shared/registry.ts`](src/modules/shared/registry.ts).
+4. **Register** - one line in [`src/modules/shared/registry.ts`](src/modules/shared/registry.ts).
 
 5. **Thin UI routes** (optional wrappers):
    - `/assist/<slug>` browse (`CampaignList` with `newHref` / `browseCta` from `getPlugin`)
@@ -56,7 +56,7 @@ Examples:
 
 - Education: [`src/modules/fee-assistance/plugin.ts`](src/modules/fee-assistance/plugin.ts)
 - Medical: [`src/modules/medical-assistance/plugin.ts`](src/modules/medical-assistance/plugin.ts)
-- Books (legacy listings): [`src/modules/books/adapter.ts`](src/modules/books/adapter.ts) — `usesCampaignEngine: false`
+- Books (legacy listings): [`src/modules/books/adapter.ts`](src/modules/books/adapter.ts) - `usesCampaignEngine: false`
 
 ## Books exception
 

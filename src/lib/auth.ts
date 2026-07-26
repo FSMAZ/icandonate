@@ -84,7 +84,7 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
-    /** Ops console only — never used by public /login */
+    /** Ops console only - never used by public /login */
     CredentialsProvider({
       id: "admin-credentials",
       name: "Admin",

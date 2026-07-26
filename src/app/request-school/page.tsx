@@ -17,7 +17,7 @@ const schema = z.object({
   board: z.string().min(1, "Select education board"),
   classesOffered: z
     .string()
-    .min(2, "List classes offered (e.g. Nursery–Class 10)"),
+    .min(2, "List classes offered (e.g. Nursery-Class 10)"),
 });
 
 type FormData = z.infer<typeof schema>;

@@ -20,7 +20,7 @@ export default function FeeAssistBrowsePage({
             Fee assistance campaigns
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-            Verified student fee support. Donations go directly to the school —
+            Verified student fee support. Donations go directly to the school -
             never to the student. School receipt closes each campaign.
           </p>
           <Link

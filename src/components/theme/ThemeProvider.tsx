@@ -37,7 +37,7 @@ function applyTheme(resolved: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  /** Default light — classic brand look; dark only if user picks it */
+  /** Default light - classic brand look; dark only if user picks it */
   const [preference, setPreferenceState] = useState<ThemePreference>("light");
   const [resolved, setResolved] = useState<ResolvedTheme>("light");
 

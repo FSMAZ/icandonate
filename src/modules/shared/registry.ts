@@ -7,7 +7,7 @@ import { medicalCampaignPlugin } from "@/modules/medical-assistance/plugin";
 /**
  * Single registry of assistance modules.
  * Adding a future type = Prisma enum + plugin file + one line here.
- * Engines must never branch on CampaignType — always call getPlugin(type).
+ * Engines must never branch on CampaignType - always call getPlugin(type).
  */
 const plugins: AssistanceTypeDefinition[] = [
   booksCampaignPlugin,

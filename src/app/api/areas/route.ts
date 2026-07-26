@@ -90,7 +90,7 @@ export async function GET(request: Request) {
       select: { district: true },
     });
 
-    // Karachi is the city, not a town/zone — never offer it in the town list.
+    // Karachi is the city, not a town/zone - never offer it in the town list.
     const CITY_NOT_TOWN = new Set(["karachi"]);
 
     return NextResponse.json({
@@ -102,7 +102,7 @@ export async function GET(request: Request) {
           (t): t is string =>
             Boolean(t) && !CITY_NOT_TOWN.has(t.trim().toLowerCase()),
         ),
-      /** Legacy admin districts (East/West/…) — prefer `towns` in UI */
+      /** Legacy admin districts (East/West/…) - prefer `towns` in UI */
       districts: districtRows.map((d) => d.district),
     });
   } catch (error) {

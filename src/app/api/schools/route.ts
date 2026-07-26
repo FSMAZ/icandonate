@@ -106,7 +106,7 @@ export async function GET(request: Request) {
       },
     });
 
-    // School-name fuzzy dedupe is for BSEK campuses only — do not collapse colleges/unis.
+    // School-name fuzzy dedupe is for BSEK campuses only - do not collapse colleges/unis.
     const deduped =
       typeParam === "SCHOOL" || !typeParam
         ? dedupeCampusSchools(raw)

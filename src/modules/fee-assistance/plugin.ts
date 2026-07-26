@@ -99,13 +99,13 @@ function toFeeCreateInput(parsed: unknown, creatorId: string): CreateCampaignInp
     `${d.studentName} studies in ${d.classGrade} at ${d.institutionName} (${d.board}).`,
     d.reason,
     `Family monthly income: Rs ${d.familyIncome.toLocaleString()}.`,
-    "Donations are paid directly to the school — never to the student.",
+    "Donations are paid directly to the school - never to the student.",
   ].join("\n\n");
 
   return {
     type: CampaignType.EDUCATION_FEES,
     creatorId,
-    title: `Fee assistance for ${d.studentName} — ${d.classGrade}`,
+    title: `Fee assistance for ${d.studentName} - ${d.classGrade}`,
     summary: `Help cover verified school fees for ${d.studentName} at ${d.institutionName}.`,
     story,
     beneficiaryName: d.studentName,
@@ -163,7 +163,7 @@ export const educationFeesPlugin: AssistanceTypeDefinition = {
   type: CampaignType.EDUCATION_FEES,
   label: "Education Fee Assistance",
   description:
-    "Verified fee support — donations go directly to the school, never to the student.",
+    "Verified fee support - donations go directly to the school, never to the student.",
   enabled: true,
   usesCampaignEngine: true,
   href: "/assist/fee",

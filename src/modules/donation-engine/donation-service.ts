@@ -29,7 +29,7 @@ export type StartDonationInput = {
 };
 
 /**
- * Shared Donation Engine entrypoint — works for every CampaignType.
+ * Shared Donation Engine entrypoint - works for every CampaignType.
  * Provider-independent: gateway resolved via payment registry.
  */
 export async function startDonation(input: StartDonationInput) {

@@ -123,7 +123,7 @@ export async function attachPaymentProof(input: {
     await enqueueNotification({
       eventType: "payment.under_review",
       recipient: input.notifyEmail,
-      subject: "Donation proof received — under review",
+      subject: "Donation proof received - under review",
       body: `We received your transfer proof for Rs ${payment.amount} toward “${payment.donation.campaign.title}”. An admin will confirm shortly.`,
     });
   }

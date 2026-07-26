@@ -1,5 +1,5 @@
 /**
- * Shared Donation Engine — provider-independent, campaign-type agnostic.
+ * Shared Donation Engine - provider-independent, campaign-type agnostic.
  *
  * Features: one-time / recurring / anonymous / corporate donations,
  * campaign sharing, receipts + tax receipts, transaction history,

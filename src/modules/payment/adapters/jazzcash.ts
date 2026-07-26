@@ -6,7 +6,7 @@ import type {
 } from "../payment-provider";
 
 /**
- * JazzCash adapter — wire credentials via env when ready.
+ * JazzCash adapter - wire credentials via env when ready.
  * Interface is production-shaped; createIntent returns a pending checkout stub.
  */
 export class JazzCashAdapter implements PaymentProvider {

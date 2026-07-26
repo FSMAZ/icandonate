@@ -36,7 +36,7 @@ const ERROR_MAP: Record<string, string> = {
 
 function safeNextPath(raw: string | null) {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/dashboard";
-  // Admin console has its own login — never deep-link from public auth.
+  // Admin console has its own login - never deep-link from public auth.
   if (raw.startsWith("/admin") || raw.startsWith("/ops")) return "/dashboard";
   return raw;
 }

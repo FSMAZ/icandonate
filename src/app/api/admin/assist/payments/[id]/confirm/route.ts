@@ -36,7 +36,7 @@ export async function POST(
       await enqueueNotification({
         eventType: "payment.confirmed",
         recipient: email,
-        subject: "Donation confirmed — thank you",
+        subject: "Donation confirmed - thank you",
         body: `Your donation of Rs ${full?.amount} toward “${full?.donation.campaign.title}” was confirmed.`,
       });
     }

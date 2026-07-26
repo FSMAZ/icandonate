@@ -101,7 +101,7 @@ function ListingsPageInner() {
   const [listings, setListings] = useState<FeedListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  /** Live filters — cascade + price stay in sync with results + URL */
+  /** Live filters - cascade + price stay in sync with results + URL */
   const [filters, setFilters] = useState<Filters>(() =>
     filtersFromParams(new URLSearchParams(searchParams.toString())),
   );

@@ -74,7 +74,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
         </div>
       </header>
 
-      {/* Hero — full-bleed brand composition */}
+      {/* Hero - full-bleed brand composition */}
       <section className="relative overflow-hidden">
         <div
           className="absolute inset-0"

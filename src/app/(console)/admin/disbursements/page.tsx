@@ -10,7 +10,7 @@ type Row = {
   slug: string;
   raisedAmount: number;
   status: string;
-  /** From assistance plugin — drives UI without hardcoding CampaignType */
+  /** From assistance plugin - drives UI without hardcoding CampaignType */
   disbursementUi?: "school" | "medical_payee";
   school?: { name: string } | null;
   hospital?: { name: string } | null;
@@ -151,7 +151,7 @@ export default function AdminDisbursementsPage() {
         Provider disbursements
       </h1>
       <p className="mt-1 text-sm text-ink-muted">
-        Pay schools, hospitals, or pharmacies — never students or patients.
+        Pay schools, hospitals, or pharmacies - never students or patients.
         Uploading verified receipts/docs completes the campaign.
       </p>
       {error ? <p className="error-text mt-3">{error}</p> : null}

@@ -60,7 +60,7 @@ export function RequestTable({
                 <td className="px-4 py-3">
                   <p className="font-semibold text-ink">{row.title}</p>
                   <p className="text-xs text-ink-muted">
-                    {row.creator?.name ?? "—"} ·{" "}
+                    {row.creator?.name ?? "-"} ·{" "}
                     {new Date(row.createdAt).toLocaleDateString()}
                   </p>
                 </td>
@@ -80,7 +80,7 @@ export function RequestTable({
                   {row.goalAmount.toLocaleString()}
                 </td>
                 <td className="px-4 py-3 text-ink-muted">
-                  {row.beneficiary?.fullName ?? "—"}
+                  {row.beneficiary?.fullName ?? "-"}
                   {row.school?.name ? (
                     <span className="block text-[11px]">{row.school.name}</span>
                   ) : null}

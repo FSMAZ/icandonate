@@ -177,7 +177,7 @@ export default function NewMedicalAssistancePage() {
         Medical assistance request
       </h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Verified treatment support. Donations go to the hospital or pharmacy —
+        Verified treatment support. Donations go to the hospital or pharmacy -
         never to the patient.
       </p>
 
@@ -335,7 +335,7 @@ export default function NewMedicalAssistancePage() {
         {step === 3 ? (
           <>
             <p className="text-sm text-ink-muted">
-              Funds are paid directly to the hospital or pharmacy — never to the
+              Funds are paid directly to the hospital or pharmacy - never to the
               patient.
             </p>
             <label className="flex flex-col gap-1 text-sm">
@@ -375,7 +375,7 @@ export default function NewMedicalAssistancePage() {
             </p>
             <p className="rounded-lg bg-moss/10 px-3 py-2 text-moss">
               After fundraising, admin pays the hospital/pharmacy and uploads
-              invoices, bills, and treatment report — then the campaign closes
+              invoices, bills, and treatment report - then the campaign closes
               automatically.
             </p>
           </div>

@@ -27,7 +27,7 @@
   color-scheme: light;
 }
 
-/* Dark theme — same brand family, elevated surfaces, AA text contrast */
+/* Dark theme - same brand family, elevated surfaces, AA text contrast */
 html.dark {
   --wall: #d4b48a;
   --brown: #c4a078;

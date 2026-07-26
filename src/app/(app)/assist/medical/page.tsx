@@ -20,7 +20,7 @@ export default function MedicalAssistBrowsePage({
             Medical campaigns
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-            Verified patient support. Donations go to the hospital or pharmacy —
+            Verified patient support. Donations go to the hospital or pharmacy -
             never to the patient. Treatment docs close each campaign.
           </p>
           <Link

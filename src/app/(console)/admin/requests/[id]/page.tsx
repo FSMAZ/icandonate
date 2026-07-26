@@ -317,7 +317,7 @@ export default function AdminRequestDetailPage() {
         }
       />
       <p className="mb-4 text-sm text-ink-muted">
-        Beneficiary: <strong>{c.beneficiary?.fullName ?? "—"}</strong>
+        Beneficiary: <strong>{c.beneficiary?.fullName ?? "-"}</strong>
         {c.school?.name ? ` · ${c.school.name}` : ""}
         {c.hospital?.name ? ` · ${c.hospital.name}` : ""}
         <br />
@@ -383,9 +383,9 @@ export default function AdminRequestDetailPage() {
               <strong>
                 {STAGE_LABELS[detail.verification?.currentStage || ""] ||
                   detail.verification?.currentStage ||
-                  "—"}
+                  "-"}
               </strong>{" "}
-              · Status: {detail.verification?.status || "—"}
+              · Status: {detail.verification?.status || "-"}
             </p>
             <ol className="space-y-3 rounded-xl bg-sand/50 p-4">
               {(detail.verification?.stages ?? []).map((s) => (
@@ -503,7 +503,7 @@ export default function AdminRequestDetailPage() {
                       <span className="font-semibold text-ink">
                         {log.action}
                       </span>
-                      {log.message ? ` — ${log.message}` : ""}
+                      {log.message ? ` - ${log.message}` : ""}
                       <span className="block text-[11px] text-ink-soft">
                         {log.actor?.name ? `${log.actor.name} · ` : ""}
                         {new Date(log.createdAt).toLocaleString()}

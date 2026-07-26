@@ -1,5 +1,5 @@
 /**
- * Universal Verification Engine — every campaign passes through the same stages.
+ * Universal Verification Engine - every campaign passes through the same stages.
  *
  * Stages: Submitted → Documents Received → Identity Verified → Institution Verified
  * → Fraud Check → Manual Review → Approved | Rejected | Needs More Information

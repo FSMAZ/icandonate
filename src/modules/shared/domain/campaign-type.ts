@@ -1,6 +1,6 @@
 import { CampaignType } from "@prisma/client";
 
-/** All campaign types — sourced from Prisma enum, never hardcoded elsewhere. */
+/** All campaign types - sourced from Prisma enum, never hardcoded elsewhere. */
 export const CAMPAIGN_TYPES = Object.values(CampaignType) as CampaignType[];
 
 export type { CampaignType };
