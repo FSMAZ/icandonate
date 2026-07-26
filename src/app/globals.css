@@ -2,20 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light theme — warm nonprofit palette (AA contrast on sand) */
+/* Classic icandonate light brand palette */
 :root {
   --wall: #654321;
   --brown: #6b492b;
-  --moss: #5a4c22;
+  --moss: #6e5e2c;
   --sand: #f3ebe0;
   --sand-deep: #e4d5c2;
   --surface: #fff9f1;
   --surface-soft: rgba(255, 249, 241, 0.94);
   --ink: #2a1c12;
-  --ink-muted: #5c4a3a;
-  --ink-soft: #7a6350;
-  --border: #c9b496;
-  --danger: #9b3426;
+  --ink-muted: #6b5745;
+  --ink-soft: #8a7360;
+  --border: #d4c2a8;
+  --danger: #a33b2b;
   --success: #2f5d3a;
   --success-soft: color-mix(in srgb, var(--success) 14%, var(--surface));
   --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));

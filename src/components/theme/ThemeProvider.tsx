@@ -37,14 +37,18 @@ function applyTheme(resolved: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>("system");
+  /** Default light — classic brand look; dark only if user picks it */
+  const [preference, setPreferenceState] = useState<ThemePreference>("light");
   const [resolved, setResolved] = useState<ResolvedTheme>("light");
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY) as ThemePreference | null;
-      if (stored === "light" || stored === "dark" || stored === "system") {
-        setPreferenceState(stored);
+      // Treat legacy "system" as light so OS dark mode does not rewrite the brand
+      if (stored === "dark") {
+        setPreferenceState("dark");
+      } else if (stored === "light" || stored === "system") {
+        setPreferenceState("light");
       }
     } catch {
       /* private mode */
@@ -53,19 +57,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const next =
-      preference === "system" ? getSystemTheme() : preference;
+      preference === "dark"
+        ? "dark"
+        : preference === "system"
+          ? getSystemTheme()
+          : "light";
     setResolved(next);
     applyTheme(next);
-
-    if (preference !== "system") return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      const sys = getSystemTheme();
-      setResolved(sys);
-      applyTheme(sys);
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
   }, [preference]);
 
   const setPreference = useCallback((value: ThemePreference) => {

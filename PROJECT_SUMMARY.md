@@ -80,7 +80,7 @@ Core promise: **verify first, then help** — one trusted process across all ass
 |-------|-----|------|
 | Wall | `#654321` | Brand, primary CTA |
 | Brown | `#6B492B` | Secondary / hover |
-| Moss | `#6E5E2C` | Accents / success CTAs |
+| Moss | `#6E5E2C` | Accents / success CTAs (classic brand) |
 | Sand | `#F3EBE0` | Page atmosphere |
 | Surface | `#FFF9F1` | Cards / panels |
 | Danger | `#A33B2B` | Errors + handover tip |
