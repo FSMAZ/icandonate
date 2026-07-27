@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { signOut } from "next-auth/react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -10,6 +10,7 @@ import {
   EMAIL_FREQUENCIES,
   type ContactChannel,
 } from "@/lib/config";
+import { AreaSelect } from "@/components/AreaSchoolSelect";
 
 function nationalFromStored(phone: string) {
   const raw = phone.replace(/[\s-]/g, "");
@@ -33,6 +34,7 @@ const profileSchema = z.object({
   contactPriority: z
     .array(z.enum(contactValues))
     .min(1, "Select at least one contact option"),
+  primaryAreaId: z.string().min(1, "Select your area"),
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
@@ -50,12 +52,14 @@ export default function SettingsPage() {
     reset,
     watch,
     setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       emailFrequency: "weekly",
       contactPriority: ["message_only"],
+      primaryAreaId: "",
     },
   });
 
@@ -79,6 +83,7 @@ export default function SettingsPage() {
           phone: nationalFromStored(json.user.phone || ""),
           emailFrequency: json.user.emailFrequency || "weekly",
           contactPriority: channels,
+          primaryAreaId: json.user.primaryAreaId || "",
         });
       } catch {
         setError("Failed to load settings");
@@ -110,7 +115,7 @@ export default function SettingsPage() {
       setError(json.error ?? "Could not save");
       return;
     }
-    setMessage("Settings updated.");
+    setMessage("Settings updated. Your area will be used across the app.");
   }
 
   async function deleteAccount() {
@@ -141,7 +146,7 @@ export default function SettingsPage() {
       <div className="fade-up">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
         <h1 className="page-title">Settings</h1>
-        <p className="brand-sub">Profile, email, and contact preferences.</p>
+        <p className="brand-sub">Profile, area, email, and contact preferences.</p>
       </div>
 
       {loading ? (
@@ -194,6 +199,22 @@ export default function SettingsPage() {
               <span className="error-text">{errors.phone.message}</span>
             )}
           </label>
+
+          <Controller
+            name="primaryAreaId"
+            control={control}
+            render={({ field }) => (
+              <AreaSelect
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.primaryAreaId?.message}
+              />
+            )}
+          />
+          <p className="-mt-2 text-xs text-ink-soft">
+            Used automatically for listings filters, books, fee requests, and
+            volunteer forms.
+          </p>
 
           <fieldset className="flex flex-col gap-2">
             <legend className="label-text">Email frequency</legend>

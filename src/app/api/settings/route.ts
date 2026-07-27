@@ -30,6 +30,7 @@ const updateSchema = z.object({
   contactPriority: z
     .array(z.enum(contactValues))
     .min(1, "Select at least one contact option"),
+  primaryAreaId: z.string().min(1).nullable().optional(),
 });
 
 export async function GET() {
@@ -47,6 +48,10 @@ export async function GET() {
       phone: true,
       emailFrequency: true,
       contactPriority: true,
+      primaryAreaId: true,
+      primaryArea: {
+        select: { id: true, name: true, town: true, district: true },
+      },
     },
   });
 
@@ -86,6 +91,16 @@ export async function PATCH(request: Request) {
       );
     }
 
+    if (parsed.data.primaryAreaId) {
+      const area = await prisma.area.findFirst({
+        where: { id: parsed.data.primaryAreaId, isActive: true },
+        select: { id: true },
+      });
+      if (!area) {
+        return NextResponse.json({ error: "Invalid area" }, { status: 400 });
+      }
+    }
+
     const contactPriority = serializeContactChannels(
       parsed.data.contactPriority,
     );
@@ -97,6 +112,9 @@ export async function PATCH(request: Request) {
         phone,
         emailFrequency: parsed.data.emailFrequency,
         contactPriority,
+        ...(parsed.data.primaryAreaId !== undefined
+          ? { primaryAreaId: parsed.data.primaryAreaId }
+          : {}),
       },
       select: {
         id: true,
@@ -105,6 +123,10 @@ export async function PATCH(request: Request) {
         phone: true,
         emailFrequency: true,
         contactPriority: true,
+        primaryAreaId: true,
+        primaryArea: {
+          select: { id: true, name: true, town: true, district: true },
+        },
       },
     });
 

@@ -113,6 +113,7 @@ function ListingsPageInner() {
   const [viewListing, setViewListing] = useState<FeedListing | null>(null);
   const [shareListing, setShareListing] = useState<FeedListing | null>(null);
   const [copied, setCopied] = useState(false);
+  const [areaPrefApplied, setAreaPrefApplied] = useState(false);
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
@@ -161,6 +162,38 @@ function ListingsPageInner() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!session?.user || areaPrefApplied) return;
+    const hasUrlArea =
+      searchParams.get("areaId") || searchParams.get("town");
+    if (hasUrlArea) {
+      setAreaPrefApplied(true);
+      return;
+    }
+    let cancelled = false;
+    async function applyAreaPref() {
+      try {
+        const res = await fetch("/api/me", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const me = await res.json();
+        if (!me.primaryAreaId || cancelled) return;
+        setFilters((prev) => ({
+          ...prev,
+          areaId: me.primaryAreaId,
+          town: me.primaryArea?.town || prev.town,
+        }));
+      } catch {
+        // ignore
+      } finally {
+        if (!cancelled) setAreaPrefApplied(true);
+      }
+    }
+    applyAreaPref();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user, areaPrefApplied, searchParams]);
 
   // Keep browser URL in sync with cascade filters (shareable / refresh-safe)
   useEffect(() => {

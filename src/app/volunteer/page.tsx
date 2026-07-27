@@ -160,9 +160,47 @@ export default function VolunteerPage() {
         Become a volunteer
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted">
-        Help grow local book sharing in Karachi. Your account details are filled
-        in when you are logged in - just confirm and add how you can help.
+        Help grow verified assistance in Karachi. Your account details are filled
+        in when you are logged in - just confirm your area and how you can help.
       </p>
+
+      <div className="mt-6 rounded-2xl border border-border bg-surface px-5 py-4">
+        <h2 className="font-display text-lg font-semibold text-ink">
+          How we use volunteers
+        </h2>
+        <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+          <li className="flex gap-2">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
+            <span>
+              <strong className="text-ink">On-ground checks</strong> - visit
+              schools or families in your town to confirm fee vouchers and
+              meetup handovers.
+            </span>
+          </li>
+          <li className="flex gap-2">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
+            <span>
+              <strong className="text-ink">Document support</strong> - help
+              requesters upload clear fee vouchers, result cards, and contact
+              details.
+            </span>
+          </li>
+          <li className="flex gap-2">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
+            <span>
+              <strong className="text-ink">Local outreach</strong> - share
+              verified book listings and approved fee cases in your area.
+            </span>
+          </li>
+          <li className="flex gap-2">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
+            <span>
+              <strong className="text-ink">Digital help</strong> - reply to
+              questions, guide donors, and keep community chats useful.
+            </span>
+          </li>
+        </ul>
+      </div>
 
       {done ? (
         <div className="panel mt-8">

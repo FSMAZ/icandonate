@@ -10,7 +10,6 @@ import { ProfileAvatarLink } from "@/components/ProfileAvatarLink";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 
-/** Core app links - kept short so the bar never wraps. */
 const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/assist", label: "Assist" },
@@ -23,10 +22,8 @@ const primaryLinks = [
 const moreLinks = [
   { href: "/books", label: "List books" },
   { href: "/assist/fee", label: "Fee assistance" },
-  { href: "/assist/medical", label: "Medical assistance" },
-  { href: "/verification", label: "How verification works" },
+  { href: "/verification", label: "How it works" },
   { href: "/dashboard#listings", label: "My listings" },
-  { href: "/feedback", label: "Feedback" },
   { href: "/settings", label: "Settings" },
 ];
 
@@ -66,17 +63,136 @@ export function AppNav() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
-        <Link
-          href="/dashboard"
-          className="inline-flex shrink-0 items-center"
-          aria-label="icandonate dashboard"
-        >
-          <BrandLogo size="sm" />
-        </Link>
+    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-xl">
+      <div className="border-b border-border">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
+          <Link
+            href="/dashboard"
+            className="inline-flex shrink-0 items-center"
+            aria-label="icandonate dashboard"
+          >
+            <BrandLogo size="sm" />
+          </Link>
 
-        <nav className="ml-1 hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
+          <nav className="ml-1 hidden min-w-0 flex-1 items-center justify-center gap-0.5 lg:flex">
+            {primaryLinks.map((link) => {
+              const active =
+                pathname === link.href ||
+                (link.href !== "/dashboard" && pathname.startsWith(link.href));
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`whitespace-nowrap rounded-xl px-3 py-2 text-[0.8125rem] font-medium transition ${
+                    active
+                      ? "bg-wall text-sand shadow-sm"
+                      : "text-ink-muted hover:bg-sand hover:text-wall"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ThemeToggle compact />
+            <NotificationBell />
+            <ProfileAvatarLink
+              name={session?.user?.name}
+              email={session?.user?.email}
+              image={session?.user?.image}
+            />
+
+            <div className="relative">
+              <button
+                ref={btnRef}
+                type="button"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((v) => !v)}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
+                  menuOpen
+                    ? "border-wall bg-wall text-sand"
+                    : "border-border bg-surface text-wall hover:border-brown"
+                }`}
+              >
+                <div className="flex w-4 flex-col gap-1">
+                  <span
+                    className={`h-0.5 w-full transition ${
+                      menuOpen
+                        ? "translate-y-[6px] rotate-45 bg-sand"
+                        : "bg-wall"
+                    }`}
+                  />
+                  <span
+                    className={`h-0.5 w-full transition ${
+                      menuOpen ? "opacity-0 bg-sand" : "bg-wall"
+                    }`}
+                  />
+                  <span
+                    className={`h-0.5 w-full transition ${
+                      menuOpen
+                        ? "-translate-y-[6px] -rotate-45 bg-sand"
+                        : "bg-wall"
+                    }`}
+                  />
+                </div>
+              </button>
+
+              {menuOpen && (
+                <div
+                  ref={menuRef}
+                  className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-60 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-20px_rgba(101,67,33,0.55)]"
+                  role="menu"
+                >
+                  <div className="flex flex-col p-1.5">
+                    <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft lg:hidden">
+                      App
+                    </div>
+                    {primaryLinks.map((link) => (
+                      <Link
+                        key={`m-${link.href}`}
+                        href={link.href}
+                        role="menuitem"
+                        className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall lg:hidden"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                    <div className="my-1 border-t border-border lg:hidden" />
+                    <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+                      More
+                    </div>
+                    {moreLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        role="menuitem"
+                        className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall"
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                    <div className="my-1 border-t border-border" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink transition hover:bg-sand hover:text-wall"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5 lg:hidden">
           {primaryLinks.map((link) => {
             const active =
               pathname === link.href ||
@@ -85,10 +201,8 @@ export function AppNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap rounded-xl px-3 py-2 text-[0.8125rem] font-medium transition ${
-                  active
-                    ? "bg-wall text-sand shadow-sm"
-                    : "text-ink-muted hover:bg-sand hover:text-wall"
+                className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-[0.8125rem] font-medium ${
+                  active ? "bg-wall text-sand" : "bg-sand text-ink-muted"
                 }`}
               >
                 {link.label}
@@ -96,136 +210,20 @@ export function AppNav() {
             );
           })}
         </nav>
-
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div className="hidden items-center xl:flex">
-            <SocialIconLinks
-              size="compact"
-              className="!gap-1.5 flex-nowrap"
-            />
-          </div>
-          <ThemeToggle compact />
-          <NotificationBell />
-
-          <ProfileAvatarLink
-            name={session?.user?.name}
-            email={session?.user?.email}
-            image={session?.user?.image}
-          />
-
-          <div className="relative">
-            <button
-              ref={btnRef}
-              type="button"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((v) => !v)}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-                menuOpen
-                  ? "border-wall bg-wall text-sand"
-                  : "border-border bg-surface text-wall hover:border-brown"
-              }`}
-            >
-              <div className="flex w-4 flex-col gap-1">
-                <span
-                  className={`h-0.5 w-full transition ${
-                    menuOpen ? "translate-y-[6px] rotate-45 bg-sand" : "bg-wall"
-                  }`}
-                />
-                <span
-                  className={`h-0.5 w-full transition ${
-                    menuOpen ? "opacity-0 bg-sand" : "bg-wall"
-                  }`}
-                />
-                <span
-                  className={`h-0.5 w-full transition ${
-                    menuOpen
-                      ? "-translate-y-[6px] -rotate-45 bg-sand"
-                      : "bg-wall"
-                  }`}
-                />
-              </div>
-            </button>
-
-            {menuOpen && (
-              <div
-                ref={menuRef}
-                className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-60 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-20px_rgba(101,67,33,0.55)]"
-                role="menu"
-              >
-                <div className="flex flex-col p-1.5">
-                  <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft lg:hidden">
-                    App
-                  </div>
-                  {primaryLinks.map((link) => (
-                    <Link
-                      key={`m-${link.href}`}
-                      href={link.href}
-                      role="menuitem"
-                      className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall lg:hidden"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                  <div className="my-1 border-t border-border lg:hidden" />
-                  <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-                    More
-                  </div>
-                  {moreLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      role="menuitem"
-                      className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                  <div className="my-1 border-t border-border xl:hidden" />
-                  <div className="px-2 py-2 xl:hidden">
-                    <SocialIconLinks
-                      size="compact"
-                      className="justify-start !gap-1.5"
-                      onNavigate={() => setMenuOpen(false)}
-                    />
-                  </div>
-                  <div className="my-1 border-t border-border" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => signOut({ callbackUrl: "/" })}
-                    className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink transition hover:bg-sand hover:text-wall"
-                  >
-                    Logout
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
       </div>
 
-      {/* Compact mobile strip for core destinations */}
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5 lg:hidden">
-        {primaryLinks.map((link) => {
-          const active =
-            pathname === link.href ||
-            (link.href !== "/dashboard" && pathname.startsWith(link.href));
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-[0.8125rem] font-medium ${
-                active ? "bg-wall text-sand" : "bg-sand text-ink-muted"
-              }`}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Thin secondary bar: social + feedback */}
+      <div className="border-b border-border/80 bg-sand/60">
+        <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-1.5 sm:px-6">
+          <SocialIconLinks size="compact" className="!gap-1.5 flex-nowrap" />
+          <Link
+            href="/feedback"
+            className="inline-flex min-h-8 items-center rounded-lg border border-border bg-surface px-3 py-1 text-xs font-semibold text-wall transition hover:border-wall hover:bg-sand"
+          >
+            Feedback
+          </Link>
+        </div>
+      </div>
     </header>
   );
 }

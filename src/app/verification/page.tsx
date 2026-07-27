@@ -3,324 +3,230 @@ import Link from "next/link";
 import { SiteShell } from "@/components/SiteShell";
 
 export const metadata: Metadata = {
-  title: "How verification works",
+  title: "How it works",
   description:
-    "How icandonate verifies education fee and medical assistance requests before fundraising - identity, institution, fraud checks, and institution payouts only.",
+    "How icandonate works - donate to verified causes, request fee help, and follow our verification process before any fundraising.",
   alternates: { canonical: "/verification" },
 };
 
-const STAGES = [
+const DONOR_STEPS = [
   {
-    title: "Submitted",
-    body: "The requester creates a case, uploads documents, and submits it for review. The campaign stays private until approval.",
+    n: "01",
+    title: "Find a cause",
+    body: "Browse verified fee assistance cases and local book listings near your town.",
   },
   {
-    title: "Documents received",
-    body: "Our team confirms that required files are present and readable - CNIC, vouchers, medical reports, or other type-specific proofs.",
+    n: "02",
+    title: "Give with clarity",
+    body: "See the story, amount needed, and that funds go to the school - never cash to a student.",
   },
   {
-    title: "Identity verified",
-    body: "We match beneficiary and guardian identity details against submitted documents so the case belongs to a real person.",
+    n: "03",
+    title: "Track the outcome",
+    body: "Approved cases show progress. When paid, a school receipt closes the request.",
+  },
+];
+
+const REQUESTER_STEPS = [
+  {
+    n: "01",
+    title: "Submit your request",
+    body: "Share student details, fee amounts, and guardian contact in a short form.",
   },
   {
-    title: "Institution verified",
-    body: "School, college, hospital, or pharmacy details are checked so funds can only be paid to a legitimate provider.",
+    n: "02",
+    title: "Upload proof",
+    body: "Add the fee voucher and result card so our team can verify the need.",
   },
   {
-    title: "Fraud check",
-    body: "Automated and manual signals look for duplicates, inconsistent amounts, and repeated CNIC or case patterns.",
+    n: "03",
+    title: "We verify",
+    body: "Identity, school, voucher, and fraud checks happen before anything goes public.",
   },
   {
-    title: "Manual review",
-    body: "An admin completes the checklist for that assistance type. Cases may be approved, rejected, or sent back for more information.",
-  },
-  {
+    n: "04",
     title: "Published for donors",
-    body: "Only approved campaigns open for donations. Public pages show a verification timeline - not private documents.",
+    body: "Only approved requests open for help. You get updates as support comes in.",
+  },
+];
+
+const VERIFY_STEPS = [
+  {
+    n: "01",
+    title: "Application received",
+    body: "Your request stays private until review is complete.",
+  },
+  {
+    n: "02",
+    title: "Documents checked",
+    body: "Fee voucher and result card must be clear and match the student details.",
+  },
+  {
+    n: "03",
+    title: "School & identity",
+    body: "We confirm the institution and guardian CNIC before approval.",
+  },
+  {
+    n: "04",
+    title: "Fraud & publish",
+    body: "Duplicate and risk checks run, then an admin approves or asks for more info.",
   },
 ];
 
 export default function VerificationPage() {
   return (
     <SiteShell>
-      <article className="mx-auto max-w-3xl">
-        {/* Hero - brand + one job */}
-        <header className="motion-fade-up">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-moss">
-            icandonate
+      <article className="mx-auto max-w-5xl">
+        <header className="motion-fade-up text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brown">
+            Simple · Verified · Transparent
           </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-wall sm:text-5xl">
-            How verification works
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-wall sm:text-5xl">
+            How icandonate works
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-muted">
-            Help that is verified first. Every education fee and medical request
-            passes the same review pipeline before donors see it - so money
-            reaches institutions, not unverified individuals.
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+            Every education fee request is verified before donors see it. Books
+            stay a neighbour marketplace. Help reaches institutions - not
+            unverified cash handovers.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/assist/fee/new" className="btn-primary text-sm">
-              Request fee help
-            </Link>
-            <Link href="/assist/medical/new" className="btn-secondary text-sm">
-              Request medical help
-            </Link>
-          </div>
         </header>
 
-        {/* Universal pipeline */}
-        <section className="mt-16" aria-labelledby="pipeline-heading">
-          <h2
-            id="pipeline-heading"
-            className="font-display text-2xl font-semibold text-ink sm:text-3xl"
-          >
-            One verification pipeline
-          </h2>
-          <p className="mt-2 text-ink-muted">
-            Books remain a marketplace. Fee and medical assistance use campaigns
-            with this shared engine - type-specific documents and checklists, one
-            trusted process.
+        <section className="mt-16" aria-labelledby="donors-heading">
+          <p className="inline-flex rounded-full border border-moss/30 bg-moss/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-moss">
+            For donors
           </p>
-          <ol className="mt-8 space-y-0 border-l border-border pl-6">
-            {STAGES.map((stage, i) => (
-              <li key={stage.title} className="relative pb-8 last:pb-0">
-                <span className="absolute -left-[1.9rem] top-1 flex h-6 w-6 items-center justify-center rounded-full bg-wall text-[11px] font-bold text-sand">
-                  {i + 1}
-                </span>
-                <h3 className="font-display text-lg font-semibold text-ink">
-                  {stage.title}
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                  {stage.body}
+          <h2
+            id="donors-heading"
+            className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl"
+          >
+            Donate in three steps
+          </h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {DONOR_STEPS.map((step) => (
+              <div
+                key={step.n}
+                className="rounded-2xl border border-border bg-surface p-5"
+              >
+                <p className="font-display text-3xl font-semibold text-wall/40">
+                  {step.n}
                 </p>
+                <h3 className="mt-3 font-semibold text-ink">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {step.body}
+                </p>
+              </div>
+            ))}
+          </div>
+          <Link href="/assist/fee" className="btn-primary mt-6 inline-flex text-sm">
+            Browse causes
+          </Link>
+        </section>
+
+        <section className="mt-20" aria-labelledby="requesters-heading">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brown">
+            For requesters
+          </p>
+          <h2
+            id="requesters-heading"
+            className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl"
+          >
+            Start a request in four steps
+          </h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {REQUESTER_STEPS.map((step) => (
+              <div
+                key={step.n}
+                className="rounded-2xl border border-border bg-surface p-5"
+              >
+                <p className="font-display text-3xl font-semibold text-brown/70">
+                  {step.n}
+                </p>
+                <h3 className="mt-3 font-semibold text-ink">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {step.body}
+                </p>
+              </div>
+            ))}
+          </div>
+          <Link
+            href="/assist/fee/new"
+            className="btn-secondary mt-6 inline-flex text-sm"
+          >
+            Start a fee request →
+          </Link>
+        </section>
+
+        <section
+          className="mt-20 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start"
+          aria-labelledby="verify-heading"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brown">
+              The difference
+            </p>
+            <h2
+              id="verify-heading"
+              className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl"
+            >
+              Our verification process
+            </h2>
+            <p className="mt-4 leading-relaxed text-ink-muted">
+              Requests stay private until documents, identity, and the school
+              check out. Only then do donors see the case - with payouts to the
+              institution only.
+            </p>
+            <Link
+              href="/assist"
+              className="mt-5 inline-flex text-sm font-semibold text-wall underline-offset-4 hover:underline"
+            >
+              Open assistance hub →
+            </Link>
+          </div>
+          <ol className="divide-y divide-border rounded-2xl border border-border bg-surface">
+            {VERIFY_STEPS.map((step) => (
+              <li key={step.n} className="flex gap-4 px-5 py-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wall text-xs font-bold text-sand">
+                  {step.n}
+                </span>
+                <div>
+                  <h3 className="font-semibold text-ink">{step.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+                    {step.body}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
-        {/* Money flow */}
-        <section className="mt-16" aria-labelledby="money-heading">
-          <h2
-            id="money-heading"
-            className="font-display text-2xl font-semibold text-ink sm:text-3xl"
-          >
-            Where donations go
-          </h2>
-          <p className="mt-2 text-ink-muted">
-            Donors give to a published campaign. After the goal is met (or as
-            funds are ready), payouts go to the verified school, hospital, or
-            pharmacy. A receipt or treatment record closes the campaign.
-          </p>
-          <ul className="mt-6 space-y-3 text-sm text-ink-muted">
-            <li className="flex gap-3">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
-              <span>
-                <strong className="text-ink">Never cash to the beneficiary.</strong>{" "}
-                Students, patients, and families do not receive direct transfers
-                from the platform.
-              </span>
-            </li>
-            <li className="flex gap-3">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
-              <span>
-                <strong className="text-ink">Bank transfer + proof.</strong>{" "}
-                Donations are confirmed by our team before they count toward the
-                goal.
-              </span>
-            </li>
-            <li className="flex gap-3">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
-              <span>
-                <strong className="text-ink">Zakat &amp; sadaqah flags.</strong>{" "}
-                Campaigns mark eligibility so donors can choose intentionally.
-              </span>
-            </li>
-          </ul>
-        </section>
-
-        {/* Education fees */}
-        <section
-          id="education-fees"
-          className="mt-16 border-t border-border pt-16"
-          aria-labelledby="fee-heading"
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-moss">
-            Assistance module
-          </p>
-          <h2
-            id="fee-heading"
-            className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl"
-          >
-            Education fee assistance
-          </h2>
-          <p className="mt-3 leading-relaxed text-ink-muted">
-            For students who need verified support with outstanding school or
-            college fees. Donations are paid to the institution - never to the
-            student or guardian.
-          </p>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            What we collect
-          </h3>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-            {[
-              ["Student & guardian", "Names, CNIC, B-Form, phone, income"],
-              ["Institution", "School or college, class, board, contacts"],
-              ["Fee breakdown", "Outstanding, admission, and exam fees"],
-              ["Story", "Why help is needed - shown after approval"],
-            ].map(([dt, dd]) => (
-              <div key={dt}>
-                <dt className="text-sm font-semibold text-ink">{dt}</dt>
-                <dd className="mt-0.5 text-sm text-ink-muted">{dd}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            Required documents
-          </h3>
-          <ul className="mt-3 grid gap-2 text-sm text-ink-muted sm:grid-cols-2">
-            {[
-              "Guardian CNIC",
-              "Student B-Form",
-              "Fee voucher / challan",
-              "Income proof",
-            ].map((doc) => (
-              <li key={doc} className="flex items-center gap-2">
-                <span className="text-moss">✓</span> {doc}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-xs text-ink-soft">
-            Optional: utility bills and other supporting files.
-          </p>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            Admin checklist before approval
-          </h3>
-          <p className="mt-2 text-sm text-ink-muted">
-            School verification · Voucher verification · Guardian verification ·
-            Duplicate detection · Fraud detection
-          </p>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            Closing the campaign
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            After fundraising, funds are marked paid to the school. A school
-            receipt completes the case and the campaign is closed.
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/assist/fee/new" className="btn-primary text-sm">
-              Start a fee request
-            </Link>
-            <Link href="/assist/fee" className="btn-secondary text-sm">
-              Browse fee campaigns
-            </Link>
-          </div>
-        </section>
-
-        {/* Medical */}
-        <section
-          id="medical"
-          className="mt-16 border-t border-border pt-16"
-          aria-labelledby="medical-heading"
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-moss">
-            Assistance module
-          </p>
-          <h2
-            id="medical-heading"
-            className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl"
-          >
-            Medical assistance
-          </h2>
-          <p className="mt-3 leading-relaxed text-ink-muted">
-            For patients who need verified support with treatment costs.
-            Donations go to the hospital or pharmacy - never to the patient or
-            family as cash.
-          </p>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            What we collect
-          </h3>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-            {[
-              ["Patient & guardian", "Name, age, gender, CNIC, phone"],
-              ["Care team", "Hospital, doctor, diagnosis, treatment plan"],
-              ["Costs", "Estimated cost and required amount"],
-              ["Payee preference", "Hospital or pharmacy for disbursement"],
-            ].map(([dt, dd]) => (
-              <div key={dt}>
-                <dt className="text-sm font-semibold text-ink">{dt}</dt>
-                <dd className="mt-0.5 text-sm text-ink-muted">{dd}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            Required documents
-          </h3>
-          <ul className="mt-3 grid gap-2 text-sm text-ink-muted sm:grid-cols-2">
-            {[
-              "Prescription",
-              "Medical report",
-              "Hospital letter",
-              "CNIC",
-              "Income proof",
-            ].map((doc) => (
-              <li key={doc} className="flex items-center gap-2">
-                <span className="text-moss">✓</span> {doc}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-xs text-ink-soft">
-            Optional: lab reports and medical images.
-          </p>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            Admin checklist before approval
-          </h3>
-          <p className="mt-2 text-sm text-ink-muted">
-            Hospital verification · Doctor verification · Medical report
-            verification · Duplicate detection · Fraud detection
-          </p>
-
-          <h3 className="mt-8 font-display text-lg font-semibold text-ink">
-            Closing the campaign
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            After payout to the hospital or pharmacy, completion docs (invoice
-            or medicine bill plus discharge summary or treatment report) close
-            the campaign.
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/assist/medical/new" className="btn-primary text-sm">
-              Start a medical request
-            </Link>
-            <Link href="/assist/medical" className="btn-secondary text-sm">
-              Browse medical campaigns
-            </Link>
-          </div>
-        </section>
-
-        {/* Trust footer CTA */}
-        <section className="mt-16 border-t border-border pt-12 pb-4 text-center">
-          <h2 className="font-display text-2xl font-semibold text-wall">
-            Verify first. Then help.
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-ink-muted">
-            Browse open campaigns or open the assistance hub to choose books,
-            education fees, or medical support.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/assist" className="btn-primary text-sm">
-              Assistance hub
-            </Link>
-            <Link href="/listings" className="btn-secondary text-sm">
-              Book listings
-            </Link>
+        <section className="relative mt-20 overflow-hidden rounded-2xl bg-wall px-6 py-12 text-center sm:px-10">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.12]"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(-45deg, transparent, transparent 10px, #000 10px, #000 11px)",
+            }}
+            aria-hidden
+          />
+          <div className="relative">
+            <p className="mx-auto max-w-xl font-display text-2xl font-semibold text-sand sm:text-3xl">
+              Ready to get started? Browse a verified cause, or start your own
+              request in minutes.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/assist/fee"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brown px-5 text-sm font-semibold text-sand transition hover:bg-brown/90"
+              >
+                Browse causes
+              </Link>
+              <Link
+                href="/assist/fee/new"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-sand/50 bg-transparent px-5 text-sm font-semibold text-sand transition hover:bg-sand/10"
+              >
+                Start a request →
+              </Link>
+            </div>
           </div>
         </section>
       </article>

@@ -69,11 +69,27 @@ export function AreaSelect({
         <option value="">
           {loading ? "Loading areas…" : "Select area"}
         </option>
-        {areas.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.name} ({a.town || a.district})
-          </option>
-        ))}
+        {(() => {
+          const byTown = new Map<string, Area[]>();
+          for (const a of areas) {
+            let town = (a.town || a.district || "Other").trim() || "Other";
+            if (town.toLowerCase() === "karachi") {
+              town = a.district?.trim() || "Other";
+            }
+            const list = byTown.get(town) ?? [];
+            list.push(a);
+            byTown.set(town, list);
+          }
+          return Array.from(byTown.entries()).map(([town, list]) => (
+            <optgroup key={town} label={town}>
+              {list.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </optgroup>
+          ));
+        })()}
       </select>
       {(error || loadError) && (
         <span className="error-text">{error || loadError}</span>

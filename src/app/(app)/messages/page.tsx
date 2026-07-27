@@ -48,7 +48,6 @@ function MessagesInner() {
   const [loadingThreads, setLoadingThreads] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [live, setLive] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const selectedFromQuery = useMemo(() => {
@@ -126,10 +125,7 @@ function MessagesInner() {
 
     const tick = () => {
       if (document.visibilityState === "visible") {
-        setLive(true);
         loadThread(activeThreadId, true);
-      } else {
-        setLive(false);
       }
     };
 
@@ -241,18 +237,6 @@ function MessagesInner() {
           </h1>
           <p className="muted">Chat about book listings with neighbours.</p>
         </div>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-            live
-              ? "bg-moss/15 text-moss"
-              : "bg-sand-deep text-ink-soft"
-          }`}
-        >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${live ? "bg-moss animate-pulse" : "bg-ink-soft"}`}
-          />
-          {live ? "Live" : "Paused"}
-        </span>
       </div>
 
       <div className="panel flex min-h-0 flex-1 flex-col overflow-hidden !p-0 md:flex-row">

@@ -462,26 +462,26 @@ export function DashboardClient({
                           </button>
                           {listing.status === "active" && (
                             <>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setListingStatus(listing, "sold")
-                                }
-                                disabled={statusUpdatingId === listing.id}
-                                className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                              >
-                                Mark sold
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setListingStatus(listing, "donated")
-                                }
-                                disabled={statusUpdatingId === listing.id}
-                                className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                              >
-                                Mark donated
-                              </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setListingStatus(listing, "sold")
+                            }
+                            disabled={statusUpdatingId === listing.id}
+                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                          >
+                            Mark sold
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setListingStatus(listing, "donated")
+                            }
+                            disabled={statusUpdatingId === listing.id}
+                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                          >
+                            Mark donated
+                          </button>
                             </>
                           )}
                           {(listing.status === "sold" ||
@@ -492,7 +492,7 @@ export function DashboardClient({
                                 setListingStatus(listing, "active")
                               }
                               disabled={statusUpdatingId === listing.id}
-                              className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                              className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                             >
                               Relist
                             </button>
@@ -501,7 +501,7 @@ export function DashboardClient({
                             type="button"
                             onClick={() => deleteListing(listing)}
                             disabled={deletingId === listing.id}
-                            className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                           >
                             {deletingId === listing.id
                               ? "Deleting…"

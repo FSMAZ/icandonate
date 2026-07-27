@@ -41,6 +41,13 @@ function parseDocKind(raw: string): VerificationDocumentKind {
   }
   if (upper === "PATIENT_CNIC") return VerificationDocumentKind.CNIC;
   if (
+    upper === "MARKSHEET" ||
+    upper === "RESULT" ||
+    upper === "RESULT_CARD"
+  ) {
+    return VerificationDocumentKind.RESULT_CARD;
+  }
+  if (
     (Object.values(VerificationDocumentKind) as string[]).includes(upper)
   ) {
     return upper as VerificationDocumentKind;

@@ -607,24 +607,6 @@ export function InstitutionCascade({
                   </span>
                 )}
               </label>
-
-              {selectedSchool?.externalCode ? (
-                <label className="flex flex-col gap-1.5 text-sm">
-                  <span className="label-text">
-                    {isUniversity
-                      ? "University code"
-                      : isCollege
-                        ? "College code"
-                        : "School code"}
-                  </span>
-                  <input
-                    className="input bg-sand/50 font-mono tracking-wide"
-                    value={selectedSchool.externalCode}
-                    readOnly
-                    disabled
-                  />
-                </label>
-              ) : null}
             </>
           )}
 

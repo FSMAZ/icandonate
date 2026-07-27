@@ -85,13 +85,13 @@ export function feeGoalAmount(d: Pick<
 }
 
 export const FEE_REQUIRED_DOC_KINDS = [
-  "GUARDIAN_CNIC",
-  "STUDENT_B_FORM",
   "FEE_VOUCHER",
-  "INCOME_PROOF",
+  "RESULT_CARD",
 ] as const;
 
 export const FEE_OPTIONAL_DOC_KINDS = [
+  "GUARDIAN_CNIC",
+  "INCOME_PROOF",
   "UTILITY_BILL",
   "SUPPORTING",
 ] as const;

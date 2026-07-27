@@ -26,7 +26,21 @@ import {
 const docSchema = z.object({
   kind: z.string().min(2),
   label: z.string().optional(),
-  url: z.string().url(),
+  url: z
+    .string()
+    .min(8)
+    .refine(
+      (v) => {
+        try {
+          // eslint-disable-next-line no-new
+          new URL(v);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { message: "Invalid document URL" },
+    ),
 });
 
 const checkSchema = z.object({
@@ -48,7 +62,7 @@ export const educationFeesCreateSchema = z
       .string()
       .trim()
       .regex(/^\d{5}-\d{7}-\d$/, "CNIC format: 12345-1234567-1"),
-    studentBForm: z.string().trim().min(5).max(40),
+    studentBForm: z.string().trim().max(40).optional().default("N/A"),
     institutionName: z.string().trim().min(2).max(160),
     classGrade: z.string().trim().min(1).max(40),
     board: z.string().trim().min(2).max(80),
@@ -66,7 +80,7 @@ export const educationFeesCreateSchema = z
     zakatEligible: z.boolean().optional(),
     sadaqahEligible: z.boolean().optional(),
     expiresAt: z.string().datetime().optional().nullable(),
-    documents: z.array(docSchema).min(4, "Upload required documents"),
+    documents: z.array(docSchema).min(2, "Upload fee voucher and result card"),
   })
   .superRefine((data, ctx) => {
     const goal = feeGoalAmount(data);
@@ -170,10 +184,10 @@ export const educationFeesPlugin: AssistanceTypeDefinition = {
   newHref: "/assist/fee/new",
   categorySlug: "education-fees",
   verificationChecklist: [
-    { id: "GUARDIAN_CNIC", label: "Guardian CNIC", required: true },
-    { id: "STUDENT_B_FORM", label: "Student B-Form", required: true },
     { id: "FEE_VOUCHER", label: "Fee voucher / challan", required: true },
-    { id: "INCOME_PROOF", label: "Income proof", required: true },
+    { id: "RESULT_CARD", label: "Result card", required: true },
+    { id: "GUARDIAN_CNIC", label: "Guardian CNIC", required: false },
+    { id: "INCOME_PROOF", label: "Income proof", required: false },
     { id: "UTILITY_BILL", label: "Utility bills", required: false },
     { id: "SUPPORTING", label: "Supporting documents", required: false },
     { id: "SCHOOL_VERIFICATION", label: "School verification", required: true },
@@ -190,6 +204,7 @@ export const educationFeesPlugin: AssistanceTypeDefinition = {
   requiredDocKinds: FEE_REQUIRED_DOC_KINDS,
   docKindAliases: {
     FEE_VOUCHER: ["CHALLAN"],
+    RESULT_CARD: ["MARKSHEET", "RESULT"],
     GUARDIAN_CNIC: ["CNIC"],
   },
   presentation: {

@@ -1,4 +1,11 @@
+"use client";
+
 import Image from "next/image";
+import { useContext } from "react";
+import {
+  ThemeContext,
+  type ThemeContextValue,
+} from "@/components/theme/ThemeProvider";
 
 const sizes = {
   sm: {
@@ -23,7 +30,7 @@ export function BrandLogo({
   size = "md",
   className = "",
   priority = false,
-  /** Use light wordmark for dark backgrounds (footer, auth panel) */
+  /** Force light wordmark (footer on dark bg) */
   onDark = false,
 }: {
   size?: keyof typeof sizes;
@@ -32,12 +39,18 @@ export function BrandLogo({
   onDark?: boolean;
 }) {
   const s = sizes[size];
-  const src = onDark
+  const theme = useContext(ThemeContext) as ThemeContextValue | null;
+  const useLight = onDark || theme?.resolved === "dark";
+
+  const src = useLight
     ? "/images/logo_light.png"
     : "/images/Logo_icandonate_main.png";
 
   return (
-    <span className={`inline-flex items-center ${className}`} aria-label="icandonate">
+    <span
+      className={`inline-flex items-center ${className}`}
+      aria-label="icandonate"
+    >
       <Image
         src={src}
         alt="icandonate"

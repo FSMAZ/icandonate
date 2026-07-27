@@ -78,7 +78,9 @@ export async function runFeeRiskChecks(campaignId: string): Promise<RiskReport> 
       }
       if (
         details.studentBForm &&
+        details.studentBForm !== "N/A" &&
         pd.studentBForm &&
+        pd.studentBForm !== "N/A" &&
         normalizeId(details.studentBForm) === normalizeId(pd.studentBForm)
       ) {
         duplicateFlags.push(
@@ -103,8 +105,8 @@ export async function runFeeRiskChecks(campaignId: string): Promise<RiskReport> 
   if (!kinds.has("FEE_VOUCHER") && !kinds.has("CHALLAN")) {
     fraudFlags.push("Fee voucher document missing");
   }
-  if (!kinds.has("GUARDIAN_CNIC") && !kinds.has("CNIC")) {
-    fraudFlags.push("Guardian CNIC document missing");
+  if (!kinds.has("RESULT_CARD") && !kinds.has("ENROLLMENT")) {
+    fraudFlags.push("Result card document missing");
   }
 
   const suggested = emptyFeeChecklist();

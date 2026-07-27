@@ -170,6 +170,8 @@ export default function BooksPage() {
         if (!res.ok) return;
         const data = await res.json();
         if (data.phone) setValue("phone", nationalFromStored(data.phone));
+        if (data.primaryArea?.town) setPlaceTown(data.primaryArea.town);
+        if (data.primaryAreaId) setPlaceAreaId(data.primaryAreaId);
       } catch {
         // leave blank for user
       }
