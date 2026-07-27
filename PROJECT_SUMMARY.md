@@ -273,7 +273,7 @@ Parser reads SharePoint cards (`City='Karachi'`, Province, Sector, Discipline).
 **Listing** remains the books marketplace model (`BOOK` plugin uses `usesCampaignEngine: false`).  
 **School.ownership:** `GOVERNMENT` \| `PRIVATE` (colleges; universities may mirror HEC sector).  
 
-**RLS:** Area + School locked for anon/authenticated in Supabase; app uses Prisma `DATABASE_URL` / `DIRECT_URL`.
+**RLS:** All public tables have Row Level Security enabled with no anon/authenticated policies; PostgREST Data API is locked. App uses Prisma via `DATABASE_URL` / `DIRECT_URL` (bypasses RLS).
 
 ---
 
