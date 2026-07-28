@@ -299,13 +299,13 @@ export function DashboardClient({
               </p>
               <div className="mt-2 space-y-0.5 text-xs text-ink-muted">
                 <p>
-                  Mujhe mila:{" "}
+                  Received:{" "}
                   <strong className="text-ink">{assist.received}</strong>{" "}
                   request
                   {assist.received === 1 ? "" : "s"}
                 </p>
                 <p>
-                  Maine diya:{" "}
+                  Given:{" "}
                   <strong className="text-ink">{assist.given}</strong> donation
                   {assist.given === 1 ? "" : "s"}
                 </p>
@@ -555,7 +555,7 @@ export function DashboardClient({
                 className="rounded-2xl border border-border bg-surface p-4 transition hover:border-wall/40"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                  Mujhe mila
+                  Received
                 </p>
                 <p className="mt-1 font-display text-2xl font-semibold text-wall">
                   {assist.received}
@@ -569,7 +569,7 @@ export function DashboardClient({
                 className="rounded-2xl border border-border bg-surface p-4 transition hover:border-wall/40"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                  Maine diya
+                  Given
                 </p>
                 <p className="mt-1 font-display text-2xl font-semibold text-wall">
                   {assist.given}

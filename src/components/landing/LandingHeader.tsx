@@ -113,7 +113,7 @@ export function LandingHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition duration-300 ${
         scrolled
-          ? "border-b border-border bg-surface/95 shadow-[0_10px_30px_-20px_rgba(101,67,33,0.5)] backdrop-blur-xl"
+          ? "border-b border-border bg-surface shadow-[0_1px_0_0_rgba(101,67,33,0.12)]"
           : "bg-transparent"
       }`}
     >
