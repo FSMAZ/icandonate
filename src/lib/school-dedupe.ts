@@ -240,9 +240,7 @@ export function universityNameKey(name: string): string {
     .trim();
 }
 
-export function dedupeInstitutionsByName<
-  T extends { id: string; name: string; externalCode?: string | null },
->(rows: T[]): T[] {
+export function dedupeInstitutionsByName<T extends Coded>(rows: T[]): T[] {
   if (rows.length <= 1) return rows;
 
   const parent = rows.map((_, i) => i);
@@ -275,7 +273,6 @@ export function dedupeInstitutionsByName<
         unite(i, j);
         continue;
       }
-      // Near-identical labels (abbr / punctuation), not different campuses.
       if (similarity(rows[i].name, rows[j].name) >= 0.93) {
         unite(i, j);
       }
