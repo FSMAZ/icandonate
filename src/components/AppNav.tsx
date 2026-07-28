@@ -212,13 +212,17 @@ export function AppNav() {
         </nav>
       </div>
 
-      {/* Thin secondary bar: social + feedback */}
-      <div className="border-b border-border/80 bg-sand/60">
-        <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-1.5 sm:px-6">
+      {/* Separate utility bar: social + feedback */}
+      <div className="border-t border-border border-b border-b-wall/25 bg-sand shadow-[0_1px_0_0_rgba(101,67,33,0.12)] dark:border-b-sand/20 dark:bg-sand-deep/80">
+        <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-2 sm:px-6">
           <SocialIconLinks size="compact" className="!gap-1.5 flex-nowrap" />
+          <span
+            className="hidden h-4 w-px shrink-0 bg-border sm:block"
+            aria-hidden
+          />
           <Link
             href="/feedback"
-            className="inline-flex min-h-8 items-center rounded-lg border border-border bg-surface px-3 py-1 text-xs font-semibold text-wall transition hover:border-wall hover:bg-sand"
+            className="inline-flex min-h-8 items-center rounded-lg border border-border bg-surface px-3 py-1 text-xs font-semibold text-wall transition hover:border-wall hover:bg-surface hover:shadow-sm"
           >
             Feedback
           </Link>
