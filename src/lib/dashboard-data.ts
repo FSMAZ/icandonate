@@ -164,28 +164,9 @@ export async function getDashboardData(
   const people: DashboardPerson[] = [];
   const seen = new Set<string>();
 
-  for (const v of views) {
-    const key = `contact:${v.listingId}:${v.viewerUserId}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const listing = listingById.get(v.listingId);
-    const viewer = viewerById.get(v.viewerUserId);
-    if (!listing || !viewer) continue;
-    people.push({
-      userId: viewer.id,
-      name: viewer.name,
-      listingId: listing.id,
-      listingSchool: listing.school,
-      listingGrade: listing.grade,
-      at: v.viewedAt.toISOString(),
-      kind: "contact",
-      phone: REVEAL_CONTACT_IN_LIST ? viewer.phone || undefined : undefined,
-      email: REVEAL_CONTACT_IN_LIST ? viewer.email || undefined : undefined,
-    });
-  }
-
+  // One row per person+listing. Message wins over bare contact tap.
   for (const m of recentMessages) {
-    const key = `message:${m.listingId}:${m.senderId}`;
+    const key = `${m.listingId}:${m.senderId}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const listing = listingById.get(m.listingId);
@@ -201,6 +182,26 @@ export async function getDashboardData(
       phone: REVEAL_CONTACT_IN_LIST ? m.sender.phone || undefined : undefined,
       email: REVEAL_CONTACT_IN_LIST ? m.sender.email || undefined : undefined,
       lastMessagePreview: m.content.slice(0, 120),
+    });
+  }
+
+  for (const v of views) {
+    const key = `${v.listingId}:${v.viewerUserId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const listing = listingById.get(v.listingId);
+    const viewer = viewerById.get(v.viewerUserId);
+    if (!listing || !viewer) continue;
+    people.push({
+      userId: viewer.id,
+      name: viewer.name,
+      listingId: listing.id,
+      listingSchool: listing.school,
+      listingGrade: listing.grade,
+      at: v.viewedAt.toISOString(),
+      kind: "contact",
+      phone: REVEAL_CONTACT_IN_LIST ? viewer.phone || undefined : undefined,
+      email: REVEAL_CONTACT_IN_LIST ? viewer.email || undefined : undefined,
     });
   }
 

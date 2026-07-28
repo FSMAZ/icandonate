@@ -62,6 +62,7 @@ export function DashboardClient({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [slideIndex, setSlideIndex] = useState(0);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) {
@@ -93,11 +94,14 @@ export function DashboardClient({
     return () => window.removeEventListener("focus", onFocus);
   }, [load]);
 
+  useEffect(() => {
+    if (slideIndex >= listings.length && listings.length > 0) {
+      setSlideIndex(listings.length - 1);
+    }
+  }, [listings.length, slideIndex]);
+
   const totals = useMemo(() => {
     return {
-      views: listings.reduce((sum, l) => sum + l.views, 0),
-      contacts: listings.reduce((sum, l) => sum + l.contacts, 0),
-      messages: listings.reduce((sum, l) => sum + l.messages, 0),
       active: listings.filter((l) => l.status === "active").length,
       sold: listings.filter((l) => l.status === "sold").length,
       donated: listings.filter((l) => l.status === "donated").length,
@@ -108,7 +112,32 @@ export function DashboardClient({
     session?.user?.name?.split(" ")[0] ?? initialFirstName ?? "there";
 
   const peopleForListing = useCallback(
-    (listingId: string) => people.filter((p) => p.listingId === listingId),
+    (listingId: string) => {
+      const rows = people.filter((p) => p.listingId === listingId);
+      const byUser = new Map<string, DashboardPerson>();
+      for (const person of rows) {
+        const prev = byUser.get(person.userId);
+        if (!prev) {
+          byUser.set(person.userId, person);
+          continue;
+        }
+        // Prefer message row; otherwise keep newer contact
+        if (person.kind === "message" && prev.kind !== "message") {
+          byUser.set(person.userId, {
+            ...person,
+            kind: "message",
+          });
+        } else if (
+          person.kind === prev.kind &&
+          new Date(person.at) > new Date(prev.at)
+        ) {
+          byUser.set(person.userId, person);
+        }
+      }
+      return Array.from(byUser.values()).sort(
+        (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
+      );
+    },
     [people],
   );
 
@@ -169,6 +198,12 @@ export function DashboardClient({
     }
   }
 
+  const listing = listings[slideIndex] ?? null;
+  const activity = listing ? peopleForListing(listing.id) : [];
+  const open = listing ? expandedId === listing.id : false;
+  const price = listing ? priceLabel(listing) : null;
+  const condition = listing ? conditionLabel(listing.condition) : null;
+
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       {needsPhone && (
@@ -211,6 +246,12 @@ export function DashboardClient({
           >
             Open messages
           </Link>
+          <Link
+            href="/assist"
+            className="inline-flex min-h-11 items-center rounded-xl border border-sand/30 px-5 text-sm font-medium text-sand transition hover:bg-sand/10"
+          >
+            Assist
+          </Link>
         </div>
       </div>
 
@@ -223,7 +264,7 @@ export function DashboardClient({
 
       {!error && (
         <>
-          <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 fade-up-delay">
+          <section className="mt-8 grid gap-3 sm:grid-cols-3 fade-up-delay">
             <div className="stat-tile">
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
                 Active
@@ -240,45 +281,27 @@ export function DashboardClient({
                 {totals.sold + totals.donated}
               </p>
             </div>
-            <div className="stat-tile">
+            <Link
+              href="/assist"
+              className="stat-tile block transition hover:border-wall/40 hover:bg-sand/40"
+            >
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                Interested people
+                Assist
               </p>
-              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
-                {totals.views}
+              <p className="mt-2 font-display text-xl font-semibold text-wall sm:text-2xl">
+                Fee help
               </p>
-            </div>
-            <div className="stat-tile">
-              <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                Message threads
+              <p className="mt-1 text-sm text-ink-muted">
+                Open verified assistance →
               </p>
-              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
-                {totals.contacts}
-              </p>
-            </div>
-            <div className="stat-tile">
-              <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                Total messages
-              </p>
-              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
-                {totals.messages}
-              </p>
-            </div>
-            <div className="stat-tile">
-              <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                Recent activity
-              </p>
-              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
-                {people.length}
-              </p>
-            </div>
+            </Link>
           </section>
 
           <section id="listings" className="mt-10 scroll-mt-24 fade-up-delay-2">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
                 <h2 className="font-display text-2xl font-semibold text-ink">
-                  Your listings
+                  Your book listings
                 </h2>
                 <p className="mt-1 text-sm text-ink-muted">
                   Manage posts, see who contacted you, and open chats.
@@ -300,280 +323,266 @@ export function DashboardClient({
                   </Link>
                 </p>
               </div>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {listings.map((listing) => {
-                  const activity = peopleForListing(listing.id);
-                  const open = expandedId === listing.id;
-                  const price = priceLabel(listing);
-                  const condition = conditionLabel(listing.condition);
+            ) : listing ? (
+              <div className="stat-tile !p-4 sm:!p-5">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                    {slideIndex + 1} of {listings.length}
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={slideIndex <= 0}
+                      onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
+                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:text-wall disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      disabled={slideIndex >= listings.length - 1}
+                      onClick={() =>
+                        setSlideIndex((i) =>
+                          Math.min(listings.length - 1, i + 1),
+                        )
+                      }
+                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:text-wall disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
 
-                  return (
-                    <li key={listing.id} className="stat-tile !p-4 sm:!p-5">
-                      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span
-                              className={
-                                listing.type === "sell"
-                                  ? "badge-sell"
-                                  : "badge-buy"
-                              }
-                            >
-                              {listing.type === "sell" ? "Sell" : "Buy"}
-                            </span>
-                            <span className="badge-soft">{listing.status}</span>
-                            {price && (
-                              <span className="badge-soft">{price}</span>
-                            )}
-                            {condition && (
-                              <span className="badge-soft">{condition}</span>
-                            )}
-                            {listing.meetupMethod && (
-                              <span className="badge-soft">
-                                {meetupLabel(listing.meetupMethod)}
-                              </span>
-                            )}
-                          </div>
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={
+                          listing.type === "sell" ? "badge-sell" : "badge-buy"
+                        }
+                      >
+                        {listing.type === "sell" ? "Sell" : "Buy"}
+                      </span>
+                      <span className="badge-soft">{listing.status}</span>
+                      {price && <span className="badge-soft">{price}</span>}
+                      {condition && (
+                        <span className="badge-soft">{condition}</span>
+                      )}
+                      {listing.meetupMethod && (
+                        <span className="badge-soft">
+                          {meetupLabel(listing.meetupMethod)}
+                        </span>
+                      )}
+                    </div>
 
-                          <p className="mt-3 font-display text-lg font-semibold text-ink">
-                            {listing.grade
-                              ? `${listing.grade} · ${listing.school}`
-                              : listing.school}
-                          </p>
-                          <p className="mt-0.5 text-sm text-ink-muted">
-                            {listing.city} · posted{" "}
-                            {formatRelativeTime(listing.createdAt)}
-                            {listing.lastActivityAt
-                              ? ` · last activity ${formatRelativeTime(listing.lastActivityAt)}`
-                              : ""}
-                          </p>
+                    <p className="mt-3 font-display text-lg font-semibold text-ink">
+                      {listing.grade
+                        ? `${listing.grade} · ${listing.school}`
+                        : listing.school}
+                    </p>
+                    <p className="mt-0.5 text-sm text-ink-muted">
+                      {listing.city} · posted{" "}
+                      {formatRelativeTime(listing.createdAt)}
+                      {listing.lastActivityAt
+                        ? ` · last activity ${formatRelativeTime(listing.lastActivityAt)}`
+                        : ""}
+                    </p>
 
-                          {listing.booksDetail && (
-                            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">
-                              {open
-                                ? listing.booksDetail
-                                : `${listing.booksDetail.slice(0, 160)}${listing.booksDetail.length > 160 ? "…" : ""}`}
-                            </p>
-                          )}
-                          {open && listing.notes ? (
-                            <p className="mt-2 text-sm text-ink-muted">
-                              Notes: {listing.notes}
-                            </p>
-                          ) : null}
+                    {listing.booksDetail && (
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                        {open
+                          ? listing.booksDetail
+                          : `${listing.booksDetail.slice(0, 160)}${listing.booksDetail.length > 160 ? "…" : ""}`}
+                      </p>
+                    )}
+                    {open && listing.notes ? (
+                      <p className="mt-2 text-sm text-ink-muted">
+                        Notes: {listing.notes}
+                      </p>
+                    ) : null}
 
-                          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
-                            <span>
-                              <strong className="text-ink">{listing.views}</strong>{" "}
-                              interested
-                            </span>
-                            <span>
-                              <strong className="text-ink">
-                                {listing.contacts}
-                              </strong>{" "}
-                              people messaged
-                            </span>
-                            <span>
-                              <strong className="text-ink">
-                                {listing.messages}
-                              </strong>{" "}
-                              messages
-                            </span>
-                            {listing.expiresAt ? (
-                              <span>
-                                expires{" "}
-                                {formatRelativeTime(listing.expiresAt)}
-                              </span>
-                            ) : null}
-                          </div>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
+                      <span>
+                        <strong className="text-ink">{listing.contacts}</strong>{" "}
+                        contacted
+                      </span>
+                      <span>
+                        <strong className="text-ink">{listing.messages}</strong>{" "}
+                        messages
+                      </span>
+                      {listing.expiresAt ? (
+                        <span>
+                          expires {formatRelativeTime(listing.expiresAt)}
+                        </span>
+                      ) : null}
+                    </div>
 
-                          {activity.length > 0 && (
-                            <div className="mt-4 rounded-xl border border-border/70 bg-sand/50 px-3 py-3">
-                              <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                                Who interacted
-                              </p>
-                              <ul className="mt-2 flex flex-col gap-2">
-                                {(open ? activity : activity.slice(0, 3)).map(
-                                  (person) => (
-                                    <li
-                                      key={`${person.kind}-${person.listingId}-${person.userId}-${person.at}`}
-                                      className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-                                    >
-                                      <div>
-                                        <p className="text-sm font-semibold text-ink">
-                                          {person.name}
-                                          <span className="ml-2 text-xs font-medium text-ink-soft">
-                                            {person.kind === "message"
-                                              ? "messaged"
-                                              : "contacted"}{" "}
-                                            · {formatRelativeTime(person.at)}
-                                          </span>
-                                        </p>
-                                        {person.lastMessagePreview ? (
-                                          <p className="text-xs text-ink-muted">
-                                            “{person.lastMessagePreview}”
-                                          </p>
-                                        ) : null}
-                                        {revealContact &&
-                                          (person.phone || person.email) && (
-                                            <p className="text-xs text-ink-muted">
-                                              {[person.phone, person.email]
-                                                .filter(Boolean)
-                                                .join(" · ")}
-                                            </p>
-                                          )}
-                                      </div>
-                                      <Link
-                                        href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
-                                        className="btn-secondary !min-h-9 shrink-0 !px-3 !py-1.5 text-xs"
-                                      >
-                                        Message
-                                      </Link>
-                                    </li>
-                                  ),
-                                )}
-                              </ul>
-                              {activity.length > 3 && (
-                                <button
-                                  type="button"
-                                  className="mt-2 text-xs font-semibold text-wall underline"
-                                  onClick={() =>
-                                    setExpandedId(open ? null : listing.id)
-                                  }
+                    {activity.length > 0 && (
+                      <div className="mt-4 rounded-xl border border-border/70 bg-sand/50 px-3 py-3">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                          Who contacted
+                        </p>
+                        <ul className="mt-2 flex flex-col gap-2">
+                          {(open ? activity : activity.slice(0, 3)).map(
+                            (person) => (
+                              <li
+                                key={`${person.listingId}-${person.userId}`}
+                                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+                              >
+                                <div>
+                                  <p className="text-sm font-semibold text-ink">
+                                    {person.name}
+                                    <span className="ml-2 text-xs font-medium text-ink-soft">
+                                      contacted ·{" "}
+                                      {formatRelativeTime(person.at)}
+                                    </span>
+                                  </p>
+                                  {person.lastMessagePreview ? (
+                                    <p className="text-xs text-ink-muted">
+                                      “{person.lastMessagePreview}”
+                                    </p>
+                                  ) : null}
+                                  {revealContact &&
+                                    (person.phone || person.email) && (
+                                      <p className="text-xs text-ink-muted">
+                                        {[person.phone, person.email]
+                                          .filter(Boolean)
+                                          .join(" · ")}
+                                      </p>
+                                    )}
+                                </div>
+                                <Link
+                                  href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
+                                  className="btn-secondary !min-h-9 shrink-0 !px-3 !py-1.5 text-xs"
                                 >
-                                  {open
-                                    ? "Show less"
-                                    : `Show all ${activity.length} people`}
-                                </button>
-                              )}
-                            </div>
+                                  Message
+                                </Link>
+                              </li>
+                            ),
                           )}
-                        </div>
-
-                        <div className="flex shrink-0 flex-row flex-wrap gap-2 lg:flex-col lg:items-stretch">
+                        </ul>
+                        {activity.length > 3 && (
                           <button
                             type="button"
+                            className="mt-2 text-xs font-semibold text-wall underline"
                             onClick={() =>
                               setExpandedId(open ? null : listing.id)
                             }
-                            className="rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:bg-sand-deep hover:text-wall"
                           >
-                            {open ? "Hide details" : "Full details"}
+                            {open
+                              ? "Show less"
+                              : `Show all ${activity.length} people`}
                           </button>
-                          {listing.status === "active" && (
-                            <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setListingStatus(listing, "sold")
-                            }
-                            disabled={statusUpdatingId === listing.id}
-                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                          >
-                            Mark sold
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setListingStatus(listing, "donated")
-                            }
-                            disabled={statusUpdatingId === listing.id}
-                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                          >
-                            Mark donated
-                          </button>
-                            </>
-                          )}
-                          {(listing.status === "sold" ||
-                            listing.status === "donated") && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setListingStatus(listing, "active")
-                              }
-                              disabled={statusUpdatingId === listing.id}
-                              className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                            >
-                              Relist
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => deleteListing(listing)}
-                            disabled={deletingId === listing.id}
-                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                          >
-                            {deletingId === listing.id
-                              ? "Deleting…"
-                              : "Delete"}
-                          </button>
-                        </div>
+                        )}
                       </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 flex-row flex-wrap gap-2 lg:flex-col lg:items-stretch">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(open ? null : listing.id)}
+                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall"
+                    >
+                      {open ? "Hide details" : "Full details"}
+                    </button>
+                    {listing.status === "active" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setListingStatus(listing, "sold")}
+                          disabled={statusUpdatingId === listing.id}
+                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                        >
+                          Mark sold
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setListingStatus(listing, "donated")}
+                          disabled={statusUpdatingId === listing.id}
+                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                        >
+                          Mark donated
+                        </button>
+                      </>
+                    )}
+                    {(listing.status === "sold" ||
+                      listing.status === "donated") && (
+                      <button
+                        type="button"
+                        onClick={() => setListingStatus(listing, "active")}
+                        disabled={statusUpdatingId === listing.id}
+                        className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                      >
+                        Relist
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => deleteListing(listing)}
+                      disabled={deletingId === listing.id}
+                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                    >
+                      {deletingId === listing.id ? "Deleting…" : "Delete"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </section>
 
           <section className="mt-10 fade-up-delay-2">
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              Activity feed
-            </h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              People who contacted or messaged your listings.
-            </p>
-            {people.length === 0 ? (
-              <p className="mt-3 muted">
-                When someone contacts or messages you, their details will show
-                up here.
-              </p>
-            ) : (
-              <ul className="mt-4 flex flex-col gap-3">
-                {people.map((person) => (
-                  <li
-                    key={`${person.kind}-${person.listingId}-${person.userId}-${person.at}`}
-                    className="stat-tile !p-4"
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="font-display text-lg font-semibold text-ink">
-                          {person.name}
-                        </p>
-                        <p className="mt-1 text-sm text-ink-muted">
-                          {person.kind === "message"
-                            ? "Sent a message"
-                            : "Tapped Contact"}{" "}
-                          ·{" "}
-                          {person.listingGrade
-                            ? `${person.listingGrade} · `
-                            : ""}
-                          {person.listingSchool} ·{" "}
-                          {formatRelativeTime(person.at)}
-                        </p>
-                        {person.lastMessagePreview ? (
-                          <p className="mt-1 text-sm text-ink">
-                            “{person.lastMessagePreview}”
-                          </p>
-                        ) : null}
-                        {revealContact && (person.phone || person.email) && (
-                          <div className="mt-2 space-y-0.5 text-sm text-ink-muted">
-                            {person.phone && <p>Phone: {person.phone}</p>}
-                            {person.email && <p>Email: {person.email}</p>}
-                          </div>
-                        )}
-                      </div>
-                      <Link
-                        href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
-                        className="btn-primary shrink-0 !min-h-10 !px-4 !py-2 text-sm"
-                      >
-                        Message
-                      </Link>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-ink">
+                  Assist
+                </h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Verified education fee help. Medical is coming soon.
+                </p>
+              </div>
+              <Link href="/assist" className="text-sm font-semibold text-wall">
+                Open hub
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <article className="rounded-2xl border border-border bg-surface p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-display text-lg font-semibold text-ink">
+                    Education fee assistance
+                  </h3>
+                  <span className="rounded-md bg-sand-deep px-2.5 py-0.5 text-xs font-semibold text-moss">
+                    Open now
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-ink-muted">
+                  Request verified fee support. Donations go to the school -
+                  never cash to the student.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href="/assist/fee/new" className="btn-primary text-sm">
+                    Start request
+                  </Link>
+                  <Link href="/assist/fee" className="btn-secondary text-sm">
+                    Browse
+                  </Link>
+                </div>
+              </article>
+              <article className="rounded-2xl border border-border/80 bg-surface/70 p-5 opacity-75">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-display text-lg font-semibold text-ink">
+                    Medical assistance
+                  </h3>
+                  <span className="rounded-md bg-sand-deep px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+                    Coming soon
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-ink-muted">
+                  Treatment support paid to hospital or pharmacy - not open for
+                  requests yet.
+                </p>
+              </article>
+            </div>
           </section>
         </>
       )}

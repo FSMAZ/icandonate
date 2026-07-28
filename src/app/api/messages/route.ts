@@ -87,6 +87,9 @@ export async function GET() {
     const threadMap = new Map<string, Thread>();
 
     for (const msg of messages) {
+      // Inbox = chats about MY listings (people who contacted me), not every chat I joined.
+      if (msg.listing.userId !== userId) continue;
+
       const otherUserId =
         msg.senderId === userId ? msg.receiverId : msg.senderId;
       const otherUserName =

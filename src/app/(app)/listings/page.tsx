@@ -259,17 +259,10 @@ function ListingsPageInner() {
           l.id === listing.id ? { ...l, contacted: true } : l,
         ),
       );
-      setRevealed({
-        listing: { ...listing, contacted: true },
-        owner: {
-          name: json.owner?.name ?? listing.ownerFirstName,
-          email: json.owner?.email ?? null,
-          phone: json.owner?.phone ?? null,
-          contactPriority: Array.isArray(json.contactPriority)
-            ? json.contactPriority
-            : undefined,
-        },
-      });
+      // One action: contact + open chat (no separate Contact vs Message buttons)
+      router.push(
+        `/messages?listingId=${listing.id}&userId=${listing.ownerId}`,
+      );
     } catch {
       setError("Could not start contact");
     } finally {
@@ -451,24 +444,18 @@ function ListingsPageInner() {
               </div>
 
               {!isOwn ? (
-                listing.contacted ? (
-                  <button
-                    type="button"
-                    onClick={() => openMessage(listing)}
-                    className="btn-primary mt-2 w-full"
-                  >
-                    Message
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleContact(listing)}
-                    disabled={contactingId === listing.id}
-                    className="btn-primary mt-2 w-full"
-                  >
-                    {contactingId === listing.id ? "Opening…" : "Contact"}
-                  </button>
-                )
+                <button
+                  type="button"
+                  onClick={() =>
+                    listing.contacted
+                      ? openMessage(listing)
+                      : void handleContact(listing)
+                  }
+                  disabled={contactingId === listing.id}
+                  className="btn-primary mt-2 w-full"
+                >
+                  {contactingId === listing.id ? "Opening…" : "Message"}
+                </button>
               ) : (
                 <p className="mt-3 text-xs text-ink-soft">
                   Your listing · manage from Dashboard

@@ -49,6 +49,8 @@ function MessagesInner() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stickToBottomRef = useRef(true);
 
   const selectedFromQuery = useMemo(() => {
     if (listingIdParam && userIdParam) {
@@ -121,6 +123,7 @@ function MessagesInner() {
 
   useEffect(() => {
     if (!activeThreadId) return;
+    stickToBottomRef.current = true;
     loadThread(activeThreadId);
 
     const tick = () => {
@@ -138,8 +141,16 @@ function MessagesInner() {
   }, [activeThreadId, loadThread]);
 
   useEffect(() => {
+    if (!stickToBottomRef.current) return;
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  function onChatScroll() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    stickToBottomRef.current = distance < 80;
+  }
 
   async function ensureSeedThread() {
     if (!listingIdParam || !userIdParam || !session?.user?.id) return;
@@ -182,6 +193,7 @@ function MessagesInner() {
     setDraft("");
     setSending(true);
     setError("");
+    stickToBottomRef.current = true;
     setMessages((prev) => [...prev, optimistic]);
 
     try {
@@ -222,6 +234,7 @@ function MessagesInner() {
   }
 
   function selectThread(thread: Thread) {
+    stickToBottomRef.current = true;
     setActiveThreadId(thread.threadId);
     router.replace(
       `/messages?listingId=${thread.listingId}&userId=${thread.otherUserId}`
@@ -247,7 +260,8 @@ function MessagesInner() {
             )}
             {!loadingThreads && threads.length === 0 && !selectedFromQuery && (
               <p className="p-4 text-sm text-ink-muted">
-                No chats yet. Contact someone from the book feed.
+                No chats yet. When someone contacts your listing, it will show
+                here.
               </p>
             )}
             {selectedFromQuery &&
@@ -315,7 +329,11 @@ function MessagesInner() {
                 )}
               </div>
 
-              <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+              <div
+                ref={scrollRef}
+                onScroll={onChatScroll}
+                className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              >
                 {messages.length === 0 && (
                   <p className="text-center text-sm text-ink-soft">
                     No messages yet. Say hello.
