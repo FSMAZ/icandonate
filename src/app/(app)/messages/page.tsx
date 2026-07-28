@@ -43,6 +43,7 @@ function MessagesInner() {
     otherUser: { id: string; name: string };
     school: string;
     listingId: string;
+    listingType?: string;
   } | null>(null);
   const [draft, setDraft] = useState("");
   const [loadingThreads, setLoadingThreads] = useState(true);
@@ -96,6 +97,7 @@ function MessagesInner() {
           otherUser: json.thread.otherUser,
           school: json.thread.school,
           listingId: json.thread.listingId,
+          listingType: json.thread.listingType,
         });
         setError("");
         loadThreads();
@@ -243,40 +245,97 @@ function MessagesInner() {
     );
   }
 
+  function initials(name: string) {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "?";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+
+  function formatClock(iso: string) {
+    try {
+      return new Date(iso).toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    } catch {
+      return "";
+    }
+  }
+
+  function dayLabel(iso: string) {
+    const d = new Date(iso);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    const sameDay = (a: Date, b: Date) =>
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate();
+    if (sameDay(d, today)) return "Today";
+    if (sameDay(d, yesterday)) return "Yesterday";
+    return d.toLocaleDateString([], {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  }
+
+  const activeThread = threads.find((t) => t.threadId === activeThreadId);
+
   return (
-    <main className="mx-auto flex h-[calc(100dvh-11rem)] max-w-5xl flex-col overflow-hidden px-4 py-4 sm:py-6">
-      <div className="mb-4 flex items-end justify-between gap-3">
+    <main className="mx-auto flex h-[calc(100dvh-11rem)] max-w-6xl flex-col overflow-hidden px-3 py-4 sm:px-4 sm:py-6">
+      <div className="mb-4 flex items-end justify-between gap-3 px-1">
         <div>
           <h1 className="font-display text-2xl font-semibold text-wall sm:text-3xl">
             Messages
           </h1>
-          <p className="muted">Chat about book listings with neighbours.</p>
+          <p className="mt-0.5 text-sm text-ink-muted">
+            Conversations about your book listings — clear, local, and private.
+          </p>
         </div>
       </div>
 
-      <div className="panel flex min-h-0 flex-1 flex-col overflow-hidden !p-0 md:flex-row">
-        <aside className="border-b border-border md:w-80 md:shrink-0 md:border-b-0 md:border-r">
-          <div className="max-h-48 overflow-y-auto md:h-full md:max-h-none">
+      <div className="flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-28px_rgba(101,67,33,0.45)] md:flex-row">
+        <aside className="flex max-h-52 flex-col border-b border-border bg-sand/40 md:max-h-none md:w-[22rem] md:shrink-0 md:border-b-0 md:border-r">
+          <div className="hidden border-b border-border px-4 py-3 md:block">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
+              Inbox
+            </p>
+            <p className="mt-0.5 text-sm text-ink-muted">
+              {loadingThreads
+                ? "Loading…"
+                : `${threads.length} conversation${threads.length === 1 ? "" : "s"}`}
+            </p>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
             {loadingThreads && (
-              <p className="p-4 text-sm text-ink-soft">Loading threads…</p>
+              <p className="p-4 text-sm text-ink-soft">Loading conversations…</p>
             )}
             {!loadingThreads && threads.length === 0 && !selectedFromQuery && (
-              <p className="p-4 text-sm text-ink-muted">
-                No chats yet. When someone contacts your listing, it will show
-                here.
-              </p>
+              <div className="m-3 rounded-xl border border-dashed border-border bg-surface px-4 py-6 text-center">
+                <p className="text-sm font-semibold text-ink">No chats yet</p>
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  When someone contacts your listing, the thread appears here.
+                </p>
+              </div>
             )}
             {selectedFromQuery &&
               !threads.find((t) => t.threadId === selectedFromQuery) && (
                 <button
                   type="button"
-                  className="w-full border-b border-border bg-sand px-4 py-3 text-left"
+                  className="flex w-full items-start gap-3 border-b border-border bg-sand-deep/60 px-4 py-3.5 text-left transition hover:bg-sand-deep"
                   onClick={() => setActiveThreadId(selectedFromQuery)}
                 >
-                  <p className="font-medium text-ink">New conversation</p>
-                  <p className="truncate text-xs text-ink-soft">
-                    Start chatting…
-                  </p>
+                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-wall text-xs font-semibold text-sand">
+                    +
+                  </span>
+                  <span className="min-w-0">
+                    <p className="font-semibold text-ink">New conversation</p>
+                    <p className="truncate text-xs text-ink-soft">
+                      Ready when you send the first message
+                    </p>
+                  </span>
                 </button>
               )}
             {threads.map((thread) => {
@@ -286,87 +345,159 @@ function MessagesInner() {
                   key={thread.threadId}
                   type="button"
                   onClick={() => selectThread(thread)}
-                  className={`w-full border-b border-border px-4 py-3 text-left transition hover:bg-sand ${
-                    active ? "bg-sand-deep" : "bg-surface"
+                  className={`flex w-full items-start gap-3 border-b border-border/80 px-4 py-3.5 text-left transition ${
+                    active
+                      ? "bg-surface shadow-[inset_3px_0_0_0_var(--wall)]"
+                      : "bg-transparent hover:bg-surface/80"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-medium text-ink">
-                      {thread.otherUserName}
-                    </p>
-                    {thread.unreadCount > 0 && (
-                      <span className="rounded-full bg-danger px-1.5 text-[10px] font-bold text-white">
-                        {thread.unreadCount}
+                  <span
+                    className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      active
+                        ? "bg-wall text-sand"
+                        : "bg-sand-deep text-wall"
+                    }`}
+                    aria-hidden
+                  >
+                    {initials(thread.otherUserName)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-start justify-between gap-2">
+                      <p className="truncate font-semibold text-ink">
+                        {thread.otherUserName}
+                      </p>
+                      <span className="shrink-0 text-[11px] text-ink-soft">
+                        {formatRelativeTime(thread.lastMessageAt)}
                       </span>
-                    )}
-                  </div>
-                  <p className="truncate text-xs text-ink-soft">
-                    {thread.school} · {thread.listingType}
-                  </p>
-                  <p className="mt-1 truncate text-sm text-ink-muted">
-                    {thread.lastMessage}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-ink-soft">
-                    {formatRelativeTime(thread.lastMessageAt)}
-                  </p>
+                    </span>
+                    <p className="mt-0.5 truncate text-[11px] font-medium uppercase tracking-wide text-moss">
+                      {thread.listingType} · {thread.school}
+                    </p>
+                    <p className="mt-1 truncate text-sm text-ink-muted">
+                      {thread.lastMessage || "No messages yet"}
+                    </p>
+                  </span>
+                  {thread.unreadCount > 0 && (
+                    <span className="mt-1 rounded-full bg-wall px-2 py-0.5 text-[10px] font-bold text-sand">
+                      {thread.unreadCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
         </aside>
 
-        <section className="flex min-h-[50vh] flex-1 flex-col">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
           {!activeThreadId ? (
-            <div className="flex flex-1 items-center justify-center p-6 muted">
-              Select a conversation
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
+              <p className="font-display text-xl font-semibold text-ink">
+                Select a conversation
+              </p>
+              <p className="max-w-sm text-sm text-ink-muted">
+                Choose a person from the inbox to view the listing chat and
+                reply.
+              </p>
             </div>
           ) : (
             <>
-              <div className="border-b border-border px-4 py-3">
-                <p className="font-display text-lg font-semibold text-ink">
-                  {threadMeta?.otherUser.name ?? "Chat"}
-                </p>
-                {threadMeta?.school && (
-                  <p className="text-xs text-ink-soft">{threadMeta.school}</p>
+              <div className="flex items-center gap-3 border-b border-border bg-surface px-4 py-3.5 sm:px-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sand-deep text-sm font-semibold text-wall">
+                  {initials(
+                    threadMeta?.otherUser.name ??
+                      activeThread?.otherUserName ??
+                      "?",
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display text-lg font-semibold text-ink">
+                    {threadMeta?.otherUser.name ??
+                      activeThread?.otherUserName ??
+                      "Chat"}
+                  </p>
+                  <p className="truncate text-xs text-ink-muted">
+                    {(threadMeta?.listingType || activeThread?.listingType) && (
+                      <span className="font-semibold capitalize text-moss">
+                        {threadMeta?.listingType || activeThread?.listingType}
+                      </span>
+                    )}
+                    {(threadMeta?.school || activeThread?.school) && (
+                      <>
+                        {(threadMeta?.listingType ||
+                          activeThread?.listingType) &&
+                          " · "}
+                        {threadMeta?.school || activeThread?.school}
+                      </>
+                    )}
+                  </p>
+                </div>
+                {threadMeta?.listingId && (
+                  <a
+                    href={`/listings`}
+                    className="hidden shrink-0 rounded-lg border border-border bg-sand/50 px-3 py-1.5 text-xs font-semibold text-wall transition hover:border-wall hover:bg-sand sm:inline-flex"
+                  >
+                    View listings
+                  </a>
                 )}
               </div>
 
               <div
                 ref={scrollRef}
                 onScroll={onChatScroll}
-                className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+                className="flex-1 space-y-1 overflow-y-auto bg-[linear-gradient(180deg,rgba(245,239,230,0.55)_0%,rgba(255,255,255,0.2)_40%,rgba(245,239,230,0.35)_100%)] px-3 py-4 sm:px-5 dark:bg-none dark:bg-sand-deep/20"
               >
                 {messages.length === 0 && (
-                  <p className="text-center text-sm text-ink-soft">
-                    No messages yet. Say hello.
-                  </p>
+                  <div className="mx-auto mt-10 max-w-xs rounded-2xl border border-dashed border-border bg-surface/90 px-4 py-6 text-center shadow-sm">
+                    <p className="text-sm font-semibold text-ink">
+                      Start the conversation
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                      Introduce yourself, ask about condition or pickup, and
+                      keep it local.
+                    </p>
+                  </div>
                 )}
-                {messages.map((msg) => {
+                {messages.map((msg, idx) => {
                   const mine = msg.senderId === session?.user?.id;
+                  const prev = messages[idx - 1];
+                  const showDay =
+                    !prev ||
+                    dayLabel(prev.createdAt) !== dayLabel(msg.createdAt);
                   return (
-                    <div
-                      key={msg.id}
-                      className={`flex ${mine ? "justify-end" : "justify-start"}`}
-                    >
+                    <div key={msg.id}>
+                      {showDay && (
+                        <div className="my-4 flex justify-center">
+                          <span className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-semibold text-ink-muted shadow-sm">
+                            {dayLabel(msg.createdAt)}
+                          </span>
+                        </div>
+                      )}
                       <div
-                        className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${
-                          mine
-                            ? "rounded-br-md bg-wall text-sand"
-                            : "rounded-bl-md bg-sand-deep text-ink"
-                        } ${msg.pending ? "opacity-70" : ""}`}
+                        className={`flex ${mine ? "justify-end" : "justify-start"}`}
                       >
-                        <p className="whitespace-pre-wrap break-words">
-                          {msg.content}
-                        </p>
-                        <p
-                          className={`mt-1 text-[10px] ${
-                            mine ? "text-sand/70" : "text-ink-soft"
-                          }`}
+                        <div
+                          className={`max-w-[min(85%,28rem)] px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
+                            mine
+                              ? "rounded-2xl rounded-br-md bg-wall text-sand"
+                              : "rounded-2xl rounded-bl-md border border-border bg-white text-ink dark:bg-surface"
+                          } ${msg.pending ? "opacity-70" : ""}`}
                         >
-                          {msg.pending
-                            ? "Sending…"
-                            : formatRelativeTime(msg.createdAt)}
-                        </p>
+                          <p className="whitespace-pre-wrap break-words">
+                            {msg.content}
+                          </p>
+                          <p
+                            className={`mt-1.5 text-right text-[10px] ${
+                              mine ? "text-sand/65" : "text-ink-soft"
+                            }`}
+                          >
+                            {msg.pending
+                              ? "Sending…"
+                              : formatClock(msg.createdAt)}
+                            {!msg.pending && mine && msg.read
+                              ? " · Read"
+                              : ""}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   );
@@ -374,29 +505,46 @@ function MessagesInner() {
               </div>
 
               {error && (
-                <p className="px-4 pb-2 error-text" role="alert">
+                <p className="border-t border-border bg-sand px-4 py-2 error-text" role="alert">
                   {error}
                 </p>
               )}
 
               <form
                 onSubmit={sendMessage}
-                className="flex gap-2 border-t border-border p-3"
+                className="border-t border-border bg-surface p-3 sm:p-4"
               >
-                <input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  className="input !py-2.5"
-                  placeholder="Type a message…"
-                  maxLength={2000}
-                />
-                <button
-                  type="submit"
-                  disabled={sending || !draft.trim()}
-                  className="btn-primary shrink-0 !min-h-11 !px-4"
-                >
-                  {sending ? "…" : "Send"}
-                </button>
+                <div className="flex items-end gap-2 rounded-2xl border border-border bg-sand/40 p-2 shadow-inner focus-within:border-wall/40">
+                  <textarea
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        if (draft.trim() && !sending) {
+                          void sendMessage(
+                            e as unknown as React.FormEvent,
+                          );
+                        }
+                      }
+                    }}
+                    rows={1}
+                    className="max-h-32 min-h-[2.75rem] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm text-ink outline-none placeholder:text-ink-soft"
+                    placeholder="Write a clear message… (Enter to send)"
+                    maxLength={2000}
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || !draft.trim()}
+                    className="btn-primary shrink-0 !min-h-10 !rounded-xl !px-4 text-sm"
+                  >
+                    {sending ? "…" : "Send"}
+                  </button>
+                </div>
+                <p className="mt-2 px-1 text-[11px] text-ink-soft">
+                  Tip: share area, pickup time, and book condition — avoid
+                  sharing passwords or payments here.
+                </p>
               </form>
             </>
           )}

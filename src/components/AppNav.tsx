@@ -226,7 +226,7 @@ export function AppNav() {
             />
             <Link
               href="/feedback"
-              className="inline-flex min-h-8 items-center rounded-lg border border-border bg-surface px-3 py-1 text-xs font-semibold text-wall transition hover:border-wall hover:bg-surface hover:shadow-sm dark:text-sand"
+              className="inline-flex min-h-8 items-center rounded-lg border border-border bg-white px-3 py-1 text-xs font-semibold text-wall shadow-sm transition hover:border-wall hover:bg-white hover:shadow dark:border-sand/30 dark:bg-white dark:text-wall"
             >
               Feedback
             </Link>

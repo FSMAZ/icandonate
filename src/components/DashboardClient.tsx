@@ -340,197 +340,199 @@ export function DashboardClient({
                 </p>
               </div>
             ) : listing ? (
-              <div className="relative mx-auto max-w-xl">
-                <div className="stat-tile !p-3 sm:!p-4">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      aria-label="Previous listing"
-                      disabled={slideIndex <= 0}
-                      onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-lg font-semibold text-wall transition hover:border-wall hover:bg-sand disabled:opacity-35"
-                    >
-                      ‹
-                    </button>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                      {slideIndex + 1} / {listings.length}
-                    </p>
-                    <button
-                      type="button"
-                      aria-label="Next listing"
-                      disabled={slideIndex >= listings.length - 1}
-                      onClick={() =>
-                        setSlideIndex((i) =>
-                          Math.min(listings.length - 1, i + 1),
-                        )
-                      }
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-lg font-semibold text-wall transition hover:border-wall hover:bg-sand disabled:opacity-35"
-                    >
-                      ›
-                    </button>
-                  </div>
+              <div className="relative mx-auto flex max-w-3xl items-stretch gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  aria-label="Previous listing"
+                  disabled={slideIndex <= 0}
+                  onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
+                  className="my-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-xl font-semibold text-wall shadow-sm transition hover:border-wall hover:bg-sand disabled:pointer-events-none disabled:opacity-30 sm:h-12 sm:w-12"
+                >
+                  ‹
+                </button>
 
-                <div className="flex flex-col gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={
-                          listing.type === "sell" ? "badge-sell" : "badge-buy"
-                        }
-                      >
-                        {listing.type === "sell" ? "Sell" : "Buy"}
-                      </span>
-                      <span className="badge-soft">{listing.status}</span>
-                      {price && <span className="badge-soft">{price}</span>}
-                      {condition && (
-                        <span className="badge-soft">{condition}</span>
+                <div className="stat-tile min-w-0 flex-1 !p-4 sm:!p-6">
+                  <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wide text-moss">
+                    {slideIndex + 1} / {listings.length}
+                  </p>
+
+                  <div className="flex flex-col gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={
+                            listing.type === "sell" ? "badge-sell" : "badge-buy"
+                          }
+                        >
+                          {listing.type === "sell" ? "Sell" : "Buy"}
+                        </span>
+                        <span className="badge-soft">{listing.status}</span>
+                        {price && <span className="badge-soft">{price}</span>}
+                        {condition && (
+                          <span className="badge-soft">{condition}</span>
+                        )}
+                      </div>
+
+                      <p className="mt-3 font-display text-lg font-semibold text-ink sm:text-xl">
+                        {listing.grade
+                          ? `${listing.grade} · ${listing.school}`
+                          : listing.school}
+                      </p>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        {listing.city} · {formatRelativeTime(listing.createdAt)}
+                      </p>
+
+                      {listing.booksDetail && (
+                        <p className="mt-3 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-ink sm:text-[0.95rem]">
+                          {open
+                            ? listing.booksDetail
+                            : listing.booksDetail.slice(0, 160) +
+                              (listing.booksDetail.length > 160 ? "…" : "")}
+                        </p>
+                      )}
+                      {open && listing.notes ? (
+                        <p className="mt-2 text-sm text-ink-muted">
+                          Notes: {listing.notes}
+                        </p>
+                      ) : null}
+
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
+                        <span>
+                          <strong className="text-ink">
+                            {listing.contacts}
+                          </strong>{" "}
+                          contacted
+                        </span>
+                        <span>
+                          <strong className="text-ink">
+                            {listing.messages}
+                          </strong>{" "}
+                          messages
+                        </span>
+                      </div>
+
+                      {activity.length > 0 && (
+                        <div className="mt-4 rounded-xl border border-border/70 bg-sand/50 px-3 py-3 sm:px-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-moss">
+                            Who contacted
+                          </p>
+                          <ul className="mt-2 flex flex-col gap-2">
+                            {(open ? activity : activity.slice(0, 2)).map(
+                              (person) => (
+                                <li
+                                  key={`${person.listingId}-${person.userId}`}
+                                  className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                  <div>
+                                    <p className="text-sm font-semibold text-ink">
+                                      {person.name}
+                                      <span className="ml-2 text-xs font-medium text-ink-soft">
+                                        · {formatRelativeTime(person.at)}
+                                      </span>
+                                    </p>
+                                    {person.lastMessagePreview ? (
+                                      <p className="text-xs text-ink-muted">
+                                        “{person.lastMessagePreview}”
+                                      </p>
+                                    ) : null}
+                                    {revealContact &&
+                                      (person.phone || person.email) && (
+                                        <p className="text-xs text-ink-muted">
+                                          {[person.phone, person.email]
+                                            .filter(Boolean)
+                                            .join(" · ")}
+                                        </p>
+                                      )}
+                                  </div>
+                                  <Link
+                                    href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
+                                    className="btn-secondary !min-h-8 shrink-0 !px-2.5 !py-1 text-xs"
+                                  >
+                                    Message
+                                  </Link>
+                                </li>
+                              ),
+                            )}
+                          </ul>
+                          {activity.length > 2 && (
+                            <button
+                              type="button"
+                              className="mt-2 text-xs font-semibold text-wall underline"
+                              onClick={() =>
+                                setExpandedId(open ? null : listing.id)
+                              }
+                            >
+                              {open
+                                ? "Show less"
+                                : `Show all ${activity.length}`}
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
 
-                    <p className="mt-2 font-display text-base font-semibold text-ink sm:text-lg">
-                      {listing.grade
-                        ? `${listing.grade} · ${listing.school}`
-                        : listing.school}
-                    </p>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      {listing.city} · {formatRelativeTime(listing.createdAt)}
-                    </p>
-
-                    {listing.booksDetail && (
-                      <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">
-                        {open
-                          ? listing.booksDetail
-                          : listing.booksDetail.slice(0, 120) +
-                            (listing.booksDetail.length > 120 ? "…" : "")}
-                      </p>
-                    )}
-                    {open && listing.notes ? (
-                      <p className="mt-2 text-sm text-ink-muted">
-                        Notes: {listing.notes}
-                      </p>
-                    ) : null}
-
-                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-muted">
-                      <span>
-                        <strong className="text-ink">{listing.contacts}</strong>{" "}
-                        contacted
-                      </span>
-                      <span>
-                        <strong className="text-ink">{listing.messages}</strong>{" "}
-                        messages
-                      </span>
-                    </div>
-
-                    {activity.length > 0 && (
-                      <div className="mt-3 rounded-xl border border-border/70 bg-sand/50 px-3 py-2.5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-moss">
-                          Who contacted
-                        </p>
-                        <ul className="mt-2 flex flex-col gap-2">
-                          {(open ? activity : activity.slice(0, 2)).map(
-                            (person) => (
-                              <li
-                                key={`${person.listingId}-${person.userId}`}
-                                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-                              >
-                                <div>
-                                  <p className="text-sm font-semibold text-ink">
-                                    {person.name}
-                                    <span className="ml-2 text-xs font-medium text-ink-soft">
-                                      · {formatRelativeTime(person.at)}
-                                    </span>
-                                  </p>
-                                  {person.lastMessagePreview ? (
-                                    <p className="text-xs text-ink-muted">
-                                      “{person.lastMessagePreview}”
-                                    </p>
-                                  ) : null}
-                                  {revealContact &&
-                                    (person.phone || person.email) && (
-                                      <p className="text-xs text-ink-muted">
-                                        {[person.phone, person.email]
-                                          .filter(Boolean)
-                                          .join(" · ")}
-                                      </p>
-                                    )}
-                                </div>
-                                <Link
-                                  href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
-                                  className="btn-secondary !min-h-8 shrink-0 !px-2.5 !py-1 text-xs"
-                                >
-                                  Message
-                                </Link>
-                              </li>
-                            ),
-                          )}
-                        </ul>
-                        {activity.length > 2 && (
-                          <button
-                            type="button"
-                            className="mt-2 text-xs font-semibold text-wall underline"
-                            onClick={() =>
-                              setExpandedId(open ? null : listing.id)
-                            }
-                          >
-                            {open
-                              ? "Show less"
-                              : `Show all ${activity.length}`}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 border-t border-border/60 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => setExpandedId(open ? null : listing.id)}
-                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall"
-                    >
-                      {open ? "Hide" : "Details"}
-                    </button>
-                    {listing.status === "active" && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setListingStatus(listing, "sold")}
-                          disabled={statusUpdatingId === listing.id}
-                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                        >
-                          Sold
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setListingStatus(listing, "donated")}
-                          disabled={statusUpdatingId === listing.id}
-                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                        >
-                          Donated
-                        </button>
-                      </>
-                    )}
-                    {(listing.status === "sold" ||
-                      listing.status === "donated") && (
+                    <div className="flex flex-wrap gap-2 border-t border-border/60 pt-4">
                       <button
                         type="button"
-                        onClick={() => setListingStatus(listing, "active")}
-                        disabled={statusUpdatingId === listing.id}
+                        onClick={() => setExpandedId(open ? null : listing.id)}
+                        className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall"
+                      >
+                        {open ? "Hide" : "Details"}
+                      </button>
+                      {listing.status === "active" && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setListingStatus(listing, "sold")}
+                            disabled={statusUpdatingId === listing.id}
+                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                          >
+                            Sold
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setListingStatus(listing, "donated")}
+                            disabled={statusUpdatingId === listing.id}
+                            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                          >
+                            Donated
+                          </button>
+                        </>
+                      )}
+                      {(listing.status === "sold" ||
+                        listing.status === "donated") && (
+                        <button
+                          type="button"
+                          onClick={() => setListingStatus(listing, "active")}
+                          disabled={statusUpdatingId === listing.id}
+                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                        >
+                          Relist
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => deleteListing(listing)}
+                        disabled={deletingId === listing.id}
                         className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                       >
-                        Relist
+                        {deletingId === listing.id ? "…" : "Delete"}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => deleteListing(listing)}
-                      disabled={deletingId === listing.id}
-                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
-                    >
-                      {deletingId === listing.id ? "…" : "Delete"}
-                    </button>
+                    </div>
                   </div>
                 </div>
-                </div>
+
+                <button
+                  type="button"
+                  aria-label="Next listing"
+                  disabled={slideIndex >= listings.length - 1}
+                  onClick={() =>
+                    setSlideIndex((i) => Math.min(listings.length - 1, i + 1))
+                  }
+                  className="my-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-xl font-semibold text-wall shadow-sm transition hover:border-wall hover:bg-sand disabled:pointer-events-none disabled:opacity-30 sm:h-12 sm:w-12"
+                >
+                  ›
+                </button>
               </div>
             ) : null}
           </section>
