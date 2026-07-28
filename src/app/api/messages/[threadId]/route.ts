@@ -35,12 +35,28 @@ export async function GET(
           id: true,
           school: true,
           type: true,
+          status: true,
+          grade: true,
+          city: true,
+          booksDetail: true,
+          priceType: true,
+          priceAmount: true,
+          condition: true,
           userId: true,
+          createdAt: true,
         },
       }),
       prisma.user.findFirst({
         where: { id: otherUserId, deletedAt: null },
-        select: { id: true, name: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          image: true,
+          contactPriority: true,
+          createdAt: true,
+        },
       }),
     ]);
 
@@ -89,12 +105,36 @@ export async function GET(
       },
     });
 
+    const showEmail = other.contactPriority.includes("show_email");
+    const showPhone = other.contactPriority.includes("show_phone");
+
     return NextResponse.json({
       thread: {
         listingId,
         school: listing.school,
         listingType: listing.type,
-        otherUser: other,
+        listing: {
+          id: listing.id,
+          school: listing.school,
+          type: listing.type,
+          status: listing.status,
+          grade: listing.grade,
+          city: listing.city,
+          booksDetail: listing.booksDetail,
+          priceType: listing.priceType,
+          priceAmount: listing.priceAmount,
+          condition: listing.condition,
+          createdAt: listing.createdAt,
+        },
+        otherUser: {
+          id: other.id,
+          name: other.name,
+          image: other.image,
+          email: showEmail ? other.email : null,
+          phone: showPhone && other.phone ? other.phone : null,
+          memberSince: other.createdAt,
+        },
+        messageCount: messages.length,
       },
       messages,
     });

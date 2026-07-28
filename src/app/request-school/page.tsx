@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { BrandLogo } from "@/components/BrandLogo";
+import { SiteShell } from "@/components/SiteShell";
 import { SCHOOL_BOARDS } from "@/lib/config";
 
 const schema = z.object({
@@ -67,28 +67,22 @@ export default function RequestSchoolPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-lg px-4 py-10 sm:px-6">
-      <div className="flex flex-col gap-4">
-        <button
-          type="button"
-          onClick={goBack}
-          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-wall"
-        >
-          <span aria-hidden>←</span>
-          Back
-        </button>
-        <Link
-          href={signedIn ? "/dashboard" : "/"}
-          className="inline-block"
-          aria-label="icandonate home"
-        >
-          <BrandLogo size="md" />
-        </Link>
-      </div>
-      <div className="mt-8">
+    <SiteShell narrow>
+      <button
+        type="button"
+        onClick={goBack}
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-wall"
+      >
+        <span aria-hidden>←</span>
+        Back
+      </button>
+
+      <div className="mt-6">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-        <h1 className="page-title">Request to add a school</h1>
-        <p className="brand-sub">
+        <h1 className="font-display text-display-lg font-semibold text-wall">
+          Request to add a school
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-ink-muted">
           Tell us the school details. We review requests before adding them to
           the list.
         </p>
@@ -204,6 +198,6 @@ export default function RequestSchoolPage() {
           </button>
         </form>
       )}
-    </main>
+    </SiteShell>
   );
 }

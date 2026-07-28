@@ -4,7 +4,7 @@ import { z } from "zod";
 import { InstitutionType, Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { findSimilarSchool } from "@/lib/school-match";
-import { dedupeCampusSchools } from "@/lib/school-dedupe";
+import { dedupeCampusSchools, dedupeInstitutionsByName } from "@/lib/school-dedupe";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -106,11 +106,14 @@ export async function GET(request: Request) {
       },
     });
 
-    // School-name fuzzy dedupe is for BSEK campuses only - do not collapse colleges/unis.
+    // School-name fuzzy dedupe is for BSEK campuses.
+    // Universities: collapse HEC + brand seed duplicates city-wide.
     const deduped =
-      typeParam === "SCHOOL" || !typeParam
-        ? dedupeCampusSchools(raw)
-        : raw;
+      typeParam === "UNIVERSITY"
+        ? dedupeInstitutionsByName(raw)
+        : typeParam === "SCHOOL" || !typeParam
+          ? dedupeCampusSchools(raw)
+          : raw;
     const schools = deduped.slice(0, limit);
     const total = deduped.length;
 
@@ -118,7 +121,10 @@ export async function GET(request: Request) {
       schools,
       total,
       limit,
-      deduped: typeParam === "SCHOOL" || !typeParam,
+      deduped:
+        typeParam === "SCHOOL" ||
+        typeParam === "UNIVERSITY" ||
+        !typeParam,
     });
   } catch (error) {
     console.error("List schools error:", error);

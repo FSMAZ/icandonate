@@ -408,6 +408,8 @@ async function main() {
 
     for (const inst of institutions) {
       const type = InstitutionType[inst.type];
+      // HEC list already seeds universities — brand rows caused duplicate names.
+      if (type === InstitutionType.UNIVERSITY) continue;
       for (const branch of inst.branches) {
         try {
           const area = await withRetry(`area ${branch.areaName}`, () =>

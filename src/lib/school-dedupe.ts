@@ -222,3 +222,80 @@ export function dedupeCampusSchools<T extends Coded>(schools: T[]): T[] {
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
 }
+
+/**
+ * City-wide name collapse for universities (and similar brands).
+ * Same uni often exists once from HEC seed and again per brand campus.
+ */
+export function universityNameKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(
+      /\b(the|university|universities|of|and|for|&|campus|karachi)\b/g,
+      " ",
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function dedupeInstitutionsByName<
+  T extends { id: string; name: string; externalCode?: string | null },
+>(rows: T[]): T[] {
+  if (rows.length <= 1) return rows;
+
+  const parent = rows.map((_, i) => i);
+  const find = (i: number): number => {
+    if (parent[i] !== i) parent[i] = find(parent[i]);
+    return parent[i];
+  };
+  const unite = (i: number, j: number) => {
+    const a = find(i);
+    const b = find(j);
+    if (a !== b) parent[a] = b;
+  };
+
+  const keys = rows.map((r) => universityNameKey(r.name));
+  const exact = new Map<string, number>();
+  for (let i = 0; i < rows.length; i++) {
+    const key = keys[i];
+    if (!key) continue;
+    const prev = exact.get(key);
+    if (prev !== undefined) unite(i, prev);
+    else exact.set(key, i);
+  }
+
+  for (let i = 0; i < rows.length; i++) {
+    for (let j = i + 1; j < rows.length; j++) {
+      if (find(i) === find(j)) continue;
+      const ki = keys[i];
+      const kj = keys[j];
+      if (ki && kj && ki === kj) {
+        unite(i, j);
+        continue;
+      }
+      // Near-identical labels (abbr / punctuation), not different campuses.
+      if (similarity(rows[i].name, rows[j].name) >= 0.93) {
+        unite(i, j);
+      }
+    }
+  }
+
+  const clusters = new Map<number, T[]>();
+  for (let i = 0; i < rows.length; i++) {
+    const root = find(i);
+    const list = clusters.get(root);
+    if (list) list.push(rows[i]);
+    else clusters.set(root, [rows[i]]);
+  }
+
+  const out: T[] = [];
+  for (const list of Array.from(clusters.values())) {
+    out.push(pickPrimaryCampus(list));
+  }
+
+  return out.sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+  );
+}

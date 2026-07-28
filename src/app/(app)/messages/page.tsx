@@ -1,6 +1,14 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { encodeThreadId, formatRelativeTime } from "@/lib/messages";
@@ -27,7 +35,35 @@ type ChatMessage = {
   pending?: boolean;
 };
 
-const POLL_MS = 5_000; // Near real-time polling. Swap for websockets/Pusher later if usage grows.
+type ThreadMeta = {
+  otherUser: {
+    id: string;
+    name: string;
+    image?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    memberSince?: string;
+  };
+  school: string;
+  listingId: string;
+  listingType?: string;
+  listing?: {
+    id: string;
+    school: string;
+    type: string;
+    status: string;
+    grade: string;
+    city: string;
+    booksDetail: string;
+    priceType: string | null;
+    priceAmount: number | null;
+    condition: string | null;
+    createdAt: string;
+  };
+  messageCount?: number;
+};
+
+const POLL_MS = 5_000;
 
 function MessagesInner() {
   const { data: session } = useSession();
@@ -39,13 +75,9 @@ function MessagesInner() {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [threadMeta, setThreadMeta] = useState<{
-    otherUser: { id: string; name: string };
-    school: string;
-    listingId: string;
-    listingType?: string;
-  } | null>(null);
+  const [threadMeta, setThreadMeta] = useState<ThreadMeta | null>(null);
   const [draft, setDraft] = useState("");
+  const [inboxQuery, setInboxQuery] = useState("");
   const [loadingThreads, setLoadingThreads] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -77,7 +109,7 @@ function MessagesInner() {
       try {
         const res = await fetch(
           `/api/messages/${encodeURIComponent(threadId)}`,
-          { cache: "no-store" }
+          { cache: "no-store" },
         );
         const json = await res.json();
         if (!res.ok) {
@@ -86,10 +118,12 @@ function MessagesInner() {
         }
         setMessages((prev) => {
           const server: ChatMessage[] = json.messages ?? [];
-          // Keep optimistic pending messages not yet on server
           const pending = prev.filter(
             (m) =>
-              m.pending && !server.some((s) => s.content === m.content && s.senderId === m.senderId)
+              m.pending &&
+              !server.some(
+                (s) => s.content === m.content && s.senderId === m.senderId,
+              ),
           );
           return [...server, ...pending];
         });
@@ -98,6 +132,8 @@ function MessagesInner() {
           school: json.thread.school,
           listingId: json.thread.listingId,
           listingType: json.thread.listingType,
+          listing: json.thread.listing,
+          messageCount: json.thread.messageCount,
         });
         setError("");
         loadThreads();
@@ -105,7 +141,7 @@ function MessagesInner() {
         if (!silent) setError("Could not open thread");
       }
     },
-    [loadThreads]
+    [loadThreads],
   );
 
   useEffect(() => {
@@ -145,7 +181,6 @@ function MessagesInner() {
     if (!stickToBottomRef.current) return;
     const el = scrollRef.current;
     if (!el) return;
-    // Scroll only the chat panel - never the page/footer via scrollIntoView.
     el.scrollTop = el.scrollHeight;
   }, [messages]);
 
@@ -220,11 +255,11 @@ function MessagesInner() {
 
       const threadId = encodeThreadId(
         threadMeta.listingId,
-        threadMeta.otherUser.id
+        threadMeta.otherUser.id,
       );
       setActiveThreadId(threadId);
       router.replace(
-        `/messages?listingId=${threadMeta.listingId}&userId=${threadMeta.otherUser.id}`
+        `/messages?listingId=${threadMeta.listingId}&userId=${threadMeta.otherUser.id}`,
       );
       await loadThread(threadId);
       await loadThreads();
@@ -241,7 +276,7 @@ function MessagesInner() {
     stickToBottomRef.current = true;
     setActiveThreadId(thread.threadId);
     router.replace(
-      `/messages?listingId=${thread.listingId}&userId=${thread.otherUserId}`
+      `/messages?listingId=${thread.listingId}&userId=${thread.otherUserId}`,
     );
   }
 
@@ -281,104 +316,162 @@ function MessagesInner() {
     });
   }
 
+  function priceLabel(listing: ThreadMeta["listing"]) {
+    if (!listing) return null;
+    if (listing.priceType === "free" || listing.priceType === "donate") {
+      return "Free / donate";
+    }
+    if (listing.priceAmount != null) {
+      return `Rs ${listing.priceAmount.toLocaleString()}`;
+    }
+    return null;
+  }
+
   const activeThread = threads.find((t) => t.threadId === activeThreadId);
+  const filteredThreads = threads.filter((t) => {
+    const q = inboxQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      t.otherUserName.toLowerCase().includes(q) ||
+      t.school.toLowerCase().includes(q) ||
+      t.lastMessage.toLowerCase().includes(q)
+    );
+  });
+  const unreadTotal = threads.reduce((n, t) => n + t.unreadCount, 0);
+  const displayName =
+    threadMeta?.otherUser.name ?? activeThread?.otherUserName ?? "Chat";
+  const listing = threadMeta?.listing;
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-11rem)] max-w-6xl flex-col overflow-hidden px-3 py-4 sm:px-4 sm:py-6">
-      <div className="mb-4 flex items-end justify-between gap-3 px-1">
-        <div>
-          <h1 className="font-display text-2xl font-semibold text-wall sm:text-3xl">
-            Messages
-          </h1>
-          <p className="mt-0.5 text-sm text-ink-muted">
-            Conversations about your book listings — clear, local, and private.
-          </p>
-        </div>
+    <main className="mx-auto flex min-h-[calc(100dvh-11rem)] max-w-7xl flex-col px-3 py-4 sm:px-4 sm:py-6">
+      <div className="mb-4 px-1">
+        <h1 className="font-display text-2xl font-semibold text-wall sm:text-3xl">
+          Messages
+        </h1>
+        <p className="mt-0.5 text-sm text-ink-muted">
+          Premium inbox for listing conversations — search, chat, and contact
+          details in one place.
+        </p>
       </div>
 
-      <div className="flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-28px_rgba(101,67,33,0.45)] md:flex-row">
-        <aside className="flex max-h-52 flex-col border-b border-border bg-sand/40 md:max-h-none md:w-[22rem] md:shrink-0 md:border-b-0 md:border-r">
-          <div className="hidden border-b border-border px-4 py-3 md:block">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
-              Inbox
-            </p>
-            <p className="mt-0.5 text-sm text-ink-muted">
-              {loadingThreads
-                ? "Loading…"
-                : `${threads.length} conversation${threads.length === 1 ? "" : "s"}`}
-            </p>
+      <div className="grid min-h-[70vh] flex-1 overflow-hidden rounded-2xl border border-border bg-sand/30 shadow-[0_22px_50px_-32px_rgba(101,67,33,0.55)] lg:grid-cols-[20rem_minmax(0,1fr)_18rem]">
+        {/* Inbox */}
+        <aside className="flex max-h-56 flex-col border-b border-border bg-surface lg:max-h-none lg:border-b-0 lg:border-r">
+          <div className="border-b border-border px-4 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-display text-base font-semibold text-ink">
+                Inbox
+              </p>
+              <span className="rounded-full bg-wall px-2 py-0.5 text-[11px] font-bold text-sand">
+                {loadingThreads ? "…" : threads.length}
+              </span>
+            </div>
+            {unreadTotal > 0 && (
+              <p className="mt-1 text-xs text-moss">
+                {unreadTotal} unread
+              </p>
+            )}
+            <label className="relative mt-3 block">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft">
+                ⌕
+              </span>
+              <input
+                value={inboxQuery}
+                onChange={(e) => setInboxQuery(e.target.value)}
+                className="w-full rounded-xl border border-border bg-sand/40 py-2 pl-9 pr-3 text-sm text-ink outline-none placeholder:text-ink-soft focus:border-wall"
+                placeholder="Search conversations"
+              />
+            </label>
           </div>
+
           <div className="min-h-0 flex-1 overflow-y-auto">
             {loadingThreads && (
-              <p className="p-4 text-sm text-ink-soft">Loading conversations…</p>
+              <p className="p-4 text-sm text-ink-soft">Loading inbox…</p>
             )}
-            {!loadingThreads && threads.length === 0 && !selectedFromQuery && (
-              <div className="m-3 rounded-xl border border-dashed border-border bg-surface px-4 py-6 text-center">
-                <p className="text-sm font-semibold text-ink">No chats yet</p>
-                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                  When someone contacts your listing, the thread appears here.
-                </p>
-              </div>
-            )}
+            {!loadingThreads &&
+              filteredThreads.length === 0 &&
+              !selectedFromQuery && (
+                <div className="m-3 rounded-xl border border-dashed border-border px-4 py-6 text-center">
+                  <p className="text-sm font-semibold text-ink">No chats yet</p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    When someone contacts your listing, it shows here.
+                  </p>
+                </div>
+              )}
             {selectedFromQuery &&
               !threads.find((t) => t.threadId === selectedFromQuery) && (
                 <button
                   type="button"
-                  className="flex w-full items-start gap-3 border-b border-border bg-sand-deep/60 px-4 py-3.5 text-left transition hover:bg-sand-deep"
+                  className="flex w-full items-start gap-3 border-b border-border bg-sand-deep/50 px-4 py-3.5 text-left"
                   onClick={() => setActiveThreadId(selectedFromQuery)}
                 >
-                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-wall text-xs font-semibold text-sand">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-wall text-xs font-semibold text-sand">
                     +
                   </span>
-                  <span className="min-w-0">
+                  <span>
                     <p className="font-semibold text-ink">New conversation</p>
-                    <p className="truncate text-xs text-ink-soft">
-                      Ready when you send the first message
-                    </p>
+                    <p className="text-xs text-ink-soft">Start chatting…</p>
                   </span>
                 </button>
               )}
-            {threads.map((thread) => {
+            {filteredThreads.map((thread) => {
               const active = thread.threadId === activeThreadId;
               return (
                 <button
                   key={thread.threadId}
                   type="button"
                   onClick={() => selectThread(thread)}
-                  className={`flex w-full items-start gap-3 border-b border-border/80 px-4 py-3.5 text-left transition ${
+                  className={`flex w-full items-start gap-3 border-b border-border/70 px-4 py-3.5 text-left transition ${
                     active
-                      ? "bg-surface shadow-[inset_3px_0_0_0_var(--wall)]"
-                      : "bg-transparent hover:bg-surface/80"
+                      ? "bg-wall text-sand"
+                      : "bg-transparent hover:bg-sand/60"
                   }`}
                 >
                   <span
                     className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                       active
-                        ? "bg-wall text-sand"
+                        ? "bg-sand text-wall"
                         : "bg-sand-deep text-wall"
                     }`}
-                    aria-hidden
                   >
                     {initials(thread.otherUserName)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-2">
-                      <p className="truncate font-semibold text-ink">
+                      <p className="truncate font-semibold">
                         {thread.otherUserName}
                       </p>
-                      <span className="shrink-0 text-[11px] text-ink-soft">
+                      <span
+                        className={`shrink-0 text-[11px] ${
+                          active ? "text-sand/70" : "text-ink-soft"
+                        }`}
+                      >
                         {formatRelativeTime(thread.lastMessageAt)}
                       </span>
                     </span>
-                    <p className="mt-0.5 truncate text-[11px] font-medium uppercase tracking-wide text-moss">
+                    <p
+                      className={`mt-0.5 truncate text-[11px] uppercase tracking-wide ${
+                        active ? "text-sand/75" : "text-moss"
+                      }`}
+                    >
                       {thread.listingType} · {thread.school}
                     </p>
-                    <p className="mt-1 truncate text-sm text-ink-muted">
+                    <p
+                      className={`mt-1 truncate text-sm ${
+                        active ? "text-sand/85" : "text-ink-muted"
+                      }`}
+                    >
                       {thread.lastMessage || "No messages yet"}
                     </p>
                   </span>
                   {thread.unreadCount > 0 && (
-                    <span className="mt-1 rounded-full bg-wall px-2 py-0.5 text-[10px] font-bold text-sand">
+                    <span
+                      className={`mt-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        active
+                          ? "bg-sand text-wall"
+                          : "bg-wall text-sand"
+                      }`}
+                    >
                       {thread.unreadCount}
                     </span>
                   )}
@@ -388,72 +481,51 @@ function MessagesInner() {
           </div>
         </aside>
 
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
+        {/* Chat */}
+        <section className="flex min-h-[50vh] min-w-0 flex-col border-b border-border bg-surface lg:border-b-0 lg:border-r">
           {!activeThreadId ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
               <p className="font-display text-xl font-semibold text-ink">
                 Select a conversation
               </p>
               <p className="max-w-sm text-sm text-ink-muted">
-                Choose a person from the inbox to view the listing chat and
-                reply.
+                Pick someone from the inbox to open the chat.
               </p>
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-3 border-b border-border bg-surface px-4 py-3.5 sm:px-5">
+              <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 sm:px-5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sand-deep text-sm font-semibold text-wall">
-                  {initials(
-                    threadMeta?.otherUser.name ??
-                      activeThread?.otherUserName ??
-                      "?",
-                  )}
+                  {initials(displayName)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-lg font-semibold text-ink">
-                    {threadMeta?.otherUser.name ??
-                      activeThread?.otherUserName ??
-                      "Chat"}
+                    {displayName}
                   </p>
                   <p className="truncate text-xs text-ink-muted">
-                    {(threadMeta?.listingType || activeThread?.listingType) && (
-                      <span className="font-semibold capitalize text-moss">
-                        {threadMeta?.listingType || activeThread?.listingType}
-                      </span>
-                    )}
-                    {(threadMeta?.school || activeThread?.school) && (
-                      <>
-                        {(threadMeta?.listingType ||
-                          activeThread?.listingType) &&
-                          " · "}
-                        {threadMeta?.school || activeThread?.school}
-                      </>
-                    )}
+                    Listing messages ·{" "}
+                    <span className="font-semibold capitalize text-moss">
+                      {threadMeta?.listingType ||
+                        activeThread?.listingType ||
+                        "books"}
+                    </span>
                   </p>
                 </div>
-                {threadMeta?.listingId && (
-                  <a
-                    href={`/listings`}
-                    className="hidden shrink-0 rounded-lg border border-border bg-sand/50 px-3 py-1.5 text-xs font-semibold text-wall transition hover:border-wall hover:bg-sand sm:inline-flex"
-                  >
-                    View listings
-                  </a>
-                )}
               </div>
 
               <div
                 ref={scrollRef}
                 onScroll={onChatScroll}
-                className="flex-1 space-y-1 overflow-y-auto bg-[linear-gradient(180deg,rgba(245,239,230,0.55)_0%,rgba(255,255,255,0.2)_40%,rgba(245,239,230,0.35)_100%)] px-3 py-4 sm:px-5 dark:bg-none dark:bg-sand-deep/20"
+                className="flex-1 space-y-1 overflow-y-auto bg-[linear-gradient(180deg,#f7f1e8_0%,#fffdf9_45%,#f3ebe0_100%)] px-3 py-4 sm:px-5 dark:bg-sand-deep/25"
               >
                 {messages.length === 0 && (
-                  <div className="mx-auto mt-10 max-w-xs rounded-2xl border border-dashed border-border bg-surface/90 px-4 py-6 text-center shadow-sm">
+                  <div className="mx-auto mt-12 max-w-xs rounded-2xl border border-dashed border-border bg-white/90 px-4 py-6 text-center shadow-sm">
                     <p className="text-sm font-semibold text-ink">
                       Start the conversation
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                      Introduce yourself, ask about condition or pickup, and
-                      keep it local.
+                      Ask about condition, price, and pickup — keep it clear and
+                      local.
                     </p>
                   </div>
                 )}
@@ -467,7 +539,7 @@ function MessagesInner() {
                     <div key={msg.id}>
                       {showDay && (
                         <div className="my-4 flex justify-center">
-                          <span className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-semibold text-ink-muted shadow-sm">
+                          <span className="rounded-full border border-border bg-white px-3 py-1 text-[11px] font-semibold text-ink-muted shadow-sm">
                             {dayLabel(msg.createdAt)}
                           </span>
                         </div>
@@ -479,23 +551,17 @@ function MessagesInner() {
                           className={`max-w-[min(85%,28rem)] px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
                             mine
                               ? "rounded-2xl rounded-br-md bg-wall text-sand"
-                              : "rounded-2xl rounded-bl-md border border-border bg-white text-ink dark:bg-surface"
+                              : "rounded-2xl rounded-bl-md bg-[#2c241c] text-sand"
                           } ${msg.pending ? "opacity-70" : ""}`}
                         >
                           <p className="whitespace-pre-wrap break-words">
                             {msg.content}
                           </p>
-                          <p
-                            className={`mt-1.5 text-right text-[10px] ${
-                              mine ? "text-sand/65" : "text-ink-soft"
-                            }`}
-                          >
+                          <p className="mt-1.5 text-right text-[10px] text-sand/65">
                             {msg.pending
                               ? "Sending…"
                               : formatClock(msg.createdAt)}
-                            {!msg.pending && mine && msg.read
-                              ? " · Read"
-                              : ""}
+                            {!msg.pending && mine && msg.read ? " · Read" : ""}
                           </p>
                         </div>
                       </div>
@@ -505,16 +571,19 @@ function MessagesInner() {
               </div>
 
               {error && (
-                <p className="border-t border-border bg-sand px-4 py-2 error-text" role="alert">
+                <p
+                  className="border-t border-border bg-sand px-4 py-2 error-text"
+                  role="alert"
+                >
                   {error}
                 </p>
               )}
 
               <form
                 onSubmit={sendMessage}
-                className="border-t border-border bg-surface p-3 sm:p-4"
+                className="border-t border-border bg-white p-3 sm:p-4"
               >
-                <div className="flex items-end gap-2 rounded-2xl border border-border bg-sand/40 p-2 shadow-inner focus-within:border-wall/40">
+                <div className="flex items-end gap-2 rounded-2xl border border-border bg-sand/30 p-2 focus-within:border-wall/50">
                   <textarea
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
@@ -530,25 +599,140 @@ function MessagesInner() {
                     }}
                     rows={1}
                     className="max-h-32 min-h-[2.75rem] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm text-ink outline-none placeholder:text-ink-soft"
-                    placeholder="Write a clear message… (Enter to send)"
+                    placeholder="Write your message…"
                     maxLength={2000}
                   />
                   <button
                     type="submit"
                     disabled={sending || !draft.trim()}
-                    className="btn-primary shrink-0 !min-h-10 !rounded-xl !px-4 text-sm"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-wall text-sand transition hover:bg-brown disabled:opacity-40"
+                    aria-label="Send message"
                   >
-                    {sending ? "…" : "Send"}
+                    {sending ? "…" : "➤"}
                   </button>
                 </div>
-                <p className="mt-2 px-1 text-[11px] text-ink-soft">
-                  Tip: share area, pickup time, and book condition — avoid
-                  sharing passwords or payments here.
-                </p>
               </form>
             </>
           )}
         </section>
+
+        {/* Details */}
+        <aside className="hidden flex-col bg-sand/40 lg:flex">
+          {!activeThreadId ? (
+            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-ink-muted">
+              Contact and listing details appear here.
+            </div>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+              <div className="rounded-2xl bg-wall p-4 text-sand shadow-sm">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sand/70">
+                  Contact details
+                </p>
+                <div className="mt-3 flex items-center gap-3">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sand text-sm font-bold text-wall">
+                    {initials(displayName)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-lg font-semibold">
+                      {displayName}
+                    </p>
+                    <p className="text-xs text-sand/70">
+                      {threadMeta?.otherUser.memberSince
+                        ? `Member since ${new Date(
+                            threadMeta.otherUser.memberSince,
+                          ).toLocaleDateString()}`
+                        : "Listing contact"}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 space-y-2 text-sm">
+                  <div className="rounded-xl bg-sand/10 px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-wide text-sand/60">
+                      Email
+                    </p>
+                    <p className="mt-0.5 break-all">
+                      {threadMeta?.otherUser.email ||
+                        "Hidden by privacy settings"}
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-sand/10 px-3 py-2">
+                    <p className="text-[10px] uppercase tracking-wide text-sand/60">
+                      Phone
+                    </p>
+                    <p className="mt-0.5">
+                      {threadMeta?.otherUser.phone ||
+                        "Hidden by privacy settings"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
+                  Listing context
+                </p>
+                <p className="mt-2 font-display text-base font-semibold text-ink">
+                  {listing?.school ||
+                    threadMeta?.school ||
+                    activeThread?.school ||
+                    "Book listing"}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <span className="badge-soft capitalize">
+                    {listing?.type ||
+                      threadMeta?.listingType ||
+                      activeThread?.listingType ||
+                      "sell"}
+                  </span>
+                  {listing?.status && (
+                    <span className="badge-soft">{listing.status}</span>
+                  )}
+                  {listing?.grade && (
+                    <span className="badge-soft">{listing.grade}</span>
+                  )}
+                  {priceLabel(listing) && (
+                    <span className="badge-soft">{priceLabel(listing)}</span>
+                  )}
+                  {listing?.condition && (
+                    <span className="badge-soft">{listing.condition}</span>
+                  )}
+                </div>
+                {listing?.booksDetail && (
+                  <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-ink-muted">
+                    {listing.booksDetail}
+                  </p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-soft">
+                  {(listing?.city || "Karachi") && (
+                    <span>{listing?.city || "Karachi"}</span>
+                  )}
+                  {typeof threadMeta?.messageCount === "number" && (
+                    <span>{threadMeta.messageCount} messages</span>
+                  )}
+                </div>
+                {listing?.id && (
+                  <Link
+                    href="/listings"
+                    className="mt-4 inline-flex text-xs font-semibold text-wall underline"
+                  >
+                    Browse public listings
+                  </Link>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
+                  Tips
+                </p>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-muted">
+                  <li>Confirm meetup area before sharing exact address.</li>
+                  <li>Prefer school / public meetup points.</li>
+                  <li>Never share OTPs, bank passwords, or cash apps here.</li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </aside>
       </div>
     </main>
   );

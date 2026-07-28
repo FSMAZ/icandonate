@@ -231,6 +231,22 @@ export function InstitutionCascade({
       if (!res.ok) throw new Error(json.error || "Failed to load");
       let list: InstitutionOption[] = json.schools ?? [];
 
+      // Extra client-side guard if API returns near-duplicates.
+      if (isUniversity && list.length > 1) {
+        const seen = new Set<string>();
+        list = list.filter((row) => {
+          const key = row.name
+            .toLowerCase()
+            .replace(/\([^)]*\)/g, " ")
+            .replace(/[^a-z0-9\s]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+
       // If a campus filter returned nothing, fall back to whole town for colleges.
       if (isCollege && value.areaId && list.length === 0) {
         const fallback = new URLSearchParams({
