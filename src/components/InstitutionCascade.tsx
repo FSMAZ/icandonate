@@ -100,10 +100,6 @@ export function InstitutionCascade({
   const needsInstitution =
     Boolean(value.institutionType) && value.institutionType !== "OTHER";
   const areaReady = Boolean(value.areaId);
-  const selectedSchool = useMemo(
-    () => institutions.find((s) => s.id === value.schoolId) ?? null,
-    [institutions, value.schoolId],
-  );
 
   // Filter mode: "All (gov & private)" is valid without picking ownership.
   const ownershipReady =

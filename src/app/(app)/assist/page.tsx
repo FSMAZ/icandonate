@@ -37,7 +37,6 @@ export default function AssistHubPage() {
               <article
                 key={p.type}
                 className="rounded-2xl border border-border/80 bg-surface/70 p-5 opacity-75"
-                aria-disabled="true"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h2 className="font-display text-xl font-semibold text-ink">
