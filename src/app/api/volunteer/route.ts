@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { FEEDBACK_TO_EMAIL } from "@/lib/config";
-import { normalizePakistanPhone, sendAppEmail } from "@/lib/email";
+import { normalizePakistanPhone, sendAppEmail, brandedEmailHtml } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,66 @@ const schema = z.object({
   mode: z.enum(["on_ground", "digital", "both"]),
   notes: z.string().max(1000).optional(),
 });
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function findExistingInterest(userId: string | null, email: string) {
+  if (userId) {
+    const byUser = await prisma.volunteerInterest.findFirst({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    });
+    if (byUser) return byUser;
+  }
+  return prisma.volunteerInterest.findFirst({
+    where: { email: email.trim().toLowerCase() },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function GET() {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id && !session?.user?.email) {
+      return NextResponse.json({ interest: null });
+    }
+
+    const interest = await findExistingInterest(
+      session.user.id ?? null,
+      session.user.email || "",
+    );
+
+    if (!interest) {
+      return NextResponse.json({ interest: null });
+    }
+
+    return NextResponse.json({
+      interest: {
+        id: interest.id,
+        name: interest.name,
+        email: interest.email,
+        phone: interest.phone,
+        city: interest.city,
+        areaId: interest.areaId,
+        address: interest.address,
+        hoursPerWeek: interest.hoursPerWeek,
+        mode: interest.mode,
+        notes: interest.notes,
+        status: interest.status,
+        createdAt: interest.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error("Volunteer GET error:", error);
+    return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -53,6 +113,7 @@ export async function POST(request: Request) {
 
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id ?? null;
+    const email = data.email.trim().toLowerCase();
 
     const modeLabel =
       data.mode === "on_ground"
@@ -64,25 +125,32 @@ export async function POST(request: Request) {
     const hoursLabel = `${data.hoursPerWeek} hours / week`;
     const areaLabel = `${area.name} (${area.district})`;
 
-    const interest = await prisma.volunteerInterest.create({
-      data: {
-        userId,
-        name: data.name.trim(),
-        email: data.email.trim().toLowerCase(),
-        phone,
-        city: data.city.trim(),
-        areaId: area.id,
-        areaName: areaLabel,
-        address: data.address?.trim() || "",
-        hoursPerWeek: data.hoursPerWeek,
-        mode: data.mode,
-        notes: data.notes?.trim() || "",
-      },
-    });
+    const existing = await findExistingInterest(userId, email);
+    const payload = {
+      userId,
+      name: data.name.trim(),
+      email,
+      phone,
+      city: data.city.trim(),
+      areaId: area.id,
+      areaName: areaLabel,
+      address: data.address?.trim() || "",
+      hoursPerWeek: data.hoursPerWeek,
+      mode: data.mode,
+      notes: data.notes?.trim() || "",
+    };
 
+    const interest = existing
+      ? await prisma.volunteerInterest.update({
+          where: { id: existing.id },
+          data: payload,
+        })
+      : await prisma.volunteerInterest.create({ data: payload });
+
+    const updated = Boolean(existing);
     const html = `
       <div style="font-family:Arial,sans-serif;line-height:1.5;color:#2a1c12">
-        <h2>New volunteer interest - icandonate</h2>
+        <h2>${updated ? "Updated" : "New"} volunteer interest - icandonate</h2>
         <p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
         <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
@@ -106,8 +174,11 @@ export async function POST(request: Request) {
 
     const result = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
-      subject: `Volunteer: ${data.name} (${area.name})`,
-      html,
+      subject: `Volunteer ${updated ? "update" : ""}: ${data.name} (${area.name})`.replace(
+        "  ",
+        " ",
+      ),
+      html: brandedEmailHtml(html),
     });
 
     if (!result.sent) {
@@ -116,10 +187,16 @@ export async function POST(request: Request) {
         email: data.email,
         area: areaLabel,
         phone,
+        updated,
       });
     }
 
-    return NextResponse.json({ ok: true, emailed: result.sent, id: interest.id });
+    return NextResponse.json({
+      ok: true,
+      emailed: result.sent,
+      id: interest.id,
+      updated,
+    });
   } catch (error) {
     console.error("Volunteer form error:", error);
     return NextResponse.json(
@@ -127,12 +204,4 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }

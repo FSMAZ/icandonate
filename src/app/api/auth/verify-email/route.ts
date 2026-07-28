@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     process.env.NEXTAUTH_URL?.replace(/\/$/, "") || "http://localhost:3000";
 
   if (!token) {
-    return NextResponse.redirect(`${base}/login?verify=missing`);
+    return NextResponse.redirect(`${base}/email-verified?status=missing`);
   }
 
   const user = await prisma.user.findFirst({
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     !user.emailVerifyExpires ||
     user.emailVerifyExpires.getTime() < Date.now()
   ) {
-    return NextResponse.redirect(`${base}/login?verify=invalid`);
+    return NextResponse.redirect(`${base}/email-verified?status=invalid`);
   }
 
   await prisma.user.update({
@@ -36,5 +36,5 @@ export async function GET(request: Request) {
     },
   });
 
-  return NextResponse.redirect(`${base}/login?verify=ok&registered=1`);
+  return NextResponse.redirect(`${base}/email-verified?status=ok`);
 }

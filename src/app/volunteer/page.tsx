@@ -39,7 +39,9 @@ type FormData = z.infer<typeof schema>;
 
 export default function VolunteerPage() {
   const { data: session, status } = useSession();
-  const [done, setDone] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [existing, setExisting] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [serverError, setServerError] = useState("");
   const [profileLoaded, setProfileLoaded] = useState(false);
   const {
@@ -69,44 +71,64 @@ export default function VolunteerPage() {
 
     let cancelled = false;
 
-    async function prefills() {
+    async function load() {
       const fromSession = {
         name: session?.user?.name?.trim() || "",
         email: session?.user?.email?.trim() || "",
       };
 
-      if (status !== "authenticated") {
-        if (!cancelled) setProfileLoaded(true);
-        return;
-      }
-
       try {
-        const res = await fetch("/api/me", { cache: "no-store" });
-        if (res.ok) {
-          const me = await res.json();
-          if (cancelled) return;
-          reset({
-            ...getValues(),
-            name: me.name || fromSession.name,
-            email: me.email || fromSession.email,
-            phone: nationalFromStored(me.phone || ""),
-            city: LISTING_CITY,
-            areaId: me.primaryAreaId || me.primaryArea?.id || "",
-            address: me.address || "",
-            hoursPerWeek: getValues("hoursPerWeek"),
-            mode: getValues("mode"),
-            notes: getValues("notes") || "",
-          });
-        } else if (!cancelled) {
-          reset({
-            ...getValues(),
-            name: fromSession.name,
-            email: fromSession.email,
-            city: LISTING_CITY,
-          });
+        if (status === "authenticated") {
+          const volRes = await fetch("/api/volunteer", { cache: "no-store" });
+          if (volRes.ok) {
+            const volJson = await volRes.json();
+            const interest = volJson.interest;
+            if (interest && !cancelled) {
+              reset({
+                name: interest.name || fromSession.name,
+                email: interest.email || fromSession.email,
+                phone: nationalFromStored(interest.phone || ""),
+                city: interest.city || LISTING_CITY,
+                areaId: interest.areaId || "",
+                address: interest.address || "",
+                hoursPerWeek: interest.hoursPerWeek,
+                mode: interest.mode,
+                notes: interest.notes || "",
+              });
+              setExisting(true);
+              setEditing(false);
+              setProfileLoaded(true);
+              return;
+            }
+          }
+
+          const res = await fetch("/api/me", { cache: "no-store" });
+          if (res.ok) {
+            const me = await res.json();
+            if (cancelled) return;
+            reset({
+              ...getValues(),
+              name: me.name || fromSession.name,
+              email: me.email || fromSession.email,
+              phone: nationalFromStored(me.phone || ""),
+              city: LISTING_CITY,
+              areaId: me.primaryAreaId || me.primaryArea?.id || "",
+              address: me.address || "",
+              hoursPerWeek: getValues("hoursPerWeek"),
+              mode: getValues("mode"),
+              notes: getValues("notes") || "",
+            });
+          } else if (!cancelled) {
+            reset({
+              ...getValues(),
+              name: fromSession.name,
+              email: fromSession.email,
+              city: LISTING_CITY,
+            });
+          }
         }
       } catch {
-        if (!cancelled) {
+        if (!cancelled && status === "authenticated") {
           reset({
             ...getValues(),
             name: fromSession.name,
@@ -119,7 +141,7 @@ export default function VolunteerPage() {
       }
     }
 
-    prefills();
+    load();
     return () => {
       cancelled = true;
     };
@@ -139,17 +161,16 @@ export default function VolunteerPage() {
         setServerError(json.error ?? "Could not submit form");
         return;
       }
-      setDone(true);
-      reset({
-        ...data,
-        hoursPerWeek: undefined,
-        mode: undefined,
-        notes: "",
-      });
+      reset(data);
+      setExisting(true);
+      setEditing(false);
+      setSaved(true);
     } catch {
       setServerError("Could not submit form");
     }
   }
+
+  const showForm = !existing || editing;
 
   return (
     <SiteShell narrow>
@@ -202,27 +223,81 @@ export default function VolunteerPage() {
         </ul>
       </div>
 
-      {done ? (
+      {existing && !editing ? (
         <div className="panel mt-8">
           <h2 className="font-display text-xl font-semibold text-wall">
-            Thanks for volunteering
+            You are registered as a volunteer
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            We received your details and will reach out when there is a fit.
+            {saved
+              ? "Your details were saved. We will reach out when there is a fit."
+              : "Here are the details we have on file. You can update them anytime."}
           </p>
+          <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-ink-soft">Name</dt>
+              <dd className="font-medium text-ink">{getValues("name")}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-soft">Email</dt>
+              <dd className="font-medium text-ink">{getValues("email")}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-soft">Phone</dt>
+              <dd className="font-medium text-ink">
+                +92 {getValues("phone")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-soft">City</dt>
+              <dd className="font-medium text-ink">{getValues("city")}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-soft">Hours / week</dt>
+              <dd className="font-medium text-ink">
+                {getValues("hoursPerWeek")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-soft">Mode</dt>
+              <dd className="font-medium text-ink">
+                {getValues("mode") === "on_ground"
+                  ? "On ground"
+                  : getValues("mode") === "digital"
+                    ? "Digital"
+                    : "Both"}
+              </dd>
+            </div>
+            {getValues("notes") ? (
+              <div className="sm:col-span-2">
+                <dt className="text-ink-soft">Notes</dt>
+                <dd className="font-medium text-ink">{getValues("notes")}</dd>
+              </div>
+            ) : null}
+          </dl>
           <button
             type="button"
-            className="btn-secondary mt-5"
-            onClick={() => setDone(false)}
+            className="btn-secondary mt-6"
+            onClick={() => {
+              setSaved(false);
+              setEditing(true);
+            }}
           >
-            Submit another
+            Edit details
           </button>
         </div>
-      ) : (
+      ) : null}
+
+      {showForm ? (
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="panel mt-8 flex flex-col gap-4"
         >
+          {existing && editing ? (
+            <p className="rounded-xl border border-border bg-sand/60 px-3 py-2 text-sm text-ink-muted">
+              Update your volunteer details below.
+            </p>
+          ) : null}
           {!profileLoaded && status === "authenticated" && (
             <p className="text-sm text-ink-muted">Loading your details…</p>
           )}
@@ -371,15 +446,30 @@ export default function VolunteerPage() {
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-primary mt-1"
-          >
-            {isSubmitting ? "Sending…" : "Submit interest"}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="btn-primary mt-1"
+            >
+              {isSubmitting
+                ? "Saving…"
+                : existing
+                  ? "Save changes"
+                  : "Submit interest"}
+            </button>
+            {existing && editing ? (
+              <button
+                type="button"
+                className="btn-secondary mt-1"
+                onClick={() => setEditing(false)}
+              >
+                Cancel
+              </button>
+            ) : null}
+          </div>
         </form>
-      )}
+      ) : null}
     </SiteShell>
   );
 }

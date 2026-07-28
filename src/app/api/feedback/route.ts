@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { FEEDBACK_TO_EMAIL } from "@/lib/config";
-import { sendAppEmail } from "@/lib/email";
+import { sendAppEmail, brandedEmailHtml } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const result = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
       subject: `Feedback from ${name}`,
-      html,
+      html: brandedEmailHtml(html),
     });
 
     if (!result.sent && process.env.NODE_ENV === "production") {

@@ -60,6 +60,7 @@ export async function sendAppEmail({
 
 function emailShell(inner: string) {
   const site = getSiteUrl();
+  const logoUrl = `${site}/images/logo_light.png`;
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -70,9 +71,11 @@ function emailShell(inner: string) {
       <td align="center">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#FFF9F1;border:1px solid #E5D9C8;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="padding:28px 28px 12px;background:#654321;">
-              <p style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#F3EBE0;">icandonate</p>
-              <p style="margin:6px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#E8DCC8;">Sharing is Caring. Verified. Trusted. Local.</p>
+            <td style="padding:24px 28px 16px;background:#654321;">
+              <a href="${site}" style="text-decoration:none;">
+                <img src="${logoUrl}" alt="icandonate" width="180" height="auto" style="display:block;max-width:180px;height:auto;border:0;" />
+              </a>
+              <p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#E8DCC8;">Sharing is Caring. Verified. Trusted. Local.</p>
             </td>
           </tr>
           <tr>
@@ -91,6 +94,11 @@ function emailShell(inner: string) {
   </table>
 </body>
 </html>`;
+}
+
+/** Wrap any email body in the branded shell (logo header). */
+export function brandedEmailHtml(inner: string) {
+  return emailShell(inner);
 }
 
 /** Signup welcome + email verification in one clean message. */

@@ -25,23 +25,13 @@ export function LandingFooter() {
           </p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <a href="#listings" className="transition hover:text-white">
+              <Link href="/listings" className="transition hover:text-white">
                 Listings
-              </a>
-            </li>
-            <li>
-              <a href="#faq" className="transition hover:text-white">
-                FAQ
-              </a>
-            </li>
-            <li>
-              <Link href="/future-plans" className="transition hover:text-white">
-                Future Plans
               </Link>
             </li>
             <li>
               <Link href="/verification" className="transition hover:text-white">
-                How verification works
+                How it works
               </Link>
             </li>
             <li>
@@ -50,13 +40,18 @@ export function LandingFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/feedback" className="transition hover:text-white">
-                Feedback
+              <Link href="/future-plans" className="transition hover:text-white">
+                Future Plans
               </Link>
             </li>
             <li>
               <Link href="/request-school" className="transition hover:text-white">
                 Request a school
+              </Link>
+            </li>
+            <li>
+              <Link href="/support-us" className="transition hover:text-white">
+                Support us
               </Link>
             </li>
           </ul>
@@ -85,6 +80,16 @@ export function LandingFooter() {
                 Dashboard
               </Link>
             </li>
+            <li>
+              <Link href="/contact" className="transition hover:text-white">
+                Contact Us
+              </Link>
+            </li>
+            <li>
+              <Link href="/feedback" className="transition hover:text-white">
+                Feedback
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -93,9 +98,27 @@ export function LandingFooter() {
             className="text-xs font-semibold uppercase tracking-[0.14em]"
             style={{ color: "rgba(243,235,224,0.6)" }}
           >
+            Legal
+          </p>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li>
+              <Link href="/privacy" className="transition hover:text-white">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="transition hover:text-white">
+                Terms of Service
+              </Link>
+            </li>
+          </ul>
+          <p
+            className="mt-6 text-xs font-semibold uppercase tracking-[0.14em]"
+            style={{ color: "rgba(243,235,224,0.6)" }}
+          >
             Social
           </p>
-          <div className="mt-4">
+          <div className="mt-3">
             <SocialIconLinks
               className="[&_a]:border-sand/40 [&_a]:bg-sand [&_a]:text-brown [&_a]:hover:border-white [&_a]:hover:bg-white [&_a]:hover:text-wall"
             />

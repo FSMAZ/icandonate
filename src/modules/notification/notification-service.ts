@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { sendAppEmail } from "@/lib/email";
+import { sendAppEmail, brandedEmailHtml } from "@/lib/email";
 
 export type NotifyEvent = {
   eventType: string;
@@ -31,7 +31,9 @@ export async function enqueueNotification(event: NotifyEvent) {
     const result = await sendAppEmail({
       to: event.recipient,
       subject: event.subject,
-      html: `<p>${event.body.replace(/\n/g, "<br/>")}</p>`,
+      html: brandedEmailHtml(
+        `<p style="margin:0;">${event.body.replace(/\n/g, "<br/>")}</p>`,
+      ),
     });
     await prisma.notificationOutbox.update({
       where: { id: row.id },
