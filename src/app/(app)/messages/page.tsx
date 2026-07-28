@@ -48,7 +48,6 @@ function MessagesInner() {
   const [loadingThreads, setLoadingThreads] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
 
@@ -142,14 +141,17 @@ function MessagesInner() {
 
   useEffect(() => {
     if (!stickToBottomRef.current) return;
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = scrollRef.current;
+    if (!el) return;
+    // Scroll only the chat panel - never the page/footer via scrollIntoView.
+    el.scrollTop = el.scrollHeight;
   }, [messages]);
 
   function onChatScroll() {
     const el = scrollRef.current;
     if (!el) return;
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
-    stickToBottomRef.current = distance < 80;
+    stickToBottomRef.current = distance < 100;
   }
 
   async function ensureSeedThread() {
@@ -242,7 +244,7 @@ function MessagesInner() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-5xl flex-col px-4 py-4 sm:py-6">
+    <main className="mx-auto flex h-[calc(100dvh-11rem)] max-w-5xl flex-col overflow-hidden px-4 py-4 sm:py-6">
       <div className="mb-4 flex items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold text-wall sm:text-3xl">
@@ -369,7 +371,6 @@ function MessagesInner() {
                     </div>
                   );
                 })}
-                <div ref={bottomRef} />
               </div>
 
               {error && (

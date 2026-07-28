@@ -47,6 +47,13 @@ export type DashboardPayload = {
     contacts: number;
     messages: number;
   };
+  assist: {
+    /** Requests I opened (help I asked for) */
+    received: number;
+    /** Donations I made (help I gave) */
+    given: number;
+    total: number;
+  };
 };
 
 /**
@@ -250,10 +257,30 @@ export async function getDashboardData(
     messages: mappedListings.reduce((s, l) => s + l.messages, 0),
   };
 
+  const [assistReceived, assistGiven] = await Promise.all([
+    prisma.campaign.count({
+      where: {
+        creatorId: userId,
+        status: { notIn: ["CANCELLED", "REJECTED"] },
+      },
+    }),
+    prisma.donation.count({
+      where: {
+        donorId: userId,
+        status: { in: ["CONFIRMED", "PARTIAL", "PENDING"] },
+      },
+    }),
+  ]);
+
   return {
     revealContact: REVEAL_CONTACT_IN_LIST,
     listings: mappedListings,
     people: people.slice(0, 50),
     stats,
+    assist: {
+      received: assistReceived,
+      given: assistGiven,
+      total: assistReceived + assistGiven,
+    },
   };
 }

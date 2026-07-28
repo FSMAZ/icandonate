@@ -21,6 +21,7 @@ export default async function DashboardPage() {
         people: data.people,
         revealContact: data.revealContact,
         stats: data.stats,
+        assist: data.assist,
       }}
     />
   );

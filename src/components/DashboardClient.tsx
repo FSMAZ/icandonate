@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { MEETUP_METHODS } from "@/lib/config";
 import { formatRelativeTime } from "@/lib/messages";
 import type {
   DashboardListingStat,
@@ -14,6 +13,11 @@ type InitialDashboard = {
   listings: DashboardListingStat[];
   people: DashboardPerson[];
   revealContact: boolean;
+  assist?: {
+    received: number;
+    given: number;
+    total: number;
+  };
   stats?: {
     active: number;
     sold: number;
@@ -30,10 +34,6 @@ function priceLabel(listing: DashboardListingStat) {
   if (listing.priceType === "priced") return "Priced";
   if (listing.priceType === "either") return "Free or priced";
   return null;
-}
-
-function meetupLabel(value: string) {
-  return MEETUP_METHODS.find((m) => m.value === value)?.label ?? value;
 }
 
 function conditionLabel(value: string | null) {
@@ -56,6 +56,9 @@ export function DashboardClient({
   const [listings, setListings] = useState(initial.listings);
   const [people, setPeople] = useState(initial.people);
   const [revealContact, setRevealContact] = useState(initial.revealContact);
+  const [assist, setAssist] = useState(
+    initial.assist ?? { received: 0, given: 0, total: 0 },
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const needsPhone = initialNeedsPhone || Boolean(session?.user?.needsPhone);
@@ -79,6 +82,9 @@ export function DashboardClient({
       setListings(json.listings ?? []);
       setPeople(json.people ?? []);
       setRevealContact(Boolean(json.revealContact));
+      if (json.assist) {
+        setAssist(json.assist);
+      }
     } catch {
       if (!silent) setError("Failed to load dashboard");
     } finally {
@@ -288,12 +294,22 @@ export function DashboardClient({
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
                 Assist
               </p>
-              <p className="mt-2 font-display text-xl font-semibold text-wall sm:text-2xl">
-                Fee help
+              <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
+                {assist.total}
               </p>
-              <p className="mt-1 text-sm text-ink-muted">
-                Open verified assistance →
-              </p>
+              <div className="mt-2 space-y-0.5 text-xs text-ink-muted">
+                <p>
+                  Mujhe mila:{" "}
+                  <strong className="text-ink">{assist.received}</strong>{" "}
+                  request
+                  {assist.received === 1 ? "" : "s"}
+                </p>
+                <p>
+                  Maine diya:{" "}
+                  <strong className="text-ink">{assist.given}</strong> donation
+                  {assist.given === 1 ? "" : "s"}
+                </p>
+              </div>
             </Link>
           </section>
 
@@ -324,37 +340,38 @@ export function DashboardClient({
                 </p>
               </div>
             ) : listing ? (
-              <div className="stat-tile !p-4 sm:!p-5">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                    {slideIndex + 1} of {listings.length}
-                  </p>
-                  <div className="flex gap-2">
+              <div className="relative mx-auto max-w-xl">
+                <div className="stat-tile !p-3 sm:!p-4">
+                  <div className="mb-3 flex items-center justify-between gap-2">
                     <button
                       type="button"
+                      aria-label="Previous listing"
                       disabled={slideIndex <= 0}
                       onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
-                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:text-wall disabled:opacity-40"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-lg font-semibold text-wall transition hover:border-wall hover:bg-sand disabled:opacity-35"
                     >
-                      Previous
+                      ‹
                     </button>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                      {slideIndex + 1} / {listings.length}
+                    </p>
                     <button
                       type="button"
+                      aria-label="Next listing"
                       disabled={slideIndex >= listings.length - 1}
                       onClick={() =>
                         setSlideIndex((i) =>
                           Math.min(listings.length - 1, i + 1),
                         )
                       }
-                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:text-wall disabled:opacity-40"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-lg font-semibold text-wall transition hover:border-wall hover:bg-sand disabled:opacity-35"
                     >
-                      Next
+                      ›
                     </button>
                   </div>
-                </div>
 
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-3">
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={
@@ -368,31 +385,23 @@ export function DashboardClient({
                       {condition && (
                         <span className="badge-soft">{condition}</span>
                       )}
-                      {listing.meetupMethod && (
-                        <span className="badge-soft">
-                          {meetupLabel(listing.meetupMethod)}
-                        </span>
-                      )}
                     </div>
 
-                    <p className="mt-3 font-display text-lg font-semibold text-ink">
+                    <p className="mt-2 font-display text-base font-semibold text-ink sm:text-lg">
                       {listing.grade
                         ? `${listing.grade} · ${listing.school}`
                         : listing.school}
                     </p>
-                    <p className="mt-0.5 text-sm text-ink-muted">
-                      {listing.city} · posted{" "}
-                      {formatRelativeTime(listing.createdAt)}
-                      {listing.lastActivityAt
-                        ? ` · last activity ${formatRelativeTime(listing.lastActivityAt)}`
-                        : ""}
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      {listing.city} · {formatRelativeTime(listing.createdAt)}
                     </p>
 
                     {listing.booksDetail && (
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                      <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-ink">
                         {open
                           ? listing.booksDetail
-                          : `${listing.booksDetail.slice(0, 160)}${listing.booksDetail.length > 160 ? "…" : ""}`}
+                          : listing.booksDetail.slice(0, 120) +
+                            (listing.booksDetail.length > 120 ? "…" : "")}
                       </p>
                     )}
                     {open && listing.notes ? (
@@ -401,7 +410,7 @@ export function DashboardClient({
                       </p>
                     ) : null}
 
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-muted">
                       <span>
                         <strong className="text-ink">{listing.contacts}</strong>{" "}
                         contacted
@@ -410,20 +419,15 @@ export function DashboardClient({
                         <strong className="text-ink">{listing.messages}</strong>{" "}
                         messages
                       </span>
-                      {listing.expiresAt ? (
-                        <span>
-                          expires {formatRelativeTime(listing.expiresAt)}
-                        </span>
-                      ) : null}
                     </div>
 
                     {activity.length > 0 && (
-                      <div className="mt-4 rounded-xl border border-border/70 bg-sand/50 px-3 py-3">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                      <div className="mt-3 rounded-xl border border-border/70 bg-sand/50 px-3 py-2.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-moss">
                           Who contacted
                         </p>
                         <ul className="mt-2 flex flex-col gap-2">
-                          {(open ? activity : activity.slice(0, 3)).map(
+                          {(open ? activity : activity.slice(0, 2)).map(
                             (person) => (
                               <li
                                 key={`${person.listingId}-${person.userId}`}
@@ -433,8 +437,7 @@ export function DashboardClient({
                                   <p className="text-sm font-semibold text-ink">
                                     {person.name}
                                     <span className="ml-2 text-xs font-medium text-ink-soft">
-                                      contacted ·{" "}
-                                      {formatRelativeTime(person.at)}
+                                      · {formatRelativeTime(person.at)}
                                     </span>
                                   </p>
                                   {person.lastMessagePreview ? (
@@ -453,7 +456,7 @@ export function DashboardClient({
                                 </div>
                                 <Link
                                   href={`/messages?listingId=${person.listingId}&userId=${person.userId}`}
-                                  className="btn-secondary !min-h-9 shrink-0 !px-3 !py-1.5 text-xs"
+                                  className="btn-secondary !min-h-8 shrink-0 !px-2.5 !py-1 text-xs"
                                 >
                                   Message
                                 </Link>
@@ -461,7 +464,7 @@ export function DashboardClient({
                             ),
                           )}
                         </ul>
-                        {activity.length > 3 && (
+                        {activity.length > 2 && (
                           <button
                             type="button"
                             className="mt-2 text-xs font-semibold text-wall underline"
@@ -471,20 +474,20 @@ export function DashboardClient({
                           >
                             {open
                               ? "Show less"
-                              : `Show all ${activity.length} people`}
+                              : `Show all ${activity.length}`}
                           </button>
                         )}
                       </div>
                     )}
                   </div>
 
-                  <div className="flex shrink-0 flex-row flex-wrap gap-2 lg:flex-col lg:items-stretch">
+                  <div className="flex flex-wrap gap-2 border-t border-border/60 pt-3">
                     <button
                       type="button"
                       onClick={() => setExpandedId(open ? null : listing.id)}
-                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall"
+                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall"
                     >
-                      {open ? "Hide details" : "Full details"}
+                      {open ? "Hide" : "Details"}
                     </button>
                     {listing.status === "active" && (
                       <>
@@ -492,17 +495,17 @@ export function DashboardClient({
                           type="button"
                           onClick={() => setListingStatus(listing, "sold")}
                           disabled={statusUpdatingId === listing.id}
-                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                         >
-                          Mark sold
+                          Sold
                         </button>
                         <button
                           type="button"
                           onClick={() => setListingStatus(listing, "donated")}
                           disabled={statusUpdatingId === listing.id}
-                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                          className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                         >
-                          Mark donated
+                          Donated
                         </button>
                       </>
                     )}
@@ -512,7 +515,7 @@ export function DashboardClient({
                         type="button"
                         onClick={() => setListingStatus(listing, "active")}
                         disabled={statusUpdatingId === listing.id}
-                        className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                        className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                       >
                         Relist
                       </button>
@@ -521,11 +524,12 @@ export function DashboardClient({
                       type="button"
                       onClick={() => deleteListing(listing)}
                       disabled={deletingId === listing.id}
-                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
+                      className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                     >
-                      {deletingId === listing.id ? "Deleting…" : "Delete"}
+                      {deletingId === listing.id ? "…" : "Delete"}
                     </button>
                   </div>
+                </div>
                 </div>
               </div>
             ) : null}
@@ -538,11 +542,41 @@ export function DashboardClient({
                   Assist
                 </h2>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Verified education fee help. Medical is coming soon.
+                  Two sides of help: requests you opened, and donations you gave.
                 </p>
               </div>
               <Link href="/assist" className="text-sm font-semibold text-wall">
                 Open hub
+              </Link>
+            </div>
+            <div className="mb-4 grid gap-3 sm:grid-cols-2">
+              <Link
+                href="/assist/fee"
+                className="rounded-2xl border border-border bg-surface p-4 transition hover:border-wall/40"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                  Mujhe mila
+                </p>
+                <p className="mt-1 font-display text-2xl font-semibold text-wall">
+                  {assist.received}
+                </p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Fee help requests you submitted for verification / support.
+                </p>
+              </Link>
+              <Link
+                href="/assist/fee"
+                className="rounded-2xl border border-border bg-surface p-4 transition hover:border-wall/40"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                  Maine diya
+                </p>
+                <p className="mt-1 font-display text-2xl font-semibold text-wall">
+                  {assist.given}
+                </p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Donations you made toward verified fee assistance cases.
+                </p>
               </Link>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

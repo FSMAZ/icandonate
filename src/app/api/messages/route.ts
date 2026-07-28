@@ -72,6 +72,25 @@ export async function GET() {
       })
       .slice(0, THREAD_SCAN_LIMIT);
 
+    // Only people who tapped Contact on MY listings (ListingView).
+    const myListingIds = Array.from(
+      new Set(
+        messages
+          .filter((m) => m.listing.userId === userId)
+          .map((m) => m.listingId),
+      ),
+    );
+    const contactViews =
+      myListingIds.length === 0
+        ? []
+        : await prisma.listingView.findMany({
+            where: { listingId: { in: myListingIds } },
+            select: { listingId: true, viewerUserId: true },
+          });
+    const contactedKeys = new Set(
+      contactViews.map((v) => `${v.listingId}:${v.viewerUserId}`),
+    );
+
     type Thread = {
       threadId: string;
       listingId: string;
@@ -87,13 +106,16 @@ export async function GET() {
     const threadMap = new Map<string, Thread>();
 
     for (const msg of messages) {
-      // Inbox = chats about MY listings (people who contacted me), not every chat I joined.
+      // Inbox = chats about MY listings from people who contacted me.
       if (msg.listing.userId !== userId) continue;
 
       const otherUserId =
         msg.senderId === userId ? msg.receiverId : msg.senderId;
       const otherUserName =
         msg.senderId === userId ? msg.receiver.name : msg.sender.name;
+      const contactKey = `${msg.listingId}:${otherUserId}`;
+      if (!contactedKeys.has(contactKey)) continue;
+
       const key = encodeThreadId(msg.listingId, otherUserId);
 
       if (!threadMap.has(key)) {
