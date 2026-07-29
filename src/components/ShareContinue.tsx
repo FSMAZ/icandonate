@@ -8,8 +8,8 @@ import { useSession } from "next-auth/react";
 export function ShareContinue({ listingId }: { listingId: string }) {
   const { status } = useSession();
   const router = useRouter();
-  const next = `/share/${listingId}`;
-  const listingsHref = `/listings?view=${encodeURIComponent(listingId)}`;
+  const next = `/listings/${listingId}`;
+  const listingsHref = `/listings/${listingId}`;
 
   useEffect(() => {
     if (status === "authenticated") {

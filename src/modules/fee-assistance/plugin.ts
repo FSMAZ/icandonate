@@ -136,6 +136,9 @@ function toFeeCreateInput(parsed: unknown, creatorId: string): CreateCampaignInp
     goalAmount: goal,
     schoolId: d.schoolId,
     areaId: d.areaId,
+    // One-shot cover: donor pays the full remaining amount (not a ranged campaign).
+    allowPartialDonations: false,
+    allowRecurringDonations: false,
     zakatEligible: d.zakatEligible ?? true,
     sadaqahEligible: d.sadaqahEligible ?? true,
     expiresAt: d.expiresAt ? new Date(d.expiresAt) : null,
@@ -175,9 +178,9 @@ function buildFeeFaq(ctx: {
     },
     ...sharedCampaignFaq(institution),
     {
-      question: "What closes an education campaign?",
+      question: "What closes an education fee request?",
       answer:
-        "A school receipt after disbursement. Once uploaded and verified, the campaign is marked complete.",
+        "A school receipt after disbursement. Once uploaded and verified, the request is marked complete.",
     },
   ];
 }

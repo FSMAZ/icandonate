@@ -103,16 +103,34 @@ export default function AdminPaymentsPage() {
               {p.reference ? (
                 <p className="text-xs text-ink-muted">Ref: {p.reference}</p>
               ) : null}
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap items-start gap-3">
                 {p.proofUrl ? (
-                  <a
-                    href={p.proofUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-secondary text-sm"
-                  >
-                    View proof
-                  </a>
+                  <>
+                    {/\.(jpe?g|png|webp|gif)(\?|$)/i.test(p.proofUrl) ||
+                    p.proofUrl.includes("/api/uploads/") ? (
+                      <a
+                        href={p.proofUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block overflow-hidden rounded-xl border border-border"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={p.proofUrl}
+                          alt="Transfer proof"
+                          className="max-h-40 max-w-[220px] object-contain bg-sand-deep/40"
+                        />
+                      </a>
+                    ) : null}
+                    <a
+                      href={p.proofUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-secondary text-sm"
+                    >
+                      View proof
+                    </a>
+                  </>
                 ) : null}
                 <button
                   type="button"

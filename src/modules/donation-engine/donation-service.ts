@@ -1,5 +1,6 @@
 import {
   CampaignStatus,
+  CampaignType,
   DonationFrequency,
   DonationStatus,
   PaymentGateway,
@@ -47,16 +48,16 @@ export async function startDonation(input: StartDonationInput) {
   if (remaining <= 0 && campaign.status === CampaignStatus.FUNDED) {
     throw new Error("Campaign goal already reached");
   }
-  if (
-    !campaign.allowPartialDonations &&
-    input.amount < remaining &&
-    remaining > 0
-  ) {
+  const oneShot =
+    !campaign.allowPartialDonations ||
+    campaign.type === CampaignType.EDUCATION_FEES;
+  if (oneShot && input.amount < remaining && remaining > 0) {
     throw new Error(
-      `This campaign requires the full remaining amount (Rs ${remaining})`,
+      `This request requires the full remaining amount (Rs ${remaining})`,
     );
   }
   if (
+    !oneShot &&
     campaign.allowPartialDonations &&
     remaining > 0 &&
     input.amount > remaining

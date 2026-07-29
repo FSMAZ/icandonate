@@ -14,6 +14,7 @@ type Props = {
   zakatEligible: boolean;
   sadaqahEligible: boolean;
   remainingAmount: number;
+  oneShot?: boolean;
 };
 
 export function CampaignDonate({
@@ -24,8 +25,11 @@ export function CampaignDonate({
   zakatEligible,
   sadaqahEligible,
   remainingAmount,
+  oneShot = false,
 }: Props) {
-  const [amount, setAmount] = useState("1000");
+  const [amount, setAmount] = useState(
+    oneShot && remainingAmount > 0 ? String(remainingAmount) : "1000",
+  );
   const [donorName, setDonorName] = useState("");
   const [donorEmail, setDonorEmail] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -37,6 +41,8 @@ export function CampaignDonate({
   const [gateway, setGateway] = useState("BANK_TRANSFER");
   const [gateways, setGateways] = useState<{ gateway: string }[]>([]);
   const [proofUrl, setProofUrl] = useState("");
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [proofPreview, setProofPreview] = useState("");
   const [reference, setReference] = useState("");
   const [paymentId, setPaymentId] = useState("");
   const [checkoutUrl, setCheckoutUrl] = useState("");
@@ -44,6 +50,12 @@ export function CampaignDonate({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (oneShot && remainingAmount > 0) {
+      setAmount(String(remainingAmount));
+    }
+  }, [oneShot, remainingAmount]);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,18 +70,29 @@ export function CampaignDonate({
     };
   }, []);
 
+  useEffect(() => {
+    if (!proofFile) {
+      setProofPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(proofFile);
+    setProofPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [proofFile]);
+
   async function startDonate(e: React.FormEvent) {
     e.preventDefault();
     if (!open) return;
     setBusy(true);
     setError("");
     try {
+      const donateAmount = oneShot ? remainingAmount : Number(amount);
       const res = await fetch("/api/assist/donations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           campaignId,
-          amount: Number(amount),
+          amount: donateAmount,
           donorName: isAnonymous
             ? "Anonymous"
             : isCorporate
@@ -82,7 +105,7 @@ export function CampaignDonate({
           taxId: isCorporate ? taxId : undefined,
           isZakat: zakatEligible ? isZakat : false,
           isSadaqah: sadaqahEligible ? !isZakat : true,
-          frequency: allowRecurring ? frequency : "ONE_TIME",
+          frequency: allowRecurring && !oneShot ? frequency : "ONE_TIME",
           gateway,
         }),
       });
@@ -103,14 +126,29 @@ export function CampaignDonate({
   async function submitProof(e: React.FormEvent) {
     e.preventDefault();
     if (!paymentId) return;
+    if (!proofFile && !proofUrl.trim()) {
+      setError("Upload a screenshot or paste a proof URL");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      const res = await fetch(`/api/assist/payments/${paymentId}/proof`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proofUrl, reference }),
-      });
+      let res: Response;
+      if (proofFile) {
+        const form = new FormData();
+        form.set("file", proofFile);
+        if (reference.trim()) form.set("reference", reference.trim());
+        res = await fetch(`/api/assist/payments/${paymentId}/proof`, {
+          method: "POST",
+          body: form,
+        });
+      } else {
+        res = await fetch(`/api/assist/payments/${paymentId}/proof`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ proofUrl: proofUrl.trim(), reference }),
+        });
+      }
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed");
       setDone(true);
@@ -129,7 +167,7 @@ export function CampaignDonate({
       >
         <h2 className="font-display text-xl font-semibold">Donate</h2>
         <p className="mt-2 text-sm text-ink-muted">
-          This campaign is not currently accepting donations.
+          This request is not currently accepting donations.
         </p>
       </section>
     );
@@ -140,8 +178,10 @@ export function CampaignDonate({
       <section id="donate" className="motion-scale-in">
         <SuccessState
           title="Thank you for giving"
-          description="Your payment proof was submitted. We will confirm it shortly and email your receipt when ready."
-          actions={[{ label: "Share this campaign", href: "#share", variant: "secondary" }]}
+          description="Your payment proof was submitted. An admin will confirm it shortly, then we email your receipt."
+          actions={[
+            { label: "Share this request", href: "#share", variant: "secondary" },
+          ]}
         />
       </section>
     );
@@ -154,7 +194,9 @@ export function CampaignDonate({
     >
       <h2 className="font-display text-xl font-semibold">Donate</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Remaining: Rs {remainingAmount.toLocaleString()}
+        {oneShot
+          ? `One-shot cover: Rs ${remainingAmount.toLocaleString()}`
+          : `Remaining: Rs ${remainingAmount.toLocaleString()}`}
       </p>
       {error ? (
         <div className="mt-3">
@@ -164,17 +206,32 @@ export function CampaignDonate({
 
       {!paymentId ? (
         <form onSubmit={startDonate} className="mt-4 space-y-3">
-          <label className="block text-xs font-semibold text-ink-muted">
-            Amount (PKR)
-            <input
-              className="input mt-1 w-full"
-              type="number"
-              min={100}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
-          </label>
+          {oneShot ? (
+            <div className="rounded-xl border border-border bg-sand-deep/40 px-3 py-2.5 text-sm">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                Amount (PKR)
+              </p>
+              <p className="mt-0.5 font-display text-xl font-semibold text-wall">
+                Rs {remainingAmount.toLocaleString()}
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">
+                Full remaining amount - partial gifts are not used for this
+                request.
+              </p>
+            </div>
+          ) : (
+            <label className="block text-xs font-semibold text-ink-muted">
+              Amount (PKR)
+              <input
+                className="input mt-1 w-full"
+                type="number"
+                min={100}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                required
+              />
+            </label>
+          )}
           {allowAnonymous ? (
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -240,7 +297,7 @@ export function CampaignDonate({
               Count as Zakat
             </label>
           ) : null}
-          {allowRecurring ? (
+          {allowRecurring && !oneShot ? (
             <label className="block text-xs font-semibold text-ink-muted">
               Frequency
               <select
@@ -273,9 +330,13 @@ export function CampaignDonate({
           <button
             type="submit"
             className="btn-primary w-full justify-center"
-            disabled={busy}
+            disabled={busy || remainingAmount <= 0}
           >
-            {busy ? "Starting…" : "Continue to pay"}
+            {busy
+              ? "Starting…"
+              : oneShot
+                ? "Continue to pay full amount"
+                : "Continue to pay"}
           </button>
         </form>
       ) : (
@@ -304,13 +365,41 @@ export function CampaignDonate({
               value={reference}
               onChange={(e) => setReference(e.target.value)}
             />
+            <label className="block text-xs font-semibold text-ink-muted">
+              Transfer screenshot
+              <input
+                className="input mt-1 w-full cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-sand file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-wall"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  setProofFile(file);
+                  if (file) setProofUrl("");
+                }}
+              />
+            </label>
+            {proofPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={proofPreview}
+                alt="Proof preview"
+                className="max-h-48 w-full rounded-xl border border-border object-contain bg-sand-deep/40"
+              />
+            ) : null}
+            <p className="text-center text-[11px] text-ink-soft">or</p>
             <input
               className="input w-full"
-              placeholder="Proof URL (screenshot / transfer slip)"
+              placeholder="Proof URL (optional if screenshot uploaded)"
               value={proofUrl}
-              onChange={(e) => setProofUrl(e.target.value)}
-              required
+              onChange={(e) => {
+                setProofUrl(e.target.value);
+                if (e.target.value.trim()) setProofFile(null);
+              }}
+              disabled={Boolean(proofFile)}
             />
+            <p className="text-xs text-ink-muted">
+              After transfer, upload a screenshot so an admin can confirm.
+            </p>
             <button
               type="submit"
               className="btn-primary w-full justify-center"

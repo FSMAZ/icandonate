@@ -26,6 +26,8 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
     campaign.status === "PUBLISHED" || campaign.status === "FUNDED";
   const closed =
     campaign.status === "COMPLETED" || campaign.status === "CANCELLED";
+  const oneShot =
+    !campaign.allowPartialDonations || campaign.type === "EDUCATION_FEES";
   const heroImage = campaign.gallery.find((m) => m.kind === "IMAGE");
   const story =
     presentation?.resolveStory({
@@ -71,13 +73,13 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
           </div>
         ) : null}
         <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/70">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/90">
             Verified · {campaignTypeLabel(campaign.type)}
           </p>
-          <h1 className="mt-3 max-w-3xl font-display text-3xl font-semibold leading-tight tracking-tight text-sand sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
             {campaign.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-sand/85 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
             {campaign.summary}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -103,7 +105,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
         <div className="space-y-12">
           {closed ? (
             <div className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink-muted">
-              This campaign is{" "}
+              This request is{" "}
               <strong className="text-ink">
                 {campaign.status === "COMPLETED" ? "completed" : "closed"}
               </strong>{" "}
@@ -148,8 +150,8 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
               <div className="min-w-0 flex-1">
                 <p className="font-display text-lg font-semibold text-moss">
                   {campaign.verified
-                    ? "Verified assistance campaign"
-                    : "Published campaign"}
+                    ? "Verified assistance request"
+                    : "Published request"}
                 </p>
                 <p className="mt-1 text-sm text-ink-muted">
                   Beneficiary: <strong>{beneficiary}</strong>
@@ -444,55 +446,107 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
           </section>
         </div>
 
-        {/* Sticky aside: Progress + Remaining + Share + Donate */}
+        {/* Sticky aside: Amount / Progress + Share + Donate */}
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <section
             id="progress"
             className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
           >
-            <h2 className="font-display text-xl font-semibold">Progress</h2>
-            <p className="mt-3 font-display text-3xl font-semibold text-wall">
-              Rs {campaign.raisedAmount.toLocaleString()}
-            </p>
-            <p className="text-sm text-ink-muted">
-              raised of Rs {campaign.goalAmount.toLocaleString()}
-            </p>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-sand">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-moss to-wall transition-all duration-700"
-                style={{ width: `${campaign.progressPct}%` }}
-              />
-            </div>
-            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-ink-soft">
-                  Remaining
-                </dt>
-                <dd className="font-semibold">
-                  Rs {campaign.remainingAmount.toLocaleString()}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-ink-soft">
-                  Donors
-                </dt>
-                <dd className="font-semibold">{campaign.donorCount}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-ink-soft">
-                  Funded
-                </dt>
-                <dd className="font-semibold">{campaign.progressPct}%</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-ink-soft">
-                  Status
-                </dt>
-                <dd className="font-semibold capitalize">
-                  {campaign.status.toLowerCase().replaceAll("_", " ")}
-                </dd>
-              </div>
-            </dl>
+            {oneShot ? (
+              <>
+                <h2 className="font-display text-xl font-semibold">
+                  Support needed
+                </h2>
+                <p className="mt-3 font-display text-3xl font-semibold text-wall">
+                  Rs {campaign.goalAmount.toLocaleString()}
+                </p>
+                <p className="text-sm text-ink-muted">
+                  One-shot cover - full amount paid directly to the institution
+                </p>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Still needed
+                    </dt>
+                    <dd className="font-semibold">
+                      Rs {campaign.remainingAmount.toLocaleString()}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Status
+                    </dt>
+                    <dd className="font-semibold capitalize">
+                      {campaign.remainingAmount <= 0
+                        ? "Funded"
+                        : campaign.status === "PUBLISHED"
+                          ? "Open"
+                          : campaign.status.toLowerCase().replaceAll("_", " ")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Confirmed gifts
+                    </dt>
+                    <dd className="font-semibold">{campaign.donorCount}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Confirmed
+                    </dt>
+                    <dd className="font-semibold">
+                      Rs {campaign.raisedAmount.toLocaleString()}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            ) : (
+              <>
+                <h2 className="font-display text-xl font-semibold">Progress</h2>
+                <p className="mt-3 font-display text-3xl font-semibold text-wall">
+                  Rs {campaign.raisedAmount.toLocaleString()}
+                </p>
+                <p className="text-sm text-ink-muted">
+                  raised of Rs {campaign.goalAmount.toLocaleString()}
+                </p>
+                <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-sand">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-moss to-wall transition-all duration-700"
+                    style={{ width: `${campaign.progressPct}%` }}
+                  />
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Remaining
+                    </dt>
+                    <dd className="font-semibold">
+                      Rs {campaign.remainingAmount.toLocaleString()}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Donors
+                    </dt>
+                    <dd className="font-semibold">{campaign.donorCount}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Funded
+                    </dt>
+                    <dd className="font-semibold">{campaign.progressPct}%</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-ink-soft">
+                      Status
+                    </dt>
+                    <dd className="font-semibold capitalize">
+                      {campaign.status.toLowerCase().replaceAll("_", " ")}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            )}
           </section>
 
           <CampaignShare
@@ -509,6 +563,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
             zakatEligible={campaign.zakatEligible}
             sadaqahEligible={campaign.sadaqahEligible}
             remainingAmount={campaign.remainingAmount}
+            oneShot={oneShot}
           />
         </aside>
       </main>

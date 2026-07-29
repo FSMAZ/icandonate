@@ -39,10 +39,15 @@ export async function GET(
         },
         select: { id: true },
       });
+      // Payment proof screenshots (donor upload awaiting admin confirm)
+      const paymentProof = await prisma.payment.findFirst({
+        where: { proofUrl: `/api/uploads/${params.id}` },
+        select: { id: true },
+      });
       // Allow briefly before the campaign is created (upload-then-submit)
       // by also allowing any authenticated user for recent uploads.
       // Strict ownership applies once a document row exists for another user.
-      if (!owned) {
+      if (!owned && !paymentProof) {
         const claimedByOther = await prisma.verificationDocument.findFirst({
           where: {
             url: `/api/uploads/${params.id}`,

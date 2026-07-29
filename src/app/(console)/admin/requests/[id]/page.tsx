@@ -670,14 +670,32 @@ export default function AdminRequestDetailPage() {
                       {p.reference ? ` · ${p.reference}` : ""}
                     </p>
                     {p.proofUrl ? (
-                      <a
-                        href={p.proofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs text-wall underline"
-                      >
-                        Proof
-                      </a>
+                      <div className="mt-2 space-y-2">
+                        {p.proofUrl.includes("/api/uploads/") ||
+                        /\.(jpe?g|png|webp|gif)(\?|$)/i.test(p.proofUrl) ? (
+                          <a
+                            href={p.proofUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block overflow-hidden rounded-xl border border-border"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={p.proofUrl}
+                              alt="Transfer proof"
+                              className="max-h-36 max-w-[200px] object-contain bg-sand-deep/40"
+                            />
+                          </a>
+                        ) : null}
+                        <a
+                          href={p.proofUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs text-wall underline"
+                        >
+                          Proof
+                        </a>
+                      </div>
                     ) : null}
                   </div>
                   {p.status === "UNDER_REVIEW" ? (

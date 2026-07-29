@@ -98,7 +98,9 @@ export async function createCampaign(input: CreateCampaignInput) {
       slug,
       goalAmount: input.goalAmount,
       raisedAmount: 0,
-      allowPartialDonations: input.allowPartialDonations ?? true,
+      allowPartialDonations:
+        input.allowPartialDonations ??
+        (input.type === CampaignType.EDUCATION_FEES ? false : true),
       allowAnonymousDonations: input.allowAnonymousDonations ?? true,
       allowRecurringDonations: input.allowRecurringDonations ?? false,
       zakatEligible: input.zakatEligible ?? false,

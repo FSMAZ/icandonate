@@ -33,13 +33,6 @@ type FeedListing = {
   contacted?: boolean;
 };
 
-type RevealedOwner = {
-  name: string;
-  email: string | null;
-  phone: string | null;
-  contactPriority?: string[];
-};
-
 type Filters = InstitutionFilterValue & {
   price: string;
 };
@@ -105,13 +98,7 @@ function ListingsPageInner() {
   const [filters, setFilters] = useState<Filters>(() =>
     filtersFromParams(new URLSearchParams(searchParams.toString())),
   );
-  const [contactingId, setContactingId] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState<{
-    listing: FeedListing;
-    owner: RevealedOwner;
-  } | null>(null);
-  const [viewListing, setViewListing] = useState<FeedListing | null>(null);
-  const [shareListing, setShareListing] = useState<FeedListing | null>(null);
+  const [contactingId, setContactingId] = useState<string | null>(null);  const [shareListing, setShareListing] = useState<FeedListing | null>(null);
   const [copied, setCopied] = useState(false);
   const [areaPrefApplied, setAreaPrefApplied] = useState(false);
 
@@ -204,31 +191,11 @@ function ListingsPageInner() {
     }
   }, [queryString, router]);
 
-  // Deep link: /listings?view=<id> (preserve other filter params)
+  // Deep link: /listings?view=<id> → full detail page
   useEffect(() => {
     const viewId = searchParams.get("view")?.trim();
     if (!viewId) return;
-    let cancelled = false;
-    async function openShared() {
-      try {
-        const res = await fetch(`/api/listings/${viewId}`, {
-          cache: "no-store",
-        });
-        const json = await res.json();
-        if (!res.ok || !json.listing || cancelled) return;
-        setViewListing(json.listing);
-        const kept = new URLSearchParams(searchParams.toString());
-        kept.delete("view");
-        const path = kept.toString() ? `/listings?${kept}` : "/listings";
-        router.replace(path, { scroll: false });
-      } catch {
-        // ignore
-      }
-    }
-    openShared();
-    return () => {
-      cancelled = true;
-    };
+    router.replace(`/listings/${viewId}`);
   }, [searchParams, router]);
 
   function updateCascade(next: InstitutionFilterValue) {
@@ -275,12 +242,6 @@ function ListingsPageInner() {
       `/messages?listingId=${listing.id}&userId=${listing.ownerId}`,
     );
   }
-
-  function openChat() {
-    if (!revealed) return;
-    openMessage(revealed.listing);
-  }
-
   function shareUrl(listing: FeedListing) {
     if (typeof window === "undefined") {
       return `https://icandonate.com/share/${listing.id}`;
@@ -436,13 +397,12 @@ function ListingsPageInner() {
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setViewListing(listing)}
-                  className="btn-secondary !min-h-10 flex-1 px-3 text-sm"
+                <Link
+                  href={`/listings/${listing.id}`}
+                  className="btn-secondary !min-h-10 flex-1 px-3 text-sm text-center"
                 >
                   View
-                </button>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -478,106 +438,6 @@ function ListingsPageInner() {
         })}
       </ul>
 
-      {viewListing && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-xl">
-            <h2 className="text-xl font-bold tracking-tight text-wall">
-              Listing details
-            </h2>
-            <div className="mt-4 space-y-2 text-sm">
-              <p>
-                <span className="text-ink-soft">Type: </span>
-                <span className="font-medium capitalize">{viewListing.type}</span>
-              </p>
-              <p>
-                <span className="text-ink-soft">City: </span>
-                <span className="font-medium">{viewListing.city}</span>
-              </p>
-              <p>
-                <span className="text-ink-soft">Place: </span>
-                <span className="font-medium">{viewListing.school}</span>
-              </p>
-              {viewListing.grade ? (
-                <p>
-                  <span className="text-ink-soft">Class: </span>
-                  <span className="font-medium">{viewListing.grade}</span>
-                </p>
-              ) : null}
-              {priceBadge(viewListing) && (
-                <p>
-                  <span className="text-ink-soft">Price: </span>
-                  <span className="font-medium">{priceBadge(viewListing)}</span>
-                </p>
-              )}
-              {conditionLabel(viewListing.condition) && (
-                <p>
-                  <span className="text-ink-soft">Condition: </span>
-                  <span className="font-medium">
-                    {conditionLabel(viewListing.condition)}
-                  </span>
-                </p>
-              )}
-              <p>
-                <span className="text-ink-soft">Meetup: </span>
-                <span className="font-medium">
-                  {meetupLabel(viewListing.meetupMethod)}
-                </span>
-              </p>
-              <p>
-                <span className="text-ink-soft">Posted: </span>
-                <span className="font-medium">
-                  by {viewListing.ownerFirstName} ·{" "}
-                  {formatRelativeTime(viewListing.createdAt)}
-                </span>
-              </p>
-              {viewListing.booksDetail && (
-                <div className="mt-3 rounded-xl bg-sand-deep/60 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                    Books
-                  </p>
-                  <p className="mt-1 whitespace-pre-wrap leading-relaxed text-ink">
-                    {viewListing.booksDetail}
-                  </p>
-                </div>
-              )}
-              {viewListing.notes && (
-                <div className="rounded-xl bg-sand-deep/40 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
-                    Notes
-                  </p>
-                  <p className="mt-1 whitespace-pre-wrap text-ink-muted">
-                    {viewListing.notes}
-                  </p>
-                </div>
-              )}
-            </div>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => setViewListing(null)}
-                className="btn-secondary flex-1"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCopied(false);
-                  setShareListing(viewListing);
-                }}
-                className="btn-secondary flex-1"
-              >
-                Share
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {shareListing && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
@@ -609,75 +469,6 @@ function ListingsPageInner() {
                 className="btn-primary flex-1"
               >
                 {copied ? "Copied!" : "Copy link"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {revealed && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-surface p-5 shadow-xl">
-            <h2 className="text-xl font-bold tracking-tight text-wall">
-              Contact details
-            </h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              {!revealed.owner.email && !revealed.owner.phone
-                ? "Owner prefers messaging only · "
-                : "Details shared per owner settings · "}
-              {revealed.listing.school}
-            </p>
-            <div className="mt-4 space-y-2 rounded-xl bg-sand-deep/60 px-4 py-3 text-sm">
-              <p>
-                <span className="text-ink-soft">Name: </span>
-                <span className="font-medium">{revealed.owner.name}</span>
-              </p>
-              {revealed.owner.email ? (
-                <p>
-                  <span className="text-ink-soft">Email: </span>
-                  <a
-                    href={`mailto:${revealed.owner.email}`}
-                    className="font-medium text-wall underline"
-                  >
-                    {revealed.owner.email}
-                  </a>
-                </p>
-              ) : null}
-              {revealed.owner.phone ? (
-                <p>
-                  <span className="text-ink-soft">Phone: </span>
-                  <a
-                    href={`tel:${revealed.owner.phone}`}
-                    className="font-medium text-wall underline"
-                  >
-                    {revealed.owner.phone}
-                  </a>
-                </p>
-              ) : null}
-              {!revealed.owner.email && !revealed.owner.phone && (
-                <p className="text-ink-muted">
-                  Continue with Message to coordinate hand-over.
-                </p>
-              )}
-            </div>
-            <div className="mt-5 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setRevealed(null)}
-                className="btn-secondary flex-1"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={openChat}
-                className="btn-primary flex-1"
-              >
-                Message
               </button>
             </div>
           </div>
