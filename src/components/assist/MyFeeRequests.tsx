@@ -14,17 +14,31 @@ type MyRequest = {
   verification?: {
     status?: string | null;
     currentStage?: string | null;
+    notes?: string | null;
   } | null;
 };
 
-function statusMeta(status: string, verificationStatus?: string | null) {
+function statusMeta(status: string, verificationStatus?: string | null, notes?: string | null) {
   const s = status.toUpperCase();
   const v = (verificationStatus || "").toUpperCase();
+  const reason = notes?.trim() || "";
 
+  if (s === "CANCELLED") {
+    return {
+      label: "Deleted by admin",
+      detail: reason
+        ? `Closed by admin. Reason: ${reason}`
+        : "This request was closed by admin.",
+      className: "border-red-200 bg-red-50 text-red-800",
+      badge: "bg-red-700 text-white",
+    };
+  }
   if (s === "REJECTED" || v === "REJECTED") {
     return {
       label: "Rejected",
-      detail: "Admin declined this request. You can submit a new one with clearer documents.",
+      detail: reason
+        ? `Admin declined this request. Reason: ${reason}`
+        : "Admin declined this request. You can submit a new one with clearer documents.",
       className: "border-red-200 bg-red-50 text-red-800",
       badge: "bg-red-700 text-white",
     };
@@ -59,16 +73,15 @@ function statusMeta(status: string, verificationStatus?: string | null) {
   if (s === "UNDER_REVIEW" || v === "IN_PROGRESS") {
     return {
       label: "Under review",
-      detail: "Admin is checking your documents, school contact, and details.",
+      detail: "An admin picked up your request and is checking the documents.",
       className: "border-wall/25 bg-sand-deep/50 text-ink",
       badge: "bg-wall text-sand",
     };
   }
-  // DRAFT, PENDING_VERIFICATION, etc.
   return {
     label: "Pending review",
     detail:
-      "Sent to admin. Your request stays private until documents are verified and approved.",
+      "Sent to admin. Your request stays private until an admin starts review and approves it.",
     className: "border-wall/20 bg-sand/70 text-ink",
     badge: "bg-wall text-sand",
   };
@@ -161,7 +174,11 @@ export function MyFeeRequests({ highlightSubmitted }: { highlightSubmitted?: boo
       ) : (
         <ul className="grid gap-3">
           {rows.map((row) => {
-            const meta = statusMeta(row.status, row.verification?.status);
+            const meta = statusMeta(
+              row.status,
+              row.verification?.status,
+              row.verification?.notes,
+            );
             const stage = row.verification?.currentStage
               ?.replaceAll("_", " ")
               .toLowerCase();

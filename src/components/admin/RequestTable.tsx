@@ -17,6 +17,25 @@ export type RequestRow = {
   verification?: { currentStage?: string; status?: string } | null;
 };
 
+function statusLabel(status: string) {
+  const s = status.toUpperCase();
+  if (s === "PENDING_VERIFICATION") return "Incoming";
+  if (s === "UNDER_REVIEW") return "In review";
+  if (s === "PUBLISHED" || s === "APPROVED") return "Live";
+  if (s === "REJECTED") return "Rejected";
+  if (s === "CANCELLED") return "Deleted";
+  return status.replaceAll("_", " ");
+}
+
+function statusClass(status: string) {
+  const s = status.toUpperCase();
+  if (s === "PENDING_VERIFICATION") return "bg-wall text-sand";
+  if (s === "UNDER_REVIEW") return "bg-amber-700 text-white";
+  if (s === "PUBLISHED" || s === "APPROVED") return "bg-moss text-sand";
+  if (s === "REJECTED" || s === "CANCELLED") return "bg-red-700 text-white";
+  return "bg-sand-deep text-ink";
+}
+
 export function RequestTable({
   rows,
   tab,
@@ -35,71 +54,57 @@ export function RequestTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
-      <table className="min-w-full text-left text-sm">
-        <thead className="border-b border-border bg-sand/40 text-xs uppercase tracking-wide text-moss">
-          <tr>
-            <th className="px-4 py-3 font-semibold">Campaign</th>
-            <th className="px-4 py-3 font-semibold">Type</th>
-            <th className="px-4 py-3 font-semibold">Status</th>
-            <th className="px-4 py-3 font-semibold">Raised</th>
-            <th className="px-4 py-3 font-semibold">Beneficiary</th>
-            <th className="px-4 py-3 font-semibold" />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const href = tab
-              ? `/admin/requests/${row.id}?tab=${tab}`
-              : `/admin/requests/${row.id}`;
-            return (
-              <tr
-                key={row.id}
-                className="border-b border-border/60 last:border-0 hover:bg-sand/30"
-              >
-                <td className="px-4 py-3">
-                  <p className="font-semibold text-ink">{row.title}</p>
-                  <p className="text-xs text-ink-muted">
-                    {row.creator?.name ?? "-"} ·{" "}
-                    {new Date(row.createdAt).toLocaleDateString()}
-                  </p>
-                </td>
-                <td className="px-4 py-3 text-ink-muted">{row.type}</td>
-                <td className="px-4 py-3">
-                  <span className="text-xs font-semibold uppercase text-moss">
-                    {row.status}
+    <ul className="grid gap-3">
+      {rows.map((row) => {
+        const href = tab
+          ? `/admin/requests/${row.id}?tab=${tab}`
+          : `/admin/requests/${row.id}`;
+        const pending = row.status === "PENDING_VERIFICATION";
+        const reviewing = row.status === "UNDER_REVIEW";
+        return (
+          <li
+            key={row.id}
+            className="rounded-2xl border border-border bg-surface p-4 shadow-sm"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${statusClass(row.status)}`}
+                  >
+                    {statusLabel(row.status)}
                   </span>
-                  {row.verification?.currentStage ? (
-                    <p className="text-[11px] text-ink-soft">
-                      {row.verification.currentStage}
-                    </p>
-                  ) : null}
-                </td>
-                <td className="px-4 py-3 text-ink-muted">
-                  Rs {row.raisedAmount.toLocaleString()} /{" "}
+                  <span className="text-xs text-ink-soft">
+                    {row.type.replaceAll("_", " ")}
+                  </span>
+                </div>
+                <p className="mt-2 font-display text-lg font-semibold text-ink">
+                  {row.title}
+                </p>
+                <p className="mt-0.5 text-sm text-ink-muted">
+                  {row.beneficiary?.fullName ?? "Beneficiary"}
+                  {row.school?.name ? ` · ${row.school.name}` : ""}
+                  {row.hospital?.name ? ` · ${row.hospital.name}` : ""}
+                </p>
+                <p className="mt-1 text-xs text-ink-soft">
+                  {row.creator?.name ?? "-"} ·{" "}
+                  {new Date(row.createdAt).toLocaleString()} · Goal Rs{" "}
                   {row.goalAmount.toLocaleString()}
-                </td>
-                <td className="px-4 py-3 text-ink-muted">
-                  {row.beneficiary?.fullName ?? "-"}
-                  {row.school?.name ? (
-                    <span className="block text-[11px]">{row.school.name}</span>
-                  ) : null}
-                  {row.hospital?.name ? (
-                    <span className="block text-[11px]">
-                      {row.hospital.name}
-                    </span>
-                  ) : null}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Link href={href} className="text-sm font-semibold text-wall">
-                    Open →
-                  </Link>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 sm:items-end">
+                <Link href={href} className="btn-primary !min-h-10 px-4 text-sm">
+                  {pending
+                    ? "Pick up & review"
+                    : reviewing
+                      ? "Continue review"
+                      : "Open"}
+                </Link>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

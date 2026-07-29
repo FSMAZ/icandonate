@@ -5,20 +5,17 @@ import { usePathname } from "next/navigation";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", exact: true },
-  { href: "/admin/pending", label: "Pending Requests" },
-  { href: "/admin/approved", label: "Approved Campaigns" },
-  { href: "/admin/medical", label: "Medical Campaigns" },
-  { href: "/admin/education", label: "Education Campaigns" },
-  { href: "/admin/books", label: "Book Listings" },
-  { href: "/admin/verification", label: "Verification Queue" },
-  { href: "/admin/payments", label: "Payment Queue" },
+  { href: "/admin/pending", label: "Assist queue" },
+  { href: "/admin/approved", label: "Live campaigns" },
+  { href: "/admin/education", label: "Education" },
+  { href: "/admin/medical", label: "Medical" },
+  { href: "/admin/books", label: "Book listings" },
+  { href: "/admin/payments", label: "Payments" },
   { href: "/admin/receipts", label: "Receipts" },
-  { href: "/admin/hospitals", label: "Hospitals" },
   { href: "/admin/schools", label: "Schools" },
-  { href: "/admin/donors", label: "Donors" },
-  { href: "/admin/beneficiaries", label: "Beneficiaries" },
+  { href: "/admin/hospitals", label: "Hospitals" },
   { href: "/admin/reports", label: "Reports" },
-  { href: "/admin/audit", label: "Audit Logs" },
+  { href: "/admin/audit", label: "Audit" },
 ] as const;
 
 function isActive(pathname: string, href: string, exact?: boolean) {
