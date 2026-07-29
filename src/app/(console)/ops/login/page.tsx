@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { BrandLogo } from "@/components/BrandLogo";
+import { PasswordInput } from "@/components/PasswordInput";
 
 const schema = z.object({
   email: z.string().email("Valid email required"),
@@ -77,10 +78,8 @@ function OpsLoginForm() {
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">Password</span>
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="current-password"
-              className="input"
               {...register("password")}
             />
             {errors.password ? (

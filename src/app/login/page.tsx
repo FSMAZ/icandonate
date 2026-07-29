@@ -12,6 +12,7 @@ import {
   AuthDivider,
   GoogleSignInButton,
 } from "@/components/GoogleSignInButton";
+import { PasswordInput } from "@/components/PasswordInput";
 
 const loginSchema = z.object({
   email: z.string().email("Valid email required"),
@@ -161,10 +162,8 @@ function LoginForm() {
 
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="label-text">Password</span>
-          <input
+          <PasswordInput
             {...register("password")}
-            type="password"
-            className="input"
             placeholder="Your password"
             autoComplete="current-password"
           />

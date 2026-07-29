@@ -11,6 +11,7 @@ import {
   AuthDivider,
   GoogleSignInButton,
 } from "@/components/GoogleSignInButton";
+import { PasswordInput } from "@/components/PasswordInput";
 
 const signupSchema = z
   .object({
@@ -129,20 +130,16 @@ function SignupForm() {
         </Field>
 
         <Field label="Password" error={errors.password?.message}>
-          <input
+          <PasswordInput
             {...register("password")}
-            type="password"
-            className="input"
             placeholder="Min 8 characters"
             autoComplete="new-password"
           />
         </Field>
 
         <Field label="Confirm password" error={errors.confirmPassword?.message}>
-          <input
+          <PasswordInput
             {...register("confirmPassword")}
-            type="password"
-            className="input"
             placeholder="Repeat password"
             autoComplete="new-password"
           />
