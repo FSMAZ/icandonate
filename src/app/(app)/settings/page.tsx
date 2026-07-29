@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,6 +40,7 @@ const profileSchema = z.object({
 type ProfileForm = z.infer<typeof profileSchema>;
 
 export default function SettingsPage() {
+  const { update } = useSession();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -116,6 +117,7 @@ export default function SettingsPage() {
       return;
     }
     setMessage("Settings updated. Your area will be used across the app.");
+    await update();
   }
 
   async function deleteAccount() {

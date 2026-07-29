@@ -266,7 +266,8 @@ export default function BooksPage() {
       return;
     }
 
-    router.push("/listings");
+    router.push(`/listings/${json.listing.id}`);
+    router.refresh();
   }
 
   if (status === "loading") {
@@ -436,10 +437,14 @@ export default function BooksPage() {
                 className="input min-h-[100px] resize-y"
                 placeholder={
                   listingType === "sell"
-                    ? "Example: English Cambridge coursebook + workbook 2024, Maths PTB textbook, Urdu reader"
-                    : "Example: Need Class 7 Science complete set, preferably latest edition"
+                    ? "Anything you mention - write it like this: English Cambridge coursebook + workbook 2024, Maths PTB textbook, Urdu reader"
+                    : "Anything you need - write it like this: Need Class 7 Science complete set, preferably latest edition"
                 }
               />
+              <span className="text-xs text-ink-muted">
+                Anything you mention, write it in this style so neighbours know
+                exactly what you have or need.
+              </span>
               {errors.booksDetail && (
                 <span className="error-text">{errors.booksDetail.message}</span>
               )}

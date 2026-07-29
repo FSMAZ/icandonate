@@ -8,6 +8,7 @@ import {
   SCHOOL_GRADES,
   type InstitutionTypeValue,
 } from "@/lib/config";
+import { SearchableSelect } from "@/components/SearchableSelect";
 
 export type InstitutionOption = {
   id: string;
@@ -403,25 +404,20 @@ export function InstitutionCascade({
       {!isUniversity && (
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="label-text">Town</span>
-          <select
-            className="input"
+          <SearchableSelect
             value={value.town}
             disabled={disabled || (!value.institutionType && mode === "form")}
-            onChange={(e) => setTown(e.target.value)}
-          >
-            <option value="">
-              {!value.institutionType && mode === "form"
+            onChange={setTown}
+            placeholder="Search town…"
+            emptyLabel={
+              !value.institutionType && mode === "form"
                 ? "Select type first"
                 : anyLabel
                   ? "All towns"
-                  : "Select town"}
-            </option>
-            {towns.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+                  : "Select town"
+            }
+            options={towns.map((t) => ({ value: t, label: t }))}
+          />
         </label>
       )}
 
@@ -429,25 +425,20 @@ export function InstitutionCascade({
       {isCollege && Boolean(value.town) ? (
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="label-text">Campus area</span>
-          <select
-            className="input"
+          <SearchableSelect
             value={value.areaId}
             disabled={disabled || areasLoading}
-            onChange={(e) => setAreaId(e.target.value)}
-          >
-            <option value="">
-              {areasLoading
+            onChange={setAreaId}
+            placeholder="Search campus…"
+            emptyLabel={
+              areasLoading
                 ? "Loading campuses…"
                 : anyLabel
                   ? `All campuses in ${value.town}`
-                  : "All campuses (optional)"}
-            </option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+                  : "All campuses (optional)"
+            }
+            options={areas.map((a) => ({ value: a.id, label: a.name }))}
+          />
           <span className="text-xs text-ink-muted">
             Shows only campuses with colleges (e.g. Landhi) - not school blocks
             like Landhi No. 6.
@@ -458,29 +449,24 @@ export function InstitutionCascade({
       {!isCollege && !isUniversity ? (
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="label-text">Area</span>
-          <select
-            className="input"
+          <SearchableSelect
             value={value.areaId}
             disabled={
               disabled || areasLoading || (!value.town && mode === "form")
             }
-            onChange={(e) => setAreaId(e.target.value)}
-          >
-            <option value="">
-              {areasLoading
+            onChange={setAreaId}
+            placeholder="Search area…"
+            emptyLabel={
+              areasLoading
                 ? "Loading areas…"
                 : !value.town && mode === "form"
                   ? "Select town first"
                   : anyLabel
                     ? "All areas"
-                    : "Select area"}
-            </option>
-            {areas.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+                    : "Select area"
+            }
+            options={areas.map((a) => ({ value: a.id, label: a.name }))}
+          />
           {errors?.areaId && (
             <span className="error-text">{errors.areaId}</span>
           )}
@@ -493,40 +479,40 @@ export function InstitutionCascade({
             <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
               {isCollege
                 ? "Select a town to see colleges (Landhi, Korangi, …)."
-                : "Select an area to see institutions."}
+                : isUniversity
+                  ? "Pick a university from the list (search by name)."
+                  : "Select an area to see institutions."}
             </p>
           ) : (
             <>
               <label className="flex flex-col gap-1.5 text-sm">
                 <span className="label-text">{typeLabel}</span>
-                <select
-                  className="input"
+                <SearchableSelect
                   value={value.schoolId}
                   disabled={disabled || loading}
-                  onChange={(e) => {
-                    const id = e.target.value;
+                  placeholder={`Search ${typeLabel.toLowerCase()}…`}
+                  emptyLabel={
+                    loading
+                      ? `Loading ${typeLabelPlural}…`
+                      : anyLabel
+                        ? `All ${typeLabelPlural}`
+                        : `Select ${typeLabel.toLowerCase()}`
+                  }
+                  options={institutions.map((s) => ({
+                    value: s.id,
+                    label:
+                      isCollege && s.area?.name
+                        ? `${s.name} - ${s.area.name}`
+                        : s.name,
+                  }))}
+                  onChange={(id) => {
                     const picked = institutions.find((s) => s.id === id);
                     patch({
                       schoolId: id,
                       ...(picked?.areaId ? { areaId: picked.areaId } : {}),
                     });
                   }}
-                >
-                  <option value="">
-                    {loading
-                      ? `Loading ${typeLabelPlural}…`
-                      : anyLabel
-                        ? `All ${typeLabelPlural}`
-                        : `Select ${typeLabel.toLowerCase()}`}
-                  </option>
-                  {institutions.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {isCollege && s.area?.name
-                        ? `${s.name} - ${s.area.name}`
-                        : s.name}
-                    </option>
-                  ))}
-                </select>
+                />
                 {(errors?.schoolId || loadError) && (
                   <span className="error-text">
                     {errors?.schoolId || loadError}

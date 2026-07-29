@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { SCHOOL_BOARDS } from "@/lib/config";
+import { SearchableSelect } from "@/components/SearchableSelect";
 
 type Area = {
   id: string;
@@ -60,37 +61,17 @@ export function AreaSelect({
   return (
     <label className="flex flex-col gap-1.5 text-sm">
       <span className="label-text">Area</span>
-      <select
-        className="input"
+      <SearchableSelect
         value={value}
         disabled={disabled || loading}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">
-          {loading ? "Loading areas…" : "Select area"}
-        </option>
-        {(() => {
-          const byTown = new Map<string, Area[]>();
-          for (const a of areas) {
-            let town = (a.town || a.district || "Other").trim() || "Other";
-            if (town.toLowerCase() === "karachi") {
-              town = a.district?.trim() || "Other";
-            }
-            const list = byTown.get(town) ?? [];
-            list.push(a);
-            byTown.set(town, list);
-          }
-          return Array.from(byTown.entries()).map(([town, list]) => (
-            <optgroup key={town} label={town}>
-              {list.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </optgroup>
-          ));
-        })()}
-      </select>
+        onChange={onChange}
+        placeholder="Search area…"
+        emptyLabel={loading ? "Loading areas…" : "Select area"}
+        options={areas.map((a) => ({
+          value: a.id,
+          label: `${a.name}${a.town ? ` · ${a.town}` : a.district ? ` · ${a.district}` : ""}`,
+        }))}
+      />
       {(error || loadError) && (
         <span className="error-text">{error || loadError}</span>
       )}

@@ -195,7 +195,7 @@ export const authOptions: NextAuthOptions = {
 
       return true;
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, trigger }) {
       // Only hits DB on sign-in (when `user` is present), not every request.
       // Credentials: id is already our cuid - still need phone for needsPhone.
       // Google: map Google profile email → Prisma User.id.
@@ -233,6 +233,19 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.name = user.name;
         token.email = user.email;
+      }
+
+      // After complete-profile / settings save, refresh needsPhone flag.
+      if (trigger === "update" && token.email) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: String(token.email).toLowerCase().trim() },
+          select: { phone: true, name: true, image: true },
+        });
+        if (dbUser) {
+          token.needsPhone = !dbUser.phone?.trim();
+          token.name = dbUser.name;
+          if (dbUser.image) token.picture = dbUser.image;
+        }
       }
 
       return token;

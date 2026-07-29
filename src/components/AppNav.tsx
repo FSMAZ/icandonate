@@ -20,6 +20,7 @@ const primaryLinks = [
 ];
 
 const moreLinks = [
+  { href: "/settings", label: "Profile" },
   { href: "/books", label: "List books" },
   { href: "/assist/fee", label: "Fee assistance" },
   { href: "/request-school", label: "Request to add" },
