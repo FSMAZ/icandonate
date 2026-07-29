@@ -395,16 +395,17 @@ model Message {
 }
 
 model SchoolRequest {
-  id             String   @id @default(cuid())
-  userId         String?
-  user           User?    @relation(fields: [userId], references: [id])
-  schoolName     String
-  address        String
-  mapLocation    String   @default("")
-  board          String
-  classesOffered String
-  status         String   @default("pending")
-  createdAt      DateTime @default(now())
+  id               String   @id @default(cuid())
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id])
+  schoolName       String
+  address          String
+  mapLocation      String   @default("")
+  institutionType  String   @default("school") // school | college | university | institute
+  board            String   @default("")
+  classesOffered   String
+  status           String   @default("pending")
+  createdAt        DateTime @default(now())
 
   @@index([status, createdAt])
   @@index([userId])

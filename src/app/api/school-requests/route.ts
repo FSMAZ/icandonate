@@ -2,21 +2,23 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
-import { SCHOOL_BOARDS } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const boardValues = SCHOOL_BOARDS as unknown as [string, ...string[]];
+const INSTITUTION_TYPES = [
+  "school",
+  "college",
+  "university",
+  "institute",
+] as const;
 
 const schema = z.object({
-  schoolName: z.string().min(3, "School name is required"),
+  institutionType: z.enum(INSTITUTION_TYPES),
+  schoolName: z.string().min(3, "Name is required"),
   address: z.string().min(5, "Address is required"),
   mapLocation: z.string().max(500).optional().nullable(),
-  board: z.enum(boardValues),
-  classesOffered: z.string().min(2, "List the classes offered"),
-  contactEmail: z.string().email().optional().nullable(),
-  contactName: z.string().max(120).optional().nullable(),
+  classesOffered: z.string().min(2, "Please add the details for this type"),
 });
 
 export async function POST(request: Request) {
@@ -24,7 +26,7 @@ export async function POST(request: Request) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json(
-        { error: "Please log in to request a school" },
+        { error: "Please log in to submit a request" },
         { status: 401 },
       );
     }
@@ -35,7 +37,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -43,13 +45,20 @@ export async function POST(request: Request) {
     const requestRow = await prisma.schoolRequest.create({
       data: {
         userId: session.user.id,
+        institutionType: data.institutionType,
         schoolName: data.schoolName.trim(),
         address: data.address.trim(),
         mapLocation: (data.mapLocation ?? "").trim(),
-        board: data.board,
+        board: "",
         classesOffered: data.classesOffered.trim(),
       },
-      select: { id: true, schoolName: true, status: true, createdAt: true },
+      select: {
+        id: true,
+        schoolName: true,
+        institutionType: true,
+        status: true,
+        createdAt: true,
+      },
     });
 
     return NextResponse.json({ request: requestRow }, { status: 201 });
@@ -57,7 +66,7 @@ export async function POST(request: Request) {
     console.error("School request error:", error);
     return NextResponse.json(
       { error: "Something went wrong" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

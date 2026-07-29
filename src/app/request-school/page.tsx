@@ -1,22 +1,60 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
-import { SCHOOL_BOARDS } from "@/lib/config";
+
+const INSTITUTION_TYPES = [
+  {
+    value: "school",
+    label: "School",
+    nameLabel: "Complete school name",
+    namePlaceholder: "e.g. APSACS - Example Campus",
+    detailLabel: "Classes offered",
+    detailPlaceholder: "e.g. Playgroup to Class 10, O Levels",
+    tip: "Use the official name (as on fee challans) and a clear area address.",
+  },
+  {
+    value: "college",
+    label: "College",
+    nameLabel: "Complete college name",
+    namePlaceholder: "e.g. Government Degree College - Example",
+    detailLabel: "Programs / departments",
+    detailPlaceholder: "e.g. Intermediate, BCom, BA",
+    tip: "Share the official campus name and main programs offered.",
+  },
+  {
+    value: "university",
+    label: "University",
+    nameLabel: "Complete university name",
+    namePlaceholder: "e.g. Example University - Main Campus",
+    detailLabel: "Faculties / programs",
+    detailPlaceholder: "e.g. Engineering, Business, Medicine",
+    tip: "Include campus name if the university has more than one site.",
+  },
+  {
+    value: "institute",
+    label: "Institute",
+    nameLabel: "Complete institute name",
+    namePlaceholder: "e.g. Example Technical Institute",
+    detailLabel: "Courses / programs",
+    detailPlaceholder: "e.g. Diploma courses, short certifications",
+    tip: "Use the registered institute name and main courses taught.",
+  },
+] as const;
+
+type InstitutionType = (typeof INSTITUTION_TYPES)[number]["value"];
 
 const schema = z.object({
-  schoolName: z.string().min(3, "Enter the complete school name"),
+  institutionType: z.enum(["school", "college", "university", "institute"]),
+  schoolName: z.string().min(3, "Enter the complete name"),
   address: z.string().min(5, "Enter the full address"),
   mapLocation: z.string().max(500).optional(),
-  board: z.string().min(1, "Select education board"),
-  classesOffered: z
-    .string()
-    .min(2, "List classes offered (e.g. Nursery-Class 10)"),
+  classesOffered: z.string().min(2, "Add the details for this type"),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -29,11 +67,26 @@ export default function RequestSchoolPage() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { board: "", mapLocation: "" },
+    defaultValues: {
+      institutionType: "school",
+      mapLocation: "",
+      schoolName: "",
+      address: "",
+      classesOffered: "",
+    },
   });
+
+  const institutionType = watch("institutionType") as InstitutionType;
+  const meta = useMemo(
+    () =>
+      INSTITUTION_TYPES.find((t) => t.value === institutionType) ??
+      INSTITUTION_TYPES[0],
+    [institutionType],
+  );
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -93,17 +146,18 @@ export default function RequestSchoolPage() {
       <div className="mt-6">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
         <h1 className="font-display text-display-lg font-semibold text-wall">
-          Request to add a school
+          Request to add
         </h1>
         <p className="mt-3 text-base leading-relaxed text-ink-muted">
-          Cannot find your school in the list? Send the details below. Our team
-          reviews every request before it appears in listings and assist forms.
+          Cannot find your school, college, university, or institute? Choose the
+          type and send details. Our team reviews every request before it
+          appears in listings and assist forms.
         </p>
         <ol className="mt-5 grid gap-2 text-sm text-ink-muted sm:grid-cols-3">
           {[
-            "Share full school name, address, board, and classes",
+            "Pick the type and share full official details",
             "We check for duplicates and verify the location",
-            "Once approved, it appears in the school dropdown",
+            "Once approved, it appears in the dropdown",
           ].map((step, i) => (
             <li
               key={step}
@@ -113,10 +167,7 @@ export default function RequestSchoolPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-sm text-ink-soft">
-          Tip: use the official name (as on fee challans) and a clear area
-          address so other parents can find it quickly.
-        </p>
+        <p className="mt-4 text-sm text-ink-soft">{meta.tip}</p>
       </div>
 
       {done ? (
@@ -125,8 +176,8 @@ export default function RequestSchoolPage() {
             Request received
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            Thanks. We will review your school and add it if it fits our local
-            school list.
+            Thanks. We will review your request and add it if it fits our local
+            list.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <button
@@ -150,12 +201,41 @@ export default function RequestSchoolPage() {
           onSubmit={handleSubmit(onSubmit)}
           className="panel mt-8 flex flex-col gap-4 fade-up"
         >
+          <fieldset>
+            <legend className="label-text mb-2">What are you adding?</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {INSTITUTION_TYPES.map((type) => (
+                <label
+                  key={type.value}
+                  className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                    institutionType === type.value
+                      ? "border-wall bg-wall/10 text-wall"
+                      : "border-border bg-surface text-ink hover:border-wall/40"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    value={type.value}
+                    className="sr-only"
+                    {...register("institutionType")}
+                  />
+                  {type.label}
+                </label>
+              ))}
+            </div>
+            {errors.institutionType ? (
+              <span className="error-text mt-1.5 block">
+                {errors.institutionType.message}
+              </span>
+            ) : null}
+          </fieldset>
+
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Complete school name</span>
+            <span className="label-text">{meta.nameLabel}</span>
             <input
               {...register("schoolName")}
               className="input"
-              placeholder="e.g. APSACS - Example Campus"
+              placeholder={meta.namePlaceholder}
             />
             {errors.schoolName && (
               <span className="error-text">{errors.schoolName.message}</span>
@@ -184,26 +264,11 @@ export default function RequestSchoolPage() {
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Education board</span>
-            <select {...register("board")} className="input">
-              <option value="">Select board</option>
-              {SCHOOL_BOARDS.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
-            {errors.board && (
-              <span className="error-text">{errors.board.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Classes offered</span>
+            <span className="label-text">{meta.detailLabel}</span>
             <textarea
               {...register("classesOffered")}
               className="input min-h-[72px]"
-              placeholder="e.g. Playgroup to Class 10, O Levels"
+              placeholder={meta.detailPlaceholder}
             />
             {errors.classesOffered && (
               <span className="error-text">

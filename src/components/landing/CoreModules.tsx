@@ -6,7 +6,7 @@ const modules = [
     id: "books",
     eyebrow: "Core module 01",
     title: "Books",
-    lead: "School-local marketplace",
+    lead: "Give Books A Second Life",
     body: "Buy, sell, or donate used books near your campus. Contact stays intentional; chat stays in-app.",
     points: [
       "Browse by school and class",

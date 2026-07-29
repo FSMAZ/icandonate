@@ -23,7 +23,7 @@ const loggedInLinks = [
   { href: "/listings", label: "Listings" },
   { href: "/messages", label: "Messages" },
   { href: "/volunteer", label: "Volunteer" },
-  { href: "/request-school", label: "Request a school" },
+  { href: "/request-school", label: "Request to add" },
   { href: "/feedback", label: "Feedback" },
   { href: "/future-plans", label: "Future Plans" },
 ];

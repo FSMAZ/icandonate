@@ -22,7 +22,7 @@ const primaryLinks = [
 const moreLinks = [
   { href: "/books", label: "List books" },
   { href: "/assist/fee", label: "Fee assistance" },
-  { href: "/request-school", label: "Request a school" },
+  { href: "/request-school", label: "Request to add" },
   { href: "/verification", label: "How it works" },
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/settings", label: "Settings" },
