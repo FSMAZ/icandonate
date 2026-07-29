@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type MyRequest = {
   id: string;
@@ -18,17 +18,21 @@ type MyRequest = {
   } | null;
 };
 
-function statusMeta(status: string, verificationStatus?: string | null, notes?: string | null) {
+function statusMeta(
+  status: string,
+  verificationStatus?: string | null,
+  notes?: string | null,
+) {
   const s = status.toUpperCase();
   const v = (verificationStatus || "").toUpperCase();
   const reason = notes?.trim() || "";
 
   if (s === "CANCELLED") {
     return {
-      label: "Deleted by admin",
+      label: "Deleted",
       detail: reason
-        ? `Closed by admin. Reason: ${reason}`
-        : "This request was closed by admin.",
+        ? `Closed. Reason: ${reason}`
+        : "This request was closed and removed from public listings.",
       className: "border-red-200 bg-red-50 text-red-800",
       badge: "bg-red-700 text-white",
     };
@@ -46,7 +50,8 @@ function statusMeta(status: string, verificationStatus?: string | null, notes?: 
   if (s === "NEEDS_MORE_INFORMATION" || v === "NEEDS_MORE_INFORMATION") {
     return {
       label: "More information needed",
-      detail: "Admin asked for updates. Check notifications or resubmit documents.",
+      detail:
+        "Admin asked for updates. Check notifications or resubmit documents.",
       className: "border-amber-200 bg-amber-50 text-amber-900",
       badge: "bg-amber-700 text-white",
     };
@@ -57,15 +62,15 @@ function statusMeta(status: string, verificationStatus?: string | null, notes?: 
       detail:
         s === "FUNDED"
           ? "Goal reached. Disbursement to the school is in progress."
-          : "Approved by admin and visible for public donations.",
+          : "Approved by admin and visible for public donations. Mark done when the need is fulfilled.",
       className: "border-moss/30 bg-moss/10 text-ink",
       badge: "bg-moss text-sand",
     };
   }
   if (s === "COMPLETED") {
     return {
-      label: "Completed",
-      detail: "School paid and receipt verified. This request is closed.",
+      label: "Done",
+      detail: "Marked complete. Removed from open public listings.",
       className: "border-border bg-sand/60 text-ink",
       badge: "bg-wall text-sand",
     };
@@ -87,36 +92,76 @@ function statusMeta(status: string, verificationStatus?: string | null, notes?: 
   };
 }
 
-export function MyFeeRequests({ highlightSubmitted }: { highlightSubmitted?: boolean }) {
+export function MyFeeRequests({
+  highlightSubmitted,
+}: {
+  highlightSubmitted?: boolean;
+}) {
   const [rows, setRows] = useState<MyRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/assist/cases?type=EDUCATION_FEES", {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (!res.ok) setError(json.error || "Could not load your requests");
+      else setRows((json.cases ?? json.campaigns ?? []) as MyRequest[]);
+    } catch {
+      setError("Could not load your requests");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await fetch("/api/assist/cases?type=EDUCATION_FEES", {
-          cache: "no-store",
-        });
-        const json = await res.json();
-        if (!cancelled) {
-          if (!res.ok) setError(json.error || "Could not load your requests");
-          else setRows((json.cases ?? json.campaigns ?? []) as MyRequest[]);
-        }
-      } catch {
-        if (!cancelled) setError("Could not load your requests");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
     void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  }, [load]);
+
+  async function runAction(
+    id: string,
+    action: "complete" | "delete",
+  ) {
+    setActionError("");
+    if (action === "delete") {
+      const ok = window.confirm(
+        "Delete this request? It will leave public listings and cannot be undone.",
+      );
+      if (!ok) return;
+    } else {
+      const ok = window.confirm(
+        "Mark this need as done? The campaign will close and leave open listings.",
+      );
+      if (!ok) return;
+    }
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/assist/cases/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          reason:
+            action === "delete"
+              ? "Withdrawn by the person who created this request."
+              : undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Action failed");
+      await load();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : "Action failed");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   if (loading) {
     return (
@@ -159,13 +204,23 @@ export function MyFeeRequests({ highlightSubmitted }: { highlightSubmitted?: boo
             Your requests
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Status updates as admin reviews and approves.
+            After approval you can mark done or delete. Done / deleted requests
+            leave open listings automatically.
           </p>
         </div>
-        <Link href="/assist/fee/new" className="text-sm font-semibold text-wall underline">
+        <Link
+          href="/assist/fee/new"
+          className="text-sm font-semibold text-wall underline"
+        >
           New request
         </Link>
       </div>
+
+      {actionError ? (
+        <p className="mb-3 error-text" role="alert">
+          {actionError}
+        </p>
+      ) : null}
 
       {rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-ink-muted">
@@ -179,13 +234,21 @@ export function MyFeeRequests({ highlightSubmitted }: { highlightSubmitted?: boo
               row.verification?.status,
               row.verification?.notes,
             );
-            const stage = row.verification?.currentStage
-              ?.replaceAll("_", " ")
-              .toLowerCase();
             const isLive =
-              row.status === "PUBLISHED" ||
-              row.status === "FUNDED" ||
-              row.status === "COMPLETED";
+              row.status === "PUBLISHED" || row.status === "FUNDED";
+            const canManage =
+              isLive ||
+              row.status === "PENDING_VERIFICATION" ||
+              row.status === "UNDER_REVIEW" ||
+              row.status === "APPROVED";
+            const canComplete = isLive;
+            const canDelete =
+              canManage &&
+              row.status !== "COMPLETED" &&
+              row.status !== "CANCELLED" &&
+              row.status !== "REJECTED" &&
+              Number(row.raisedAmount || 0) === 0;
+
             return (
               <li
                 key={row.id}
@@ -215,11 +278,42 @@ export function MyFeeRequests({ highlightSubmitted }: { highlightSubmitted?: boo
                 <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   {meta.detail}
                 </p>
-                {stage ? (
-                  <p className="mt-1 text-xs capitalize text-ink-soft">
-                    Verification stage: {stage}
-                  </p>
-                ) : null}
+
+                {(canComplete || canDelete) && (
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    {canComplete ? (
+                      <button
+                        type="button"
+                        disabled={busyId === row.id}
+                        onClick={() => void runAction(row.id, "complete")}
+                        className="rounded-xl border border-moss/40 bg-moss/15 px-3 py-3 text-left transition hover:bg-moss/25"
+                      >
+                        <p className="text-sm font-semibold text-ink">
+                          Mark as done
+                        </p>
+                        <p className="mt-0.5 text-xs text-ink-muted">
+                          Need fulfilled. Removes from open listings.
+                        </p>
+                      </button>
+                    ) : null}
+                    {canDelete ? (
+                      <button
+                        type="button"
+                        disabled={busyId === row.id}
+                        onClick={() => void runAction(row.id, "delete")}
+                        className="rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-left transition hover:bg-red-100"
+                      >
+                        <p className="text-sm font-semibold text-red-900">
+                          Delete request
+                        </p>
+                        <p className="mt-0.5 text-xs text-red-800/80">
+                          Withdraw and remove from listings.
+                        </p>
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+
                 <div className="mt-3 flex flex-wrap gap-2">
                   {isLive && row.slug ? (
                     <Link

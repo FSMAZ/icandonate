@@ -343,19 +343,20 @@ function MessagesInner() {
   const listing = threadMeta?.listing;
 
   return (
-    <main className="mx-auto flex h-full max-w-7xl flex-col overflow-hidden px-3 py-3 sm:px-4 sm:py-4">
-      <div className="mb-2 shrink-0 px-1 sm:mb-3">
-        <h1 className="font-display text-xl font-semibold text-wall sm:text-2xl">
+    <main className="mx-auto flex w-full max-w-7xl flex-col px-3 py-4 sm:px-4 sm:py-6">
+      <div className="mb-4 shrink-0 px-1">
+        <h1 className="font-display text-2xl font-semibold text-wall sm:text-3xl">
           Messages
         </h1>
-        <p className="mt-0.5 hidden text-sm text-ink-muted sm:block">
-          Inbox, chat, and contact details — no page scroll needed.
+        <p className="mt-1 text-sm text-ink-muted">
+          Clear conversations for listings. Search, chat, and contact details in
+          one place.
         </p>
       </div>
 
-      <div className="grid min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-sand/30 shadow-[0_22px_50px_-32px_rgba(101,67,33,0.55)] lg:grid-cols-[18rem_minmax(0,1fr)_16rem]">
+      <div className="grid min-h-[72vh] flex-1 overflow-hidden rounded-2xl border border-border bg-sand/30 shadow-[0_22px_50px_-32px_rgba(101,67,33,0.55)] lg:min-h-[75vh] lg:grid-cols-[20rem_minmax(0,1fr)_17rem]">
         {/* Inbox */}
-        <aside className="flex max-h-[32%] min-h-0 flex-col border-b border-border bg-surface lg:max-h-none lg:border-b-0 lg:border-r">
+        <aside className="flex max-h-52 min-h-0 flex-col border-b border-border bg-surface lg:max-h-none lg:border-b-0 lg:border-r">
           <div className="shrink-0 border-b border-border px-4 py-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="font-display text-base font-semibold text-ink">

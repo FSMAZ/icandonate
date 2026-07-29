@@ -46,25 +46,15 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.png?v=4", type: "image/png", sizes: "32x32" },
+      { url: "/favicon.png?v=5", type: "image/png", sizes: "32x32" },
       {
-        url: "/images/favicon-512.png?v=4",
+        url: "/images/favicon-512.png?v=5",
         type: "image/png",
         sizes: "512x512",
       },
-      {
-        url: "/favicon-light-theme.png?v=4",
-        type: "image/png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/favicon-dark-theme.png?v=4",
-        type: "image/png",
-        media: "(prefers-color-scheme: dark)",
-      },
     ],
-    shortcut: "/favicon.png?v=4",
-    apple: [{ url: "/favicon.png?v=4", type: "image/png" }],
+    shortcut: "/favicon.png?v=5",
+    apple: [{ url: "/images/favicon-512.png?v=5", type: "image/png" }],
   },
   openGraph: {
     type: "website",

@@ -83,8 +83,26 @@ export default function RequestSchoolPage() {
           Request to add a school
         </h1>
         <p className="mt-3 text-base leading-relaxed text-ink-muted">
-          Tell us the school details. We review requests before adding them to
-          the list.
+          Cannot find your school in the list? Send the details below. Our team
+          reviews every request before it appears in listings and assist forms.
+        </p>
+        <ol className="mt-5 grid gap-2 text-sm text-ink-muted sm:grid-cols-3">
+          {[
+            "Share full school name, address, board, and classes",
+            "We check for duplicates and verify the location",
+            "Once approved, it appears in the school dropdown",
+          ].map((step, i) => (
+            <li
+              key={step}
+              className="rounded-xl border border-border bg-surface px-3 py-2.5"
+            >
+              <span className="font-semibold text-moss">{i + 1}.</span> {step}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-sm text-ink-soft">
+          Tip: use the official name (as on fee challans) and a clear area
+          address so other parents can find it quickly.
         </p>
       </div>
 

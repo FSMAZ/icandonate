@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { CampaignDonate } from "@/components/campaign/CampaignDonate";
 import { CampaignShare } from "@/components/campaign/CampaignShare";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 import { EmptyState } from "@/components/ui/StatePanel";
 import { campaignTypeLabel } from "@/modules/campaign/campaign-seo";
 import { getPlugin } from "@/modules/shared/registry";
@@ -24,6 +25,8 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
   const presentation = plugin?.presentation;
   const open =
     campaign.status === "PUBLISHED" || campaign.status === "FUNDED";
+  const closed =
+    campaign.status === "COMPLETED" || campaign.status === "CANCELLED";
   const heroImage = campaign.gallery.find((m) => m.kind === "IMAGE");
   const story =
     presentation?.resolveStory({
@@ -51,8 +54,8 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
   const neverPaysTo = presentation?.neverPaysTo || "beneficiary";
 
   return (
-    <div className="min-h-screen bg-sand text-ink">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-surface/90 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col bg-sand text-ink">
+      <header className="sticky top-0 z-20 border-b border-border bg-surface shadow-[0_1px_0_0_rgba(101,67,33,0.1)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" aria-label="icandonate home">
             <BrandLogo size="sm" />
@@ -61,9 +64,9 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
             <ThemeToggle compact />
             <Link
               href={browseHref}
-              className="text-sm font-semibold text-wall"
+              className="rounded-xl px-3 py-2 text-sm font-semibold text-wall transition hover:bg-sand"
             >
-              Browse
+              Browse assist
             </Link>
             {open ? (
               <a href="#donate" className="btn-primary hidden text-sm sm:inline-flex">
@@ -74,17 +77,12 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
         </div>
       </header>
 
-      {/* Hero - full-bleed brand composition */}
-      <section className="relative overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(135deg, color-mix(in srgb, var(--moss) 40%, #14100c) 0%, color-mix(in srgb, var(--wall) 60%, #0f0a08) 55%, #1c120c 100%)",
-          }}
-        />
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="absolute inset-0 bg-gradient-to-br from-wall via-[#5c3d28] to-moss" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(243,235,224,0.18),transparent_55%)]" />
         {heroImage ? (
-          <div className="absolute inset-0 opacity-35">
+          <div className="absolute inset-0 opacity-25">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={heroImage.url}
@@ -93,27 +91,25 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
             />
           </div>
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/75">
-            icandonate Â· {campaignTypeLabel(campaign.type)}
+        <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/70">
+            Verified · {campaignTypeLabel(campaign.type)}
           </p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight text-sand sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 max-w-3xl font-display text-3xl font-semibold leading-tight tracking-tight text-sand sm:text-5xl">
             {campaign.title}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-sand/85 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-sand/85 sm:text-lg">
             {campaign.summary}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <CampaignShare slug={campaign.slug} title={campaign.title} />
             {open ? (
-              <a href="#donate" className="btn-secondary bg-sand/95">
+              <a href="#donate" className="btn-secondary !bg-sand !text-wall">
                 Donate now
               </a>
             ) : null}
             {campaign.verified ? (
-              <span className="inline-flex items-center gap-2 rounded-full bg-moss/90 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-sand">
-                <span className="h-1.5 w-1.5 rounded-full bg-sand" />
+              <span className="inline-flex items-center gap-2 rounded-lg bg-moss px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-sand">
                 Verified
               </span>
             ) : null}
@@ -123,9 +119,19 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
 
       <main
         id="main-content"
-        className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.9fr)] lg:gap-12 lg:py-14"
+        className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.9fr)] lg:gap-12 lg:py-14"
       >
         <div className="space-y-12">
+          {closed ? (
+            <div className="rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-ink-muted">
+              This campaign is{" "}
+              <strong className="text-ink">
+                {campaign.status === "COMPLETED" ? "completed" : "closed"}
+              </strong>{" "}
+              and is no longer open for new donations.
+            </div>
+          ) : null}
+
           {/* Story */}
           <section id="story" className="motion-fade-up">
             <h2 className="font-display text-2xl font-semibold sm:text-3xl">
@@ -169,7 +175,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
                 <p className="mt-1 text-sm text-ink-muted">
                   Beneficiary: <strong>{beneficiary}</strong>
                   {campaign.area
-                    ? ` Â· ${campaign.area.name}, ${campaign.area.town}`
+                    ? ` · ${campaign.area.name}, ${campaign.area.town}`
                     : ""}
                 </p>
                 {campaign.verificationTimeline.length > 0 ? (
@@ -528,14 +534,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
         </aside>
       </main>
 
-      <footer className="border-t border-border py-8 text-center text-xs text-ink-soft">
-        <p>
-          Verified assistance on{" "}
-          <Link href="/" className="font-semibold text-wall">
-            icandonate
-          </Link>
-        </p>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }
