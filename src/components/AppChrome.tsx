@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppNav } from "@/components/AppNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
