@@ -403,7 +403,7 @@ export default async function LandingPage() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
               Clear answers on listings, fee help, Received vs Given, and
-              privacy — so you can decide in minutes.
+              privacy - so you can decide in minutes.
             </p>
           </Reveal>
           <Reveal delay={80}>
@@ -436,7 +436,7 @@ export default async function LandingPage() {
                   Share books. Give verified help.
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-sm text-white sm:text-base">
-                  One account for Books and Assist — whether you need support or
+                  One account for Books and Assist - whether you need support or
                   want to give it.
                 </p>
                 <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

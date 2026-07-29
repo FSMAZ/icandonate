@@ -87,7 +87,7 @@ export default function AdminPaymentLogsPage() {
                 {p.amount.toLocaleString()} · {p.status}
                 <span className="text-ink-muted">
                   {" "}
-                  - {p.donation.campaign.title}
+ - {p.donation.campaign.title}
                 </span>
               </li>
             ))

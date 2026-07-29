@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -123,7 +123,7 @@ export function CountrySelect({
           </span>
         )}
         <span className="text-[10px] leading-none text-ink-soft" aria-hidden>
-          ▾
+          â-¾
         </span>
       </button>
 
@@ -144,7 +144,7 @@ export function CountrySelect({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search country…"
+              placeholder="Search countryâ€¦"
               className="input !min-h-10 !rounded-lg !py-2 text-sm"
             />
           </div>

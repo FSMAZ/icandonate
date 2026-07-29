@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import Image from "next/image";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CampaignDonate } from "@/components/campaign/CampaignDonate";
@@ -96,7 +96,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
         <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/75">
-            icandonate · {campaignTypeLabel(campaign.type)}
+            icandonate Â· {campaignTypeLabel(campaign.type)}
           </p>
           <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.08] tracking-tight text-sand sm:text-5xl lg:text-6xl">
             {campaign.title}
@@ -169,7 +169,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
                 <p className="mt-1 text-sm text-ink-muted">
                   Beneficiary: <strong>{beneficiary}</strong>
                   {campaign.area
-                    ? ` · ${campaign.area.name}, ${campaign.area.town}`
+                    ? ` Â· ${campaign.area.name}, ${campaign.area.town}`
                     : ""}
                 </p>
                 {campaign.verificationTimeline.length > 0 ? (
@@ -208,7 +208,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
                 <EmptyState
                   title="Documents stay private until published"
                   description="Supporting files are reviewed during verification. Public links appear here when the campaign shares them."
-                  icon="▤"
+                  icon="â-¤"
                 />
               </div>
             ) : (

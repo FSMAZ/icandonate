@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 
 type Action = {
   label: string;
@@ -40,7 +40,7 @@ export function EmptyState({
   title,
   description,
   actions,
-  icon = "◇",
+  icon = "â-‡",
 }: {
   title: string;
   description?: string;
@@ -106,7 +106,7 @@ export function SuccessState({
       aria-live="polite"
     >
       <p className="state-panel-icon" aria-hidden>
-        ✓
+        âœ“
       </p>
       <h3 className="state-panel-title">{title}</h3>
       {description ? (

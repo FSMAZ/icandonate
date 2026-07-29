@@ -211,7 +211,7 @@ export function DashboardClient({
   const condition = listing ? conditionLabel(listing.condition) : null;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {needsPhone && (
         <div className="mb-4 rounded-2xl border border-moss/40 bg-sand-deep px-4 py-3 text-sm text-ink fade-up">
           Complete your profile: add a phone number in{" "}
@@ -222,41 +222,71 @@ export function DashboardClient({
         </div>
       )}
 
-      <div className="fade-up overflow-hidden rounded-[1.75rem] border border-border bg-gradient-to-br from-wall via-brown to-[#3d2814] p-6 text-sand shadow-[0_28px_50px_-28px_rgba(101,67,33,0.65)] sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/65">
-          Dashboard
-        </p>
-        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-sand sm:text-3xl">
-          Welcome, {firstName}
-        </h1>
-        <p className="mt-2 max-w-xl text-sm text-sand/80">
-          Your posts live here. The public listings page only shows other
-          people&apos;s books.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+      <div className="fade-up overflow-hidden rounded-[1.75rem] border border-border bg-wall p-6 text-sand shadow-[0_28px_50px_-28px_var(--shadow-color)] sm:p-8 dark:text-[#1f1813]">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sand/65 dark:text-[#1f1813]/65">
+              Your home base
+            </p>
+            <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+              Welcome, {firstName}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-sand/80 dark:text-[#1f1813]/80">
+              Two modules in one account: Books for school-local sharing, and
+              Assist for verified help you receive or give.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/books"
+              className="inline-flex min-h-11 items-center rounded-xl bg-sand px-5 text-sm font-semibold text-wall transition hover:bg-white dark:bg-[#1f1813] dark:text-[#f3ebe0] dark:hover:bg-black"
+            >
+              New listing
+            </Link>
+            <Link
+              href="/assist"
+              className="inline-flex min-h-11 items-center rounded-xl border border-sand/35 px-5 text-sm font-semibold text-sand transition hover:bg-sand/10 dark:border-[#1f1813]/35 dark:text-[#1f1813]"
+            >
+              Open Assist
+            </Link>
+            <Link
+              href="/messages"
+              className="inline-flex min-h-11 items-center rounded-xl border border-sand/35 px-5 text-sm font-medium text-sand transition hover:bg-sand/10 dark:border-[#1f1813]/35 dark:text-[#1f1813]"
+            >
+              Messages
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <Link
             href="/books"
-            className="inline-flex min-h-11 items-center rounded-xl bg-sand px-5 text-sm font-semibold text-wall transition hover:bg-white"
+            className="rounded-2xl border border-sand/20 bg-sand/10 p-4 transition hover:bg-sand/15 dark:border-[#1f1813]/20 dark:bg-[#1f1813]/10"
           >
-            New listing
-          </Link>
-          <Link
-            href="/listings"
-            className="inline-flex min-h-11 items-center rounded-xl border border-sand/30 px-5 text-sm font-medium text-sand transition hover:bg-sand/10"
-          >
-            Browse others
-          </Link>
-          <Link
-            href="/messages"
-            className="inline-flex min-h-11 items-center rounded-xl border border-sand/30 px-5 text-sm font-medium text-sand transition hover:bg-sand/10"
-          >
-            Open messages
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sand/70 dark:text-[#1f1813]/70">
+              Module · Books
+            </p>
+            <p className="mt-1 font-display text-lg font-semibold">
+              List or browse books
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-sand/75 dark:text-[#1f1813]/75">
+              {totals.active} active · {totals.sold + totals.donated} sold /
+              donated
+            </p>
           </Link>
           <Link
             href="/assist"
-            className="inline-flex min-h-11 items-center rounded-xl border border-sand/30 px-5 text-sm font-medium text-sand transition hover:bg-sand/10"
+            className="rounded-2xl border border-sand/20 bg-sand/10 p-4 transition hover:bg-sand/15 dark:border-[#1f1813]/20 dark:bg-[#1f1813]/10"
           >
-            Assist
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sand/70 dark:text-[#1f1813]/70">
+              Module · Assist
+            </p>
+            <p className="mt-1 font-display text-lg font-semibold">
+              Received & Given
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-sand/75 dark:text-[#1f1813]/75">
+              {assist.received} received · {assist.given} given
+            </p>
           </Link>
         </div>
       </div>
@@ -273,26 +303,28 @@ export function DashboardClient({
           <section className="mt-8 grid gap-3 sm:grid-cols-3 fade-up-delay">
             <div className="stat-tile">
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                Active
+                Active books
               </p>
               <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
                 {totals.active}
               </p>
+              <p className="mt-1 text-xs text-ink-muted">Open listings</p>
             </div>
             <div className="stat-tile">
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                Sold / donated
+                Closed books
               </p>
               <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
                 {totals.sold + totals.donated}
               </p>
+              <p className="mt-1 text-xs text-ink-muted">Sold or donated</p>
             </div>
             <Link
               href="/assist"
-              className="stat-tile block transition hover:border-wall/40 hover:bg-sand/40"
+              className="stat-tile block transition hover:border-wall/40 hover:bg-sand-deep/40"
             >
               <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-                Assist
+                Assist total
               </p>
               <p className="mt-2 font-display text-2xl font-semibold text-wall sm:text-3xl">
                 {assist.total}
@@ -300,16 +332,43 @@ export function DashboardClient({
               <div className="mt-2 space-y-0.5 text-xs text-ink-muted">
                 <p>
                   Received:{" "}
-                  <strong className="text-ink">{assist.received}</strong>{" "}
-                  request
-                  {assist.received === 1 ? "" : "s"}
+                  <strong className="text-ink">{assist.received}</strong>
                 </p>
                 <p>
-                  Given:{" "}
-                  <strong className="text-ink">{assist.given}</strong> donation
-                  {assist.given === 1 ? "" : "s"}
+                  Given: <strong className="text-ink">{assist.given}</strong>
                 </p>
               </div>
+            </Link>
+          </section>
+
+          <section className="mt-8 grid gap-3 sm:grid-cols-2 fade-up-delay">
+            <Link
+              href="/listings"
+              className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-wall/40"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                Quick action
+              </p>
+              <p className="mt-1 font-display text-lg font-semibold text-ink">
+                Browse other books
+              </p>
+              <p className="mt-1 text-sm text-ink-muted">
+                See what neighbours listed near your school.
+              </p>
+            </Link>
+            <Link
+              href="/assist/fee/new"
+              className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-wall/40"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wide text-moss">
+                Quick action
+              </p>
+              <p className="mt-1 font-display text-lg font-semibold text-ink">
+                Start fee assist request
+              </p>
+              <p className="mt-1 text-sm text-ink-muted">
+                Open a verified Received case for school fees.
+              </p>
             </Link>
           </section>
 
@@ -329,15 +388,15 @@ export function DashboardClient({
             </div>
             {listings.length === 0 ? (
               <div className="panel">
-                <p className="muted">
-                  No listings yet.{" "}
-                  <Link
-                    href="/books"
-                    className="font-semibold text-wall underline"
-                  >
-                    Create one
-                  </Link>
+                <p className="font-display text-lg font-semibold text-ink">
+                  No listings yet
                 </p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Create your first book post - donate free or set a fair price.
+                </p>
+                <Link href="/books" className="btn-primary mt-4 inline-flex">
+                  Create listing
+                </Link>
               </div>
             ) : listing ? (
               <div className="relative mx-auto flex max-w-3xl items-stretch gap-2 sm:gap-3">
@@ -544,7 +603,8 @@ export function DashboardClient({
                   Assist
                 </h2>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Two sides of help: requests you opened, and donations you gave.
+                  Two sides of help: Received (your requests) and Given (your
+                  donations).
                 </p>
               </div>
               <Link href="/assist" className="text-sm font-semibold text-wall">
@@ -554,7 +614,7 @@ export function DashboardClient({
             <div className="mb-4 grid gap-3 sm:grid-cols-2">
               <Link
                 href="/assist/fee"
-                className="rounded-2xl border border-border bg-surface p-4 transition hover:border-wall/40"
+                className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-wall/40"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-moss">
                   Received
@@ -568,7 +628,7 @@ export function DashboardClient({
               </Link>
               <Link
                 href="/assist/fee"
-                className="rounded-2xl border border-border bg-surface p-4 transition hover:border-wall/40"
+                className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-wall/40"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-moss">
                   Given
@@ -582,7 +642,7 @@ export function DashboardClient({
               </Link>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <article className="rounded-2xl border border-border bg-surface p-5">
+              <article className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-display text-lg font-semibold text-ink">
                     Education fee assistance
@@ -604,12 +664,12 @@ export function DashboardClient({
                   </Link>
                 </div>
               </article>
-              <article className="rounded-2xl border border-border/80 bg-surface/70 p-5 opacity-75">
+              <article className="rounded-2xl border border-border bg-sand-deep/40 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-display text-lg font-semibold text-ink">
                     Medical assistance
                   </h3>
-                  <span className="rounded-md bg-sand-deep px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
+                  <span className="rounded-md bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-muted">
                     Coming soon
                   </span>
                 </div>

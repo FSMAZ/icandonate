@@ -41,7 +41,7 @@ const ASSIST_SAMPLES: PortalAssist[] = [
     id: "assist-1",
     kind: "fee",
     title: "Term fee support",
-    summary: "Verified school fees for Class 8 — paid to the institution.",
+    summary: "Verified school fees for Class 8 - paid to the institution.",
     schoolOrPlace: "APSACS Malir Cantt",
     progressLabel: "Rs 18,000 of 45,000",
     status: "Verified",
@@ -50,7 +50,7 @@ const ASSIST_SAMPLES: PortalAssist[] = [
     id: "assist-2",
     kind: "fee",
     title: "Exam fee gap",
-    summary: "Board exam dues — documents checked before fundraising.",
+    summary: "Board exam dues - documents checked before fundraising.",
     schoolOrPlace: "FG Public School",
     progressLabel: "Rs 6,500 of 12,000",
     status: "Open",
@@ -59,7 +59,7 @@ const ASSIST_SAMPLES: PortalAssist[] = [
     id: "assist-3",
     kind: "fee",
     title: "Admission support",
-    summary: "New session admission fee — school receives the funds.",
+    summary: "New session admission fee - school receives the funds.",
     schoolOrPlace: "Beaconhouse",
     progressLabel: "Rs 22,000 of 60,000",
     status: "Verified",
@@ -77,7 +77,7 @@ const ASSIST_SAMPLES: PortalAssist[] = [
     id: "assist-5",
     kind: "medical",
     title: "Treatment pathway",
-    summary: "Hospital / pharmacy support — opening soon on the platform.",
+    summary: "Hospital / pharmacy support - opening soon on the platform.",
     schoolOrPlace: "Medical assist",
     progressLabel: "Coming soon",
     status: "Soon",
@@ -86,7 +86,7 @@ const ASSIST_SAMPLES: PortalAssist[] = [
     id: "assist-6",
     kind: "fee",
     title: "Sibling fee help",
-    summary: "Two students, one verified case — disbursement to school only.",
+    summary: "Two students, one verified case - disbursement to school only.",
     schoolOrPlace: "Fazaia School",
     progressLabel: "Rs 31,000 of 80,000",
     status: "Verified",
@@ -104,7 +104,7 @@ const ASSIST_SAMPLES: PortalAssist[] = [
     id: "assist-8",
     kind: "fee",
     title: "Mid-year dues",
-    summary: "Verified mid-term fees — transparent progress for donors.",
+    summary: "Verified mid-term fees - transparent progress for donors.",
     schoolOrPlace: "Army Public",
     progressLabel: "Rs 5,000 of 20,000",
     status: "Verified",
@@ -174,7 +174,7 @@ function padColumn<T extends { id: string }>(
 function ListingCard({ listing }: { listing: PortalListing }) {
   const detail = listing.booksDetail.split("\n")[0]?.trim() || "Books";
   return (
-    <article className="listings-portal-card group shrink-0 rounded-2xl border border-border/70 bg-gradient-to-br from-surface via-surface to-sand/40 px-3.5 py-3 shadow-[0_12px_28px_-18px_rgba(101,67,33,0.55)] transition duration-300 hover:border-moss/50 hover:shadow-[0_18px_36px_-18px_rgba(101,67,33,0.55)]">
+    <article className="listings-portal-card group shrink-0 rounded-2xl border border-border/70 bg-gradient-to-br from-surface via-surface to-sand-deep/50 px-3.5 py-3 shadow-[0_12px_28px_-18px_var(--shadow-color)] transition duration-300 hover:border-moss/50 hover:shadow-[0_18px_36px_-18px_var(--shadow-color)]">
       <div className="flex items-center justify-between gap-2">
         <span
           className={
@@ -207,16 +207,16 @@ function ListingCard({ listing }: { listing: PortalListing }) {
 
 function AssistCard({ item }: { item: PortalAssist }) {
   return (
-    <article className="listings-portal-card group shrink-0 rounded-2xl border border-border/70 bg-gradient-to-br from-wall via-[#5a3c22] to-[#3d2918] px-3.5 py-3 text-sand shadow-[0_14px_30px_-18px_rgba(40,24,12,0.75)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-18px_rgba(40,24,12,0.8)]">
+    <article className="listings-portal-card group shrink-0 rounded-2xl border border-border bg-wall px-3.5 py-3 text-sand shadow-[0_14px_30px_-18px_var(--shadow-color)] transition duration-300 hover:-translate-y-0.5 dark:text-[#1f1813]">
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-sand/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sand">
+        <span className="rounded-full bg-sand/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sand dark:bg-[#1f1813]/15 dark:text-[#1f1813]">
           {item.kind === "fee" ? "Fee assist" : "Medical"}
         </span>
         <span
           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
             item.status === "Soon"
-              ? "bg-sand/10 text-sand/70"
-              : "bg-moss/90 text-sand"
+              ? "bg-sand/10 text-sand/70 dark:bg-[#1f1813]/10 dark:text-[#1f1813]/70"
+              : "bg-moss/90 text-sand dark:text-[#1f1813]"
           }`}
         >
           {item.status}
@@ -225,14 +225,14 @@ function AssistCard({ item }: { item: PortalAssist }) {
       <p className="mt-2 line-clamp-1 font-display text-sm font-semibold tracking-tight">
         {item.title}
       </p>
-      <p className="mt-1 line-clamp-2 text-xs leading-snug text-sand/75">
+      <p className="mt-1 line-clamp-2 text-xs leading-snug text-sand/75 dark:text-[#1f1813]/75">
         {item.summary}
       </p>
-      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-sand/15 pt-2">
-        <p className="line-clamp-1 text-[10px] font-medium text-sand/65">
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-sand/15 pt-2 dark:border-[#1f1813]/15">
+        <p className="line-clamp-1 text-[10px] font-medium text-sand/65 dark:text-[#1f1813]/65">
           {item.schoolOrPlace}
         </p>
-        <p className="shrink-0 text-[10px] font-semibold text-sand/85">
+        <p className="shrink-0 text-[10px] font-semibold text-sand/85 dark:text-[#1f1813]/85">
           {item.progressLabel}
         </p>
       </div>
@@ -441,7 +441,7 @@ export function ListingsPortal({
                 Community help in motion
               </h2>
               <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-                A live peek at school book posts and verified fee assistance —
+                A live peek at school book posts and verified fee assistance - 
                 side by side. Sign up to contact, donate, or start your own
                 request.
               </p>

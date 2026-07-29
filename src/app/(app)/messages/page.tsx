@@ -349,7 +349,7 @@ function MessagesInner() {
           Messages
         </h1>
         <p className="mt-0.5 text-sm text-ink-muted">
-          Premium inbox for listing conversations — search, chat, and contact
+          Premium inbox for listing conversations - search, chat, and contact
           details in one place.
         </p>
       </div>
@@ -516,15 +516,15 @@ function MessagesInner() {
               <div
                 ref={scrollRef}
                 onScroll={onChatScroll}
-                className="flex-1 space-y-1 overflow-y-auto bg-[linear-gradient(180deg,#f7f1e8_0%,#fffdf9_45%,#f3ebe0_100%)] px-3 py-4 sm:px-5 dark:bg-sand-deep/25"
+                className="flex-1 space-y-1 overflow-y-auto bg-sand-deep/30 px-3 py-4 sm:px-5"
               >
                 {messages.length === 0 && (
-                  <div className="mx-auto mt-12 max-w-xs rounded-2xl border border-dashed border-border bg-white/90 px-4 py-6 text-center shadow-sm">
+                  <div className="mx-auto mt-12 max-w-xs rounded-2xl border border-dashed border-border bg-surface px-4 py-6 text-center shadow-sm">
                     <p className="text-sm font-semibold text-ink">
                       Start the conversation
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                      Ask about condition, price, and pickup — keep it clear and
+                      Ask about condition, price, and pickup - keep it clear and
                       local.
                     </p>
                   </div>
@@ -539,7 +539,7 @@ function MessagesInner() {
                     <div key={msg.id}>
                       {showDay && (
                         <div className="my-4 flex justify-center">
-                          <span className="rounded-full border border-border bg-white px-3 py-1 text-[11px] font-semibold text-ink-muted shadow-sm">
+                          <span className="rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-semibold text-ink-muted shadow-sm">
                             {dayLabel(msg.createdAt)}
                           </span>
                         </div>
@@ -550,14 +550,20 @@ function MessagesInner() {
                         <div
                           className={`max-w-[min(85%,28rem)] px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
                             mine
-                              ? "rounded-2xl rounded-br-md bg-wall text-sand"
-                              : "rounded-2xl rounded-bl-md bg-[#2c241c] text-sand"
+                              ? "rounded-2xl rounded-br-md bg-wall text-sand dark:text-[#1f1813]"
+                              : "rounded-2xl rounded-bl-md border border-border bg-surface text-ink"
                           } ${msg.pending ? "opacity-70" : ""}`}
                         >
                           <p className="whitespace-pre-wrap break-words">
                             {msg.content}
                           </p>
-                          <p className="mt-1.5 text-right text-[10px] text-sand/65">
+                          <p
+                            className={`mt-1.5 text-right text-[10px] ${
+                              mine
+                                ? "text-sand/65 dark:text-[#1f1813]/65"
+                                : "text-ink-soft"
+                            }`}
+                          >
                             {msg.pending
                               ? "Sending…"
                               : formatClock(msg.createdAt)}
@@ -581,7 +587,7 @@ function MessagesInner() {
 
               <form
                 onSubmit={sendMessage}
-                className="border-t border-border bg-white p-3 sm:p-4"
+                className="border-t border-border bg-surface p-3 sm:p-4"
               >
                 <div className="flex items-end gap-2 rounded-2xl border border-border bg-sand/30 p-2 focus-within:border-wall/50">
                   <textarea
@@ -667,7 +673,7 @@ function MessagesInner() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
+              <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
                   Listing context
                 </p>
@@ -720,7 +726,7 @@ function MessagesInner() {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
+              <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
                   Tips
                 </p>

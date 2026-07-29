@@ -23,7 +23,7 @@ const modules = [
     id: "assist",
     eyebrow: "Core module 02",
     title: "Assist",
-    lead: "Verified help — two sides",
+    lead: "Verified help - two sides",
     body: "Fee assistance is open now. Medical is coming. Every Assist journey is either what you received or what you gave.",
     points: [],
     primaryHref: "/assist",
@@ -35,7 +35,7 @@ const modules = [
       {
         label: "Received",
         title: "I need verified help",
-        text: "Submit a fee case for review. After verification, the community can support — funds go to the school.",
+        text: "Submit a fee case for review. After verification, the community can support - funds go to the school.",
         href: "/assist/fee/new",
         cta: "Request help",
       },
@@ -63,7 +63,7 @@ export function CoreModules() {
           </h2>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
             icandonate is built around Books and Assist. Inside Assist, every
-            person is either receiving verified help or giving it — both stay
+            person is either receiving verified help or giving it - both stay
             visible on your dashboard.
           </p>
         </Reveal>
@@ -72,16 +72,18 @@ export function CoreModules() {
           {modules.map((mod, i) => (
             <Reveal key={mod.id} delay={i * 90}>
               <article
-                className={`flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border shadow-[0_24px_48px_-32px_rgba(101,67,33,0.5)] ${
+                className={`flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border shadow-[0_24px_48px_-32px_var(--shadow-color)] ${
                   mod.tone === "wall"
-                    ? "bg-wall text-sand"
-                    : "bg-gradient-to-br from-surface via-surface to-sand/60 text-ink"
+                    ? "bg-wall text-sand dark:text-[#1f1813]"
+                    : "bg-gradient-to-br from-surface via-surface to-sand-deep/50 text-ink"
                 }`}
               >
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
                   <p
                     className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
-                      mod.tone === "wall" ? "text-sand/65" : "text-moss"
+                      mod.tone === "wall"
+                        ? "text-sand/65 dark:text-[#1f1813]/65"
+                        : "text-moss"
                     }`}
                   >
                     {mod.eyebrow}
@@ -91,14 +93,18 @@ export function CoreModules() {
                   </h3>
                   <p
                     className={`mt-1 text-sm font-semibold ${
-                      mod.tone === "wall" ? "text-sand/80" : "text-brown"
+                      mod.tone === "wall"
+                        ? "text-sand/80 dark:text-[#1f1813]/80"
+                        : "text-brown"
                     }`}
                   >
                     {mod.lead}
                   </p>
                   <p
                     className={`mt-3 text-sm leading-relaxed ${
-                      mod.tone === "wall" ? "text-sand/80" : "text-ink-muted"
+                      mod.tone === "wall"
+                        ? "text-sand/80 dark:text-[#1f1813]/80"
+                        : "text-ink-muted"
                     }`}
                   >
                     {mod.body}
@@ -123,20 +129,20 @@ export function CoreModules() {
                       {mod.sides.map((side) => (
                         <div
                           key={side.label}
-                          className="rounded-2xl border border-sand/20 bg-sand/10 p-4"
+                          className="rounded-2xl border border-sand/20 bg-sand/10 p-4 dark:border-[#1f1813]/20 dark:bg-[#1f1813]/10"
                         >
-                          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sand/70">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sand/70 dark:text-[#1f1813]/70">
                             {side.label}
                           </p>
-                          <p className="mt-1.5 font-display text-base font-semibold text-sand">
+                          <p className="mt-1.5 font-display text-base font-semibold text-sand dark:text-[#1f1813]">
                             {side.title}
                           </p>
-                          <p className="mt-1.5 text-xs leading-relaxed text-sand/75">
+                          <p className="mt-1.5 text-xs leading-relaxed text-sand/75 dark:text-[#1f1813]/75">
                             {side.text}
                           </p>
                           <Link
                             href={side.href}
-                            className="mt-3 inline-flex text-xs font-semibold text-sand underline decoration-sand/40 underline-offset-2 hover:decoration-sand"
+                            className="mt-3 inline-flex text-xs font-semibold text-sand underline decoration-sand/40 underline-offset-2 hover:decoration-sand dark:text-[#1f1813] dark:decoration-[#1f1813]/40"
                           >
                             {side.cta} →
                           </Link>
@@ -150,8 +156,8 @@ export function CoreModules() {
                       href={mod.primaryHref}
                       className={`inline-flex min-h-11 items-center rounded-xl px-5 text-sm font-semibold transition hover:-translate-y-0.5 ${
                         mod.tone === "wall"
-                          ? "bg-sand text-wall hover:bg-white"
-                          : "bg-wall text-sand hover:bg-brown"
+                          ? "bg-sand text-wall hover:bg-white dark:bg-[#1f1813] dark:text-[#f3ebe0]"
+                          : "bg-wall text-sand hover:bg-brown dark:text-[#1f1813]"
                       }`}
                     >
                       {mod.primaryLabel}
@@ -160,8 +166,8 @@ export function CoreModules() {
                       href={mod.secondaryHref}
                       className={`inline-flex min-h-11 items-center rounded-xl border px-5 text-sm font-semibold transition ${
                         mod.tone === "wall"
-                          ? "border-sand/35 text-sand hover:bg-sand/10"
-                          : "border-border text-wall hover:border-wall hover:bg-sand"
+                          ? "border-sand/35 text-sand hover:bg-sand/10 dark:border-[#1f1813]/35 dark:text-[#1f1813]"
+                          : "border-border text-wall hover:border-wall hover:bg-sand-deep"
                       }`}
                     >
                       {mod.secondaryLabel}

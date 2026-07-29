@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: "Where does Assist money go?",
-    a: "For fee assistance, donations are meant for the school — not cash handed to the student. Cases are verified before fundraising opens.",
+    a: "For fee assistance, donations are meant for the school - not cash handed to the student. Cases are verified before fundraising opens.",
   },
   {
     q: "Is icandonate only for books?",

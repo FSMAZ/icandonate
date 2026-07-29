@@ -75,8 +75,9 @@ function SignupForm() {
 
   return (
     <AuthShell
-      title="Join a Community That Cares"
-      subtitle="Connect with verified people, support meaningful causes, and make a real impact through trusted giving"
+      mode="signup"
+      title="Create your account"
+      subtitle="Join for school-local books and verified Assist. Sign up with Google or email, then verify once and you are in."
     >
       <GoogleSignInButton
         label="Sign up with Google"
@@ -156,6 +157,19 @@ function SignupForm() {
         <button type="submit" disabled={isSubmitting} className="btn-primary">
           {isSubmitting ? "Creating account…" : "Create account"}
         </button>
+
+        <ol className="mt-1 space-y-1.5 rounded-xl border border-border bg-sand-deep/50 px-3 py-3 text-xs text-ink-muted">
+          <li>
+            <span className="font-semibold text-ink">1.</span> Create account
+          </li>
+          <li>
+            <span className="font-semibold text-ink">2.</span> Verify email link
+          </li>
+          <li>
+            <span className="font-semibold text-ink">3.</span> Login and start
+            Books or Assist
+          </li>
+        </ol>
 
         <p className="text-center text-sm text-ink-muted">
           Already have an account?{" "}
