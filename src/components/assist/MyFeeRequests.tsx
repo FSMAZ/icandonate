@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type MyRequest = {
   id: string;
@@ -30,66 +30,177 @@ function statusMeta(
   if (s === "CANCELLED") {
     return {
       label: "Deleted",
-      detail: reason
-        ? `Closed. Reason: ${reason}`
-        : "This request was closed and removed from public listings.",
-      className: "border-red-200 bg-red-50 text-red-800",
-      badge: "bg-red-700 text-white",
+      detail: reason ? `Closed · ${reason}` : "Removed from listings.",
+      tone: "danger" as const,
     };
   }
   if (s === "REJECTED" || v === "REJECTED") {
     return {
       label: "Rejected",
       detail: reason
-        ? `Admin declined this request. Reason: ${reason}`
-        : "Admin declined this request. You can submit a new one with clearer documents.",
-      className: "border-red-200 bg-red-50 text-red-800",
-      badge: "bg-red-700 text-white",
+        ? reason
+        : "Declined by admin. You can submit a new request.",
+      tone: "danger" as const,
     };
   }
   if (s === "NEEDS_MORE_INFORMATION" || v === "NEEDS_MORE_INFORMATION") {
     return {
-      label: "More information needed",
-      detail:
-        "Admin asked for updates. Check notifications or resubmit documents.",
-      className: "border-amber-200 bg-amber-50 text-amber-900",
-      badge: "bg-amber-700 text-white",
+      label: "Needs update",
+      detail: "Admin asked for more information.",
+      tone: "warn" as const,
     };
   }
   if (s === "PUBLISHED" || s === "APPROVED" || s === "FUNDED") {
     return {
-      label: s === "FUNDED" ? "Funded" : "Approved & live",
+      label: s === "FUNDED" ? "Funded" : "Live",
       detail:
         s === "FUNDED"
-          ? "Goal reached. Disbursement to the school is in progress."
-          : "Approved by admin and visible for public donations. Mark done when the need is fulfilled.",
-      className: "border-moss/30 bg-moss/10 text-ink",
-      badge: "bg-moss text-sand",
+          ? "Goal reached · school disbursement in progress."
+          : "Visible for public donations.",
+      tone: "live" as const,
     };
   }
   if (s === "COMPLETED") {
     return {
       label: "Done",
-      detail: "Marked complete. Removed from open public listings.",
-      className: "border-border bg-sand/60 text-ink",
-      badge: "bg-wall text-sand",
+      detail: "Closed and removed from open listings.",
+      tone: "neutral" as const,
     };
   }
   if (s === "UNDER_REVIEW" || v === "IN_PROGRESS") {
     return {
-      label: "Under review",
-      detail: "An admin picked up your request and is checking the documents.",
-      className: "border-wall/25 bg-sand-deep/50 text-ink",
-      badge: "bg-wall text-sand",
+      label: "In review",
+      detail: "An admin is checking your documents.",
+      tone: "review" as const,
     };
   }
   return {
-    label: "Pending review",
-    detail:
-      "Sent to admin. Your request stays private until an admin starts review and approves it.",
-    className: "border-wall/20 bg-sand/70 text-ink",
-    badge: "bg-wall text-sand",
+    label: "Pending",
+    detail: "Waiting for admin review. Not public yet.",
+    tone: "pending" as const,
   };
+}
+
+const toneClass: Record<
+  ReturnType<typeof statusMeta>["tone"],
+  { card: string; badge: string }
+> = {
+  danger: {
+    card: "border-red-200/80 bg-red-50/60",
+    badge: "bg-red-700 text-white",
+  },
+  warn: {
+    card: "border-amber-200/80 bg-amber-50/50",
+    badge: "bg-amber-700 text-white",
+  },
+  live: {
+    card: "border-moss/25 bg-moss/10",
+    badge: "bg-moss text-sand",
+  },
+  review: {
+    card: "border-wall/20 bg-sand-deep/40",
+    badge: "bg-wall text-sand",
+  },
+  pending: {
+    card: "border-border bg-surface",
+    badge: "bg-wall text-sand",
+  },
+  neutral: {
+    card: "border-border bg-sand/50",
+    badge: "bg-wall text-sand",
+  },
+};
+
+function RequestMenu({
+  open,
+  onToggle,
+  onClose,
+  canComplete,
+  canDelete,
+  busy,
+  onComplete,
+  onDelete,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  canComplete: boolean;
+  canDelete: boolean;
+  busy: boolean;
+  onComplete: () => void;
+  onDelete: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDoc(e: MouseEvent) {
+      if (!ref.current?.contains(e.target as Node)) onClose();
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  if (!canComplete && !canDelete) return null;
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        aria-label="Request actions"
+        aria-expanded={open}
+        disabled={busy}
+        onClick={onToggle}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink-muted transition hover:border-wall hover:text-ink"
+      >
+        <span className="text-lg leading-none" aria-hidden>
+          ···
+        </span>
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+0.35rem)] z-20 min-w-[11rem] overflow-hidden rounded-xl border border-border bg-surface py-1 shadow-[0_16px_36px_-18px_rgba(101,67,33,0.55)]"
+        >
+          {canComplete ? (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={busy}
+              onClick={() => {
+                onClose();
+                onComplete();
+              }}
+              className="block w-full px-3.5 py-2.5 text-left text-sm font-medium text-ink hover:bg-sand"
+            >
+              Mark as done
+            </button>
+          ) : null}
+          {canDelete ? (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={busy}
+              onClick={() => {
+                onClose();
+                onDelete();
+              }}
+              className="block w-full px-3.5 py-2.5 text-left text-sm font-medium text-red-800 hover:bg-red-50"
+            >
+              Delete
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export function MyFeeRequests({
@@ -102,6 +213,7 @@ export function MyFeeRequests({
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
+  const [menuId, setMenuId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -124,10 +236,7 @@ export function MyFeeRequests({
     void load();
   }, [load]);
 
-  async function runAction(
-    id: string,
-    action: "complete" | "delete",
-  ) {
+  async function runAction(id: string, action: "complete" | "delete") {
     setActionError("");
     if (action === "delete") {
       const ok = window.confirm(
@@ -136,7 +245,7 @@ export function MyFeeRequests({
       if (!ok) return;
     } else {
       const ok = window.confirm(
-        "Mark this need as done? The campaign will close and leave open listings.",
+        "Mark this need as done? It will close and leave open listings.",
       );
       if (!ok) return;
     }
@@ -165,7 +274,7 @@ export function MyFeeRequests({
 
   if (loading) {
     return (
-      <section className="mb-8 rounded-2xl border border-border bg-surface p-5">
+      <section className="mb-8 rounded-[1.5rem] border border-border bg-surface p-5">
         <p className="text-sm text-ink-muted">Loading your requests…</p>
       </section>
     );
@@ -173,7 +282,7 @@ export function MyFeeRequests({
 
   if (error) {
     return (
-      <section className="mb-8 rounded-2xl border border-border bg-surface p-5">
+      <section className="mb-8 rounded-[1.5rem] border border-border bg-surface p-5">
         <p className="error-text">{error}</p>
       </section>
     );
@@ -182,36 +291,31 @@ export function MyFeeRequests({
   if (rows.length === 0 && !highlightSubmitted) return null;
 
   return (
-    <section className="mb-8">
+    <section className="mb-10">
       {highlightSubmitted ? (
         <div
-          className="mb-4 rounded-2xl border border-moss/30 bg-moss/10 px-5 py-4 text-center motion-scale-in"
+          className="mb-4 rounded-[1.5rem] border border-moss/30 bg-moss/10 px-5 py-4 text-center motion-scale-in"
           role="status"
         >
           <p className="font-display text-lg font-semibold text-ink">
-            Your request was sent to admin
+            Request sent to admin
           </p>
           <p className="mt-1 text-sm text-ink-muted">
-            It will appear in the public list only after approval. Track status
-            below.
+            It stays private until approval. Track status below.
           </p>
         </div>
       ) : null}
 
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="font-display text-xl font-semibold text-ink">
             Your requests
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            After approval you can mark done or delete. Done / deleted requests
-            leave open listings automatically.
+            Manage from the ··· menu when you need to.
           </p>
         </div>
-        <Link
-          href="/assist/fee/new"
-          className="text-sm font-semibold text-wall underline"
-        >
+        <Link href="/assist/fee/new" className="btn-secondary !min-h-9 px-3 text-xs">
           New request
         </Link>
       </div>
@@ -223,7 +327,7 @@ export function MyFeeRequests({
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-ink-muted">
+        <p className="rounded-2xl border border-dashed border-border px-4 py-8 text-center text-sm text-ink-muted">
           No requests yet.
         </p>
       ) : (
@@ -234,6 +338,7 @@ export function MyFeeRequests({
               row.verification?.status,
               row.verification?.notes,
             );
+            const tones = toneClass[meta.tone];
             const isLive =
               row.status === "PUBLISHED" || row.status === "FUNDED";
             const canManage =
@@ -252,80 +357,64 @@ export function MyFeeRequests({
             return (
               <li
                 key={row.id}
-                className={`rounded-2xl border px-4 py-4 ${meta.className}`}
+                className={`rounded-[1.35rem] border px-4 py-4 sm:px-5 ${tones.card}`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-base font-semibold text-ink">
-                      {row.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      Submitted{" "}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-base font-semibold text-ink sm:text-lg">
+                        {row.title}
+                      </p>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${tones.badge}`}
+                      >
+                        {meta.label}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-ink-muted sm:text-sm">
                       {new Date(row.createdAt).toLocaleString(undefined, {
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}
-                      {" · "}
+                      <span className="mx-1.5 text-border">·</span>
                       Goal Rs {Number(row.goalAmount || 0).toLocaleString()}
+                      {Number(row.raisedAmount || 0) > 0 ? (
+                        <>
+                          <span className="mx-1.5 text-border">·</span>
+                          Raised Rs{" "}
+                          {Number(row.raisedAmount || 0).toLocaleString()}
+                        </>
+                      ) : null}
                     </p>
+                    <p className="mt-2 text-sm text-ink-muted">{meta.detail}</p>
                   </div>
-                  <span
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${meta.badge}`}
-                  >
-                    {meta.label}
-                  </span>
+
+                  <RequestMenu
+                    open={menuId === row.id}
+                    onToggle={() =>
+                      setMenuId((id) => (id === row.id ? null : row.id))
+                    }
+                    onClose={() => setMenuId(null)}
+                    canComplete={canComplete}
+                    canDelete={canDelete}
+                    busy={busyId === row.id}
+                    onComplete={() => void runAction(row.id, "complete")}
+                    onDelete={() => void runAction(row.id, "delete")}
+                  />
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                  {meta.detail}
-                </p>
 
-                {(canComplete || canDelete) && (
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    {canComplete ? (
-                      <button
-                        type="button"
-                        disabled={busyId === row.id}
-                        onClick={() => void runAction(row.id, "complete")}
-                        className="rounded-xl border border-moss/40 bg-moss/15 px-3 py-3 text-left transition hover:bg-moss/25"
-                      >
-                        <p className="text-sm font-semibold text-ink">
-                          Mark as done
-                        </p>
-                        <p className="mt-0.5 text-xs text-ink-muted">
-                          Need fulfilled. Removes from open listings.
-                        </p>
-                      </button>
-                    ) : null}
-                    {canDelete ? (
-                      <button
-                        type="button"
-                        disabled={busyId === row.id}
-                        onClick={() => void runAction(row.id, "delete")}
-                        className="rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-left transition hover:bg-red-100"
-                      >
-                        <p className="text-sm font-semibold text-red-900">
-                          Delete request
-                        </p>
-                        <p className="mt-0.5 text-xs text-red-800/80">
-                          Withdraw and remove from listings.
-                        </p>
-                      </button>
-                    ) : null}
-                  </div>
-                )}
-
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-3">
                   {isLive && row.slug ? (
                     <Link
                       href={`/assist/c/${row.slug}`}
-                      className="btn-primary !min-h-9 px-3 text-xs"
+                      className="btn-primary !min-h-9 px-3.5 text-xs"
                     >
                       Open campaign
                     </Link>
                   ) : null}
                   <Link
                     href="/assist/fee/new"
-                    className="btn-secondary !min-h-9 px-3 text-xs"
+                    className="btn-secondary !min-h-9 px-3.5 text-xs"
                   >
                     Submit another
                   </Link>

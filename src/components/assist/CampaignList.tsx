@@ -101,7 +101,7 @@ export function CampaignList({
   }
 
   return (
-    <ul className="stagger-children mt-2 grid gap-3 md:grid-cols-2">
+    <ul className="stagger-children mt-2 grid gap-4 md:grid-cols-2">
       {campaigns.map((c, index) => {
         const pct = Math.min(
           100,
@@ -116,12 +116,16 @@ export function CampaignList({
               : "fade-up-delay-2";
 
         return (
-          <li key={c.id} className={`panel ${delay}`}>
+          <li
+            key={c.id}
+            className={`group relative overflow-hidden rounded-[1.5rem] border border-border bg-surface p-5 shadow-[0_18px_40px_-28px_rgba(101,67,33,0.45)] transition duration-300 hover:-translate-y-0.5 hover:border-wall/40 ${delay}`}
+          >
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-moss via-wall to-moss/40 opacity-80"
+              aria-hidden
+            />
             <div className="flex flex-wrap items-center gap-2">
               <span className="badge-buy">Need help</span>
-              <span className="badge-soft">
-                {c.type.replaceAll("_", " ")}
-              </span>
               {c.zakatEligible ? (
                 <span className="badge-soft">Zakat</span>
               ) : null}
@@ -130,40 +134,47 @@ export function CampaignList({
               ) : null}
             </div>
 
-            <p className="mt-2 text-lg font-bold tracking-tight text-ink">
+            <p className="mt-3 font-display text-lg font-semibold tracking-tight text-ink">
               {c.title}
             </p>
-            <p className="mt-0.5 text-sm text-ink-muted">
-              For {beneficiary}
-            </p>
-            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink">
+            <p className="mt-0.5 text-sm text-ink-muted">For {beneficiary}</p>
+            <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink-muted">
               {c.summary || `Verified assistance for ${beneficiary}`}
             </p>
 
-            <div
-              className="mt-3 h-2 overflow-hidden rounded-full bg-sand-deep"
-              role="progressbar"
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`${pct}% funded`}
-            >
+            <div className="mt-4 rounded-xl border border-border/70 bg-sand/40 px-3.5 py-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-sm font-semibold text-ink">
+                  Rs {c.raisedAmount.toLocaleString()}
+                </p>
+                <p className="text-xs text-ink-muted">
+                  of Rs {c.goalAmount.toLocaleString()}
+                </p>
+              </div>
               <div
-                className="h-full rounded-full bg-gradient-to-r from-moss to-wall transition-all duration-700 ease-smooth"
-                style={{ width: `${pct}%` }}
-              />
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-sand-deep"
+                role="progressbar"
+                aria-valuenow={pct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`${pct}% funded`}
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-moss to-wall transition-all duration-700 ease-smooth"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <p className="mt-1.5 text-[11px] font-medium text-moss">
+                {pct}% funded
+              </p>
             </div>
-            <p className="mt-1.5 text-xs text-ink-muted">
-              Rs {c.raisedAmount.toLocaleString()} of Rs{" "}
-              {c.goalAmount.toLocaleString()} ({pct}%)
-            </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href={`/assist/c/${c.slug}`}
                 className="btn-primary flex-1 !min-h-10 px-3 text-center text-sm"
               >
-                Give / donate
+                Donate
               </Link>
               <Link
                 href={`/assist/c/${c.slug}`}
