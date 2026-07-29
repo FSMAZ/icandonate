@@ -87,7 +87,7 @@ export default function FeeAssistBrowsePage({
             Open posts
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Approved campaigns ready for donations.
+            Approved fee requests ready for one-shot donations.
           </p>
         </div>
       </section>

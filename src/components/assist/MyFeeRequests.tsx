@@ -377,11 +377,11 @@ export function MyFeeRequests({
                         timeStyle: "short",
                       })}
                       <span className="mx-1.5 text-border">·</span>
-                      Goal Rs {Number(row.goalAmount || 0).toLocaleString()}
+                      Needed Rs {Number(row.goalAmount || 0).toLocaleString()}
                       {Number(row.raisedAmount || 0) > 0 ? (
                         <>
                           <span className="mx-1.5 text-border">·</span>
-                          Raised Rs{" "}
+                          Confirmed Rs{" "}
                           {Number(row.raisedAmount || 0).toLocaleString()}
                         </>
                       ) : null}

@@ -18,7 +18,10 @@ export default async function Image({
     ? campaignTypeLabel(campaign.type)
     : "Assistance";
   const raised = campaign
-    ? `Rs ${campaign.raisedAmount.toLocaleString()} of Rs ${campaign.goalAmount.toLocaleString()}`
+    ? campaign.allowPartialDonations === false ||
+      campaign.type === "EDUCATION_FEES"
+      ? `One-shot · Rs ${campaign.goalAmount.toLocaleString()} needed`
+      : `Rs ${campaign.raisedAmount.toLocaleString()} of Rs ${campaign.goalAmount.toLocaleString()}`
     : "Support a verified request";
   const snippet = (campaign?.summary || "Verified assistance on icandonate.")
     .replace(/\s+/g, " ")

@@ -151,10 +151,6 @@ export function CampaignList({
       ) : null}
       <ul className="stagger-children mt-2 grid gap-4 md:grid-cols-2">
         {campaigns.map((c, index) => {
-          const pct = Math.min(
-            100,
-            Math.round((c.raisedAmount / Math.max(c.goalAmount, 1)) * 100),
-          );
           const beneficiary = c.beneficiary?.fullName ?? "Beneficiary";
           const delay =
             index % 3 === 0
@@ -196,30 +192,24 @@ export function CampaignList({
               </p>
 
               <div className="mt-4 rounded-xl border border-border/70 bg-sand/40 px-3.5 py-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-semibold text-ink">
-                    Rs {c.raisedAmount.toLocaleString()}
-                  </p>
-                  <p className="text-xs text-ink-muted">
-                    of Rs {c.goalAmount.toLocaleString()}
-                  </p>
-                </div>
-                <div
-                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-sand-deep"
-                  role="progressbar"
-                  aria-valuenow={pct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`${pct}% funded`}
-                >
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-moss to-wall transition-all duration-700 ease-smooth"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                <p className="mt-1.5 text-[11px] font-medium text-moss">
-                  {pct}% funded
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                  One-shot cover
                 </p>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <p className="font-display text-xl font-semibold text-wall">
+                    Rs {c.goalAmount.toLocaleString()}
+                  </p>
+                  <p className="text-xs font-medium text-ink-muted">
+                    {c.raisedAmount >= c.goalAmount
+                      ? "Funded"
+                      : `Still needed Rs ${Math.max(0, c.goalAmount - c.raisedAmount).toLocaleString()}`}
+                  </p>
+                </div>
+                {c.raisedAmount > 0 && c.raisedAmount < c.goalAmount ? (
+                  <p className="mt-1.5 text-[11px] text-ink-muted">
+                    Confirmed so far: Rs {c.raisedAmount.toLocaleString()}
+                  </p>
+                ) : null}
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">
