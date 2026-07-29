@@ -64,7 +64,7 @@ export default function AssistHubPage() {
             Give help
           </p>
           <p className="mt-1 text-sm text-ink-muted">
-            Browse verified campaigns and donate. Funds go to the school — never
+            Browse verified campaigns and donate. Funds go to the school, never
             cash to the student.
           </p>
           <Link
@@ -82,7 +82,7 @@ export default function AssistHubPage() {
             Open assist posts
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Approved need-help posts — donate to give.
+            Approved need-help posts. Donate to give.
           </p>
         </div>
         <Link

@@ -7,8 +7,10 @@ import {
   InstitutionCascade,
   type InstitutionFilterValue,
 } from "@/components/InstitutionCascade";
+import { compressImageForUpload } from "@/lib/compress-image";
 
 const STEPS = ["Student", "Fees & proof", "Review"] as const;
+const REDIRECT_SECONDS = 5;
 
 const FEE_OPTIONS = [
   { key: "monthlyFee", label: "Monthly fee" },
@@ -25,6 +27,7 @@ export default function NewFeeAssistancePage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [countdown, setCountdown] = useState(REDIRECT_SECONDS);
   const [selectedFees, setSelectedFees] = useState<FeeKey[]>([]);
   const [feeMenuOpen, setFeeMenuOpen] = useState(false);
   const [place, setPlace] = useState<InstitutionFilterValue>({
@@ -81,6 +84,27 @@ export default function NewFeeAssistancePage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!success) return;
+    setCountdown(REDIRECT_SECONDS);
+    const tick = window.setInterval(() => {
+      setCountdown((c) => {
+        if (c <= 1) {
+          window.clearInterval(tick);
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    const go = window.setTimeout(() => {
+      router.push("/assist/fee?submitted=1");
+    }, REDIRECT_SECONDS * 1000);
+    return () => {
+      window.clearInterval(tick);
+      window.clearTimeout(go);
+    };
+  }, [success, router]);
 
   const goal = useMemo(() => {
     return selectedFees.reduce((sum, key) => {
@@ -220,9 +244,6 @@ export default function NewFeeAssistancePage() {
         );
       }
       setSuccess(true);
-      window.setTimeout(() => {
-        router.push("/assist/fee?submitted=1");
-      }, 1200);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
     } finally {
@@ -232,21 +253,40 @@ export default function NewFeeAssistancePage() {
 
   if (success) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-moss/30 bg-moss/10 px-6 py-10 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-moss">
+      <main className="mx-auto flex min-h-[70vh] max-w-lg items-center justify-center px-4 py-12 sm:px-6">
+        <div className="w-full rounded-2xl border border-moss/30 bg-surface px-6 py-10 text-center shadow-[0_24px_50px_-36px_rgba(101,67,33,0.45)]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-moss/15 text-2xl font-bold text-moss">
+            ✓
+          </div>
+          <p className="mt-5 text-sm font-semibold uppercase tracking-[0.14em] text-moss">
             Submitted
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-ink">
-            Request received
+            Request sent to admin
           </h1>
-          <p className="mt-3 text-ink-muted">
-            Your fee assistance request is under verification. Admin will review
-            the uploaded documents and publish it for donors if approved.
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+            Your fee assistance request has been sent for admin review. It will
+            appear publicly only after approval. You can track the status on the
+            next page.
           </p>
-          <Link href="/assist/fee" className="btn-primary mt-6 inline-flex">
-            Back to fee campaigns
-          </Link>
+          <p className="mt-6 text-sm font-semibold text-wall">
+            Redirecting in {countdown}s…
+          </p>
+          <div className="mx-auto mt-3 h-1.5 w-40 overflow-hidden rounded-full bg-sand-deep">
+            <div
+              className="h-full rounded-full bg-moss transition-all duration-1000 ease-linear"
+              style={{
+                width: `${((REDIRECT_SECONDS - countdown) / REDIRECT_SECONDS) * 100}%`,
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            className="btn-primary mt-6 inline-flex"
+            onClick={() => router.push("/assist/fee?submitted=1")}
+          >
+            View status now
+          </button>
         </div>
       </main>
     );
@@ -265,7 +305,7 @@ export default function NewFeeAssistancePage() {
         Education fee assistance
       </h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Short form · admin checks documents before anything goes public.
+        Short form. Admin checks documents before anything goes public.
         Donations are paid directly to the school.
       </p>
 
@@ -362,12 +402,18 @@ export default function NewFeeAssistancePage() {
                 onClick={() => setFeeMenuOpen((o) => !o)}
                 aria-expanded={feeMenuOpen}
               >
-                <span className={selectedLabels.length ? "text-ink" : "text-ink-soft"}>
+                <span
+                  className={
+                    selectedLabels.length ? "text-ink" : "text-ink-soft"
+                  }
+                >
                   {selectedLabels.length
                     ? selectedLabels.join(", ")
                     : "Select fee types…"}
                 </span>
-                <span className="text-ink-muted">{feeMenuOpen ? "▴" : "▾"}</span>
+                <span className="text-ink-muted">
+                  {feeMenuOpen ? "▴" : "▾"}
+                </span>
               </button>
               {feeMenuOpen ? (
                 <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-border bg-surface shadow-lg">
@@ -423,13 +469,13 @@ export default function NewFeeAssistancePage() {
 
             <ImageProofField
               label="Fee voucher image *"
-              hint="Clear photo of the fee voucher / challan — admin reviews this"
+              hint="Clear photo of the fee voucher / challan. Admin reviews this."
               value={form.feeVoucherUrl}
               onChange={(v) => setField("feeVoucherUrl", v)}
             />
             <ImageProofField
               label="Result card image *"
-              hint="Latest result card / marksheet — admin reviews this"
+              hint="Latest result card / marksheet. Admin reviews this."
               value={form.resultCardUrl}
               onChange={(v) => setField("resultCardUrl", v)}
             />
@@ -574,33 +620,40 @@ function ImageProofField({
   const [fileError, setFileError] = useState("");
   const [fileName, setFileName] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState("");
 
   async function onFile(file: File | null) {
     setFileError("");
     setFileName("");
+    setProgress("");
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setFileError("Please choose an image file");
       return;
     }
-    if (file.size > 3 * 1024 * 1024) {
-      setFileError("Image must be under 3 MB");
+    if (file.size > 8 * 1024 * 1024) {
+      setFileError("Image must be under 8 MB");
       return;
     }
     setUploading(true);
     try {
+      setProgress("Compressing…");
+      const compressed = await compressImageForUpload(file);
+      setProgress("Uploading…");
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", compressed);
       const res = await fetch("/api/uploads", { method: "POST", body });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Upload failed");
       setFileName(file.name);
+      setProgress("");
       onChange(json.url as string);
     } catch (e) {
       setFileError(e instanceof Error ? e.message : "Upload failed");
       onChange("");
     } finally {
       setUploading(false);
+      setProgress("");
     }
   }
 
@@ -623,16 +676,15 @@ function ImageProofField({
         onChange={(e) => void onFile(e.target.files?.[0] ?? null)}
       />
       {uploading ? (
-        <p className="text-xs text-ink-muted">Uploading…</p>
+        <p className="text-xs font-medium text-wall">
+          {progress || "Working…"}
+        </p>
       ) : null}
-      {fileName ? (
-        <p className="text-xs text-moss">Selected: {fileName}</p>
+      {fileName && !uploading ? (
+        <p className="text-xs text-moss">Ready: {fileName}</p>
       ) : null}
       {value && !uploading ? (
-        <p className="text-xs text-ink-muted">
-          Saved for admin review
-          {value.startsWith("/api/uploads/") ? " · secure upload" : ""}
-        </p>
+        <p className="text-xs text-ink-muted">Saved for admin review</p>
       ) : null}
       {previewSrc ? (
         // eslint-disable-next-line @next/next/no-img-element

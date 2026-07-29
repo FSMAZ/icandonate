@@ -84,7 +84,7 @@ export function CampaignList({
     return (
       <EmptyState
         title="No open assist posts yet"
-        description="Verified need-help requests appear here after admin approval — like listings."
+        description="Verified need-help requests appear here after admin approval, like listings."
         actions={[
           {
             label: browseCta || "Request help",

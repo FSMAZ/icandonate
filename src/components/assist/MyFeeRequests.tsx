@@ -1,0 +1,229 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+type MyRequest = {
+  id: string;
+  title: string;
+  status: string;
+  goalAmount: number;
+  raisedAmount: number;
+  createdAt: string;
+  slug?: string | null;
+  verification?: {
+    status?: string | null;
+    currentStage?: string | null;
+  } | null;
+};
+
+function statusMeta(status: string, verificationStatus?: string | null) {
+  const s = status.toUpperCase();
+  const v = (verificationStatus || "").toUpperCase();
+
+  if (s === "REJECTED" || v === "REJECTED") {
+    return {
+      label: "Rejected",
+      detail: "Admin declined this request. You can submit a new one with clearer documents.",
+      className: "border-red-200 bg-red-50 text-red-800",
+      badge: "bg-red-700 text-white",
+    };
+  }
+  if (s === "NEEDS_MORE_INFORMATION" || v === "NEEDS_MORE_INFORMATION") {
+    return {
+      label: "More information needed",
+      detail: "Admin asked for updates. Check notifications or resubmit documents.",
+      className: "border-amber-200 bg-amber-50 text-amber-900",
+      badge: "bg-amber-700 text-white",
+    };
+  }
+  if (s === "PUBLISHED" || s === "APPROVED" || s === "FUNDED") {
+    return {
+      label: s === "FUNDED" ? "Funded" : "Approved & live",
+      detail:
+        s === "FUNDED"
+          ? "Goal reached. Disbursement to the school is in progress."
+          : "Approved by admin and visible for public donations.",
+      className: "border-moss/30 bg-moss/10 text-ink",
+      badge: "bg-moss text-sand",
+    };
+  }
+  if (s === "COMPLETED") {
+    return {
+      label: "Completed",
+      detail: "School paid and receipt verified. This request is closed.",
+      className: "border-border bg-sand/60 text-ink",
+      badge: "bg-wall text-sand",
+    };
+  }
+  if (s === "UNDER_REVIEW" || v === "IN_PROGRESS") {
+    return {
+      label: "Under review",
+      detail: "Admin is checking your documents, school contact, and details.",
+      className: "border-wall/25 bg-sand-deep/50 text-ink",
+      badge: "bg-wall text-sand",
+    };
+  }
+  // DRAFT, PENDING_VERIFICATION, etc.
+  return {
+    label: "Pending review",
+    detail:
+      "Sent to admin. Your request stays private until documents are verified and approved.",
+    className: "border-wall/20 bg-sand/70 text-ink",
+    badge: "bg-wall text-sand",
+  };
+}
+
+export function MyFeeRequests({ highlightSubmitted }: { highlightSubmitted?: boolean }) {
+  const [rows, setRows] = useState<MyRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await fetch("/api/assist/cases?type=EDUCATION_FEES", {
+          cache: "no-store",
+        });
+        const json = await res.json();
+        if (!cancelled) {
+          if (!res.ok) setError(json.error || "Could not load your requests");
+          else setRows((json.cases ?? json.campaigns ?? []) as MyRequest[]);
+        }
+      } catch {
+        if (!cancelled) setError("Could not load your requests");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="mb-8 rounded-2xl border border-border bg-surface p-5">
+        <p className="text-sm text-ink-muted">Loading your requests…</p>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="mb-8 rounded-2xl border border-border bg-surface p-5">
+        <p className="error-text">{error}</p>
+      </section>
+    );
+  }
+
+  if (rows.length === 0 && !highlightSubmitted) return null;
+
+  return (
+    <section className="mb-8">
+      {highlightSubmitted ? (
+        <div
+          className="mb-4 rounded-2xl border border-moss/30 bg-moss/10 px-5 py-4 text-center motion-scale-in"
+          role="status"
+        >
+          <p className="font-display text-lg font-semibold text-ink">
+            Your request was sent to admin
+          </p>
+          <p className="mt-1 text-sm text-ink-muted">
+            It will appear in the public list only after approval. Track status
+            below.
+          </p>
+        </div>
+      ) : null}
+
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="font-display text-xl font-semibold text-ink">
+            Your requests
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Status updates as admin reviews and approves.
+          </p>
+        </div>
+        <Link href="/assist/fee/new" className="text-sm font-semibold text-wall underline">
+          New request
+        </Link>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-ink-muted">
+          No requests yet.
+        </p>
+      ) : (
+        <ul className="grid gap-3">
+          {rows.map((row) => {
+            const meta = statusMeta(row.status, row.verification?.status);
+            const stage = row.verification?.currentStage
+              ?.replaceAll("_", " ")
+              .toLowerCase();
+            const isLive =
+              row.status === "PUBLISHED" ||
+              row.status === "FUNDED" ||
+              row.status === "COMPLETED";
+            return (
+              <li
+                key={row.id}
+                className={`rounded-2xl border px-4 py-4 ${meta.className}`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-base font-semibold text-ink">
+                      {row.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      Submitted{" "}
+                      {new Date(row.createdAt).toLocaleString(undefined, {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                      {" · "}
+                      Goal Rs {Number(row.goalAmount || 0).toLocaleString()}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${meta.badge}`}
+                  >
+                    {meta.label}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {meta.detail}
+                </p>
+                {stage ? (
+                  <p className="mt-1 text-xs capitalize text-ink-soft">
+                    Verification stage: {stage}
+                  </p>
+                ) : null}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {isLive && row.slug ? (
+                    <Link
+                      href={`/assist/c/${row.slug}`}
+                      className="btn-primary !min-h-9 px-3 text-xs"
+                    >
+                      Open campaign
+                    </Link>
+                  ) : null}
+                  <Link
+                    href="/assist/fee/new"
+                    className="btn-secondary !min-h-9 px-3 text-xs"
+                  >
+                    Submit another
+                  </Link>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

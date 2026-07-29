@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CampaignList } from "@/components/assist/CampaignList";
+import { MyFeeRequests } from "@/components/assist/MyFeeRequests";
 import { getPlugin } from "@/modules/shared/registry";
 import { CampaignType } from "@prisma/client";
 
@@ -9,6 +10,8 @@ export default function FeeAssistBrowsePage({
   searchParams?: { submitted?: string };
 }) {
   const plugin = getPlugin(CampaignType.EDUCATION_FEES);
+  const justSubmitted = searchParams?.submitted === "1";
+
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -20,7 +23,7 @@ export default function FeeAssistBrowsePage({
             Fee assistance
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-            Need-help posts appear here after admin approval — like book
+            Need-help posts appear here after admin approval, like book
             listings. Give by donating; funds go to the school, never the
             student.
           </p>
@@ -41,15 +44,7 @@ export default function FeeAssistBrowsePage({
         </div>
       </div>
 
-      {searchParams?.submitted === "1" ? (
-        <div
-          className="status-banner status-banner-success mb-4 motion-scale-in"
-          role="status"
-        >
-          Request submitted. After school, voucher, and guardian verification,
-          your campaign will be published for public donations.
-        </div>
-      ) : null}
+      <MyFeeRequests highlightSubmitted={justSubmitted} />
 
       <ol className="mb-8 grid gap-2 text-sm text-ink-muted sm:grid-cols-2 lg:grid-cols-4">
         {[
@@ -66,6 +61,15 @@ export default function FeeAssistBrowsePage({
           </li>
         ))}
       </ol>
+
+      <div className="mb-3">
+        <h2 className="font-display text-xl font-semibold text-ink">
+          Open assist posts
+        </h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          Approved campaigns ready for donations.
+        </p>
+      </div>
 
       <CampaignList
         type="EDUCATION_FEES"
