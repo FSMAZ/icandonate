@@ -20,7 +20,8 @@ const guestLinks = [
 
 const loggedInLinks = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/listings", label: "Listings" },
+  { href: "/assist/fee", label: "Fees Assist" },
+  { href: "/listings", label: "Book Listing" },
   { href: "/messages", label: "Messages" },
   { href: "/volunteer", label: "Volunteer" },
   { href: "/request-school", label: "Request to add" },
