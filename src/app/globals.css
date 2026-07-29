@@ -763,6 +763,70 @@ html.dark body {
   animation: float-soft 4.8s ease-in-out infinite;
 }
 
+@keyframes hero-pillar-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-shine-sweep {
+  0%,
+  100% {
+    transform: translateX(-20%) skewX(12deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.35;
+  }
+  55% {
+    transform: translateX(160%) skewX(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-verify-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.15;
+  }
+}
+
+.hero-pillar {
+  animation: hero-pillar-in 0.7s ease-out both;
+}
+
+.hero-platform-shine {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--sand) 55%, transparent),
+    transparent
+  );
+  animation: hero-shine-sweep 7.5s ease-in-out infinite;
+}
+
+.hero-verify-pulse {
+  animation: hero-verify-pulse 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-pillar,
+  .hero-platform-shine,
+  .hero-verify-pulse {
+    animation: none;
+  }
+}
+
 .bookshelf-light::before {
   content: "";
   position: absolute;

@@ -4,20 +4,32 @@ import { useState } from "react";
 
 const FAQS = [
   {
+    q: "What can I do on icandonate?",
+    a: "Two core modules: Books (buy, sell, or donate school books locally) and Assist (verified fee help today; medical coming soon). One account covers both.",
+  },
+  {
+    q: "What is the difference between Received and Given in Assist?",
+    a: "Received means you opened a verified help request (for example school fees). Given means you donated toward someone’s verified case. Your dashboard tracks both sides clearly.",
+  },
+  {
+    q: "Where does Assist money go?",
+    a: "For fee assistance, donations are meant for the school — not cash handed to the student. Cases are verified before fundraising opens.",
+  },
+  {
     q: "Is icandonate only for books?",
-    a: "Books are live today. Blood donation and NGO tools are planned next. One account will cover each local help category as we open them.",
+    a: "No. Books are live, fee assistance is open, and medical support is on the roadmap. More local-help categories will share the same trusted account.",
   },
   {
     q: "Will my full address show on the public feed?",
-    a: "No. Listings show area, class, and book details. Home address is never published on the public feed.",
+    a: "No. Book listings show area, class, and book details. Home address is never published on the public feed.",
   },
   {
-    q: "How does Contact work?",
-    a: "When someone taps Contact, you decide what they can see in Settings: message only, email, or phone. Chat stays inside the app either way.",
+    q: "How does Contact work for books?",
+    a: "When someone taps Contact on your listing, you decide what they can see in Settings: message only, email, or phone. Chat stays inside the app.",
   },
   {
-    q: "Are listings free forever?",
-    a: "Posting is free. Each listing stays active for 30 days, then expires automatically so the feed stays fresh. You can mark sold or donated anytime.",
+    q: "Are listings and Assist requests free?",
+    a: "Posting books is free. Listings stay active for 30 days, then expire so the feed stays fresh. Starting a fee-assist request is free; donors give only when they choose a verified case.",
   },
   {
     q: "What if my school is missing?",
@@ -25,7 +37,7 @@ const FAQS = [
   },
   {
     q: "Do I need Google to sign up?",
-    a: "No. You can sign up with email and a Pakistan mobile number (+92), or continue with Google. Email verification unlocks login after signup.",
+    a: "No. Sign up with email and a Pakistan mobile number (+92), or continue with Google. Email verification unlocks login after signup.",
   },
 ];
 

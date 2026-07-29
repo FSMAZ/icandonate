@@ -4,19 +4,20 @@ import { LandingFaq } from "@/components/landing/LandingFaq";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { ListingsPortal } from "@/components/landing/ListingsPortal";
+import { CoreModules } from "@/components/landing/CoreModules";
 import { Reveal } from "@/components/landing/Reveal";
 import { getCachedPortalListings } from "@/lib/public-listings";
 
-const AnimatedBookshelf = dynamic(
+const HeroPlatformVisual = dynamic(
   () =>
-    import("@/components/landing/AnimatedBookshelf").then(
-      (m) => m.AnimatedBookshelf,
+    import("@/components/landing/HeroPlatformVisual").then(
+      (m) => m.HeroPlatformVisual,
     ),
   {
     ssr: false,
     loading: () => (
       <div
-        className="skeleton mx-auto h-48 w-full max-w-md rounded-2xl sm:h-56"
+        className="skeleton mx-auto h-[28rem] w-full max-w-lg rounded-[1.75rem]"
         aria-hidden
       />
     ),
@@ -136,7 +137,7 @@ export default async function LandingPage() {
                 href="/signup"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-moss px-7 text-base font-semibold tracking-tight text-sand shadow-[0_14px_28px_-14px_rgba(110,94,44,0.8)] transition duration-soft ease-smooth hover:-translate-y-0.5 hover:bg-wall"
               >
-                Get started free
+                Get started
               </Link>
               <Link href="/assist" className="btn-secondary px-7">
                 Explore assistance
@@ -145,12 +146,14 @@ export default async function LandingPage() {
           </div>
 
           <div className="fade-up-delay px-2 sm:px-6 lg:px-0">
-            <AnimatedBookshelf />
+            <HeroPlatformVisual />
           </div>
         </div>
       </section>
 
       <ListingsPortal initialListings={portalListings} />
+
+      <CoreModules />
 
       {/* Hidden for now: Problem through Trust & privacy. Set SHOW_MID_SECTIONS = true to restore. */}
       {SHOW_MID_SECTIONS && (
@@ -396,10 +399,11 @@ export default async function LandingPage() {
               FAQ
             </p>
             <h2 className="mt-2 text-display-lg font-semibold text-wall">
-              Questions parents usually ask
+              Books, Assist, and how both sides work
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Straight answers so you can decide in minutes, not hours.
+              Clear answers on listings, fee help, Received vs Given, and
+              privacy — so you can decide in minutes.
             </p>
           </Reveal>
           <Reveal delay={80}>
@@ -429,11 +433,11 @@ export default async function LandingPage() {
               />
               <div className="relative">
                 <h2 className="text-display-xl font-semibold text-white">
-                  Your shelf can help someone next door.
+                  Share books. Give verified help.
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-sm text-white sm:text-base">
-                  Create an account in under a minute. Premium experience,
-                  local purpose.
+                  One account for Books and Assist — whether you need support or
+                  want to give it.
                 </p>
                 <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                   <Link
