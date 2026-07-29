@@ -26,7 +26,7 @@ export type InstitutionFilterValue = {
   town: string;
   areaId: string;
   institutionType: InstitutionTypeValue | "";
-  /** Government / Private - used when type is COLLEGE */
+  /** Kept for API compatibility; UI no longer filters by ownership */
   ownership: OwnershipValue | "";
   schoolId: string;
   grade: string;
@@ -101,10 +101,6 @@ export function InstitutionCascade({
     Boolean(value.institutionType) && value.institutionType !== "OTHER";
   const areaReady = Boolean(value.areaId);
 
-  // Filter mode: "All (gov & private)" is valid without picking ownership.
-  const ownershipReady =
-    !isCollege || Boolean(value.ownership) || mode === "filter";
-
   // Universities: city-wide. Colleges: town (campus optional). Schools: area.
   const placeReady = isUniversity
     ? true
@@ -126,7 +122,6 @@ export function InstitutionCascade({
         const params = new URLSearchParams({ withSchools: "1" });
         if (value.institutionType === "COLLEGE") {
           params.set("type", "COLLEGE");
-          if (value.ownership) params.set("ownership", value.ownership);
         } else if (
           value.institutionType &&
           value.institutionType !== "OTHER"
@@ -146,7 +141,7 @@ export function InstitutionCascade({
     return () => {
       cancelled = true;
     };
-  }, [value.institutionType, value.ownership]);
+  }, [value.institutionType]);
 
   useEffect(() => {
     let cancelled = false;
@@ -158,7 +153,6 @@ export function InstitutionCascade({
         // College campus list: only areas that actually have colleges
         if (value.institutionType === "COLLEGE") {
           params.set("type", "COLLEGE");
-          if (value.ownership) params.set("ownership", value.ownership);
         } else if (
           value.institutionType &&
           value.institutionType !== "OTHER"
@@ -178,7 +172,7 @@ export function InstitutionCascade({
     return () => {
       cancelled = true;
     };
-  }, [value.town, value.institutionType, value.ownership]);
+  }, [value.town, value.institutionType]);
 
   // Drop stale school-locality area ids when browsing colleges
   // (e.g. "Landhi No. 6" has schools but colleges live on town campus "Landhi").
@@ -203,10 +197,6 @@ export function InstitutionCascade({
         setInstitutions([]);
         return;
       }
-      if (mode === "form" && !value.ownership) {
-        setInstitutions([]);
-        return;
-      }
     } else if (!value.areaId) {
       setInstitutions([]);
       return;
@@ -221,7 +211,6 @@ export function InstitutionCascade({
       if (isCollege) {
         // Town-wide college list. Optional campus area narrows results.
         params.set("town", value.town);
-        if (value.ownership) params.set("ownership", value.ownership);
         if (value.areaId) params.set("areaId", value.areaId);
       } else if (!isUniversity && value.areaId) {
         params.set("areaId", value.areaId);
@@ -254,7 +243,6 @@ export function InstitutionCascade({
           town: value.town,
           limit: "2000",
         });
-        if (value.ownership) fallback.set("ownership", value.ownership);
         const res2 = await fetch(`/api/schools?${fallback}`, {
           cache: "no-store",
         });
@@ -270,14 +258,12 @@ export function InstitutionCascade({
       setLoading(false);
     }
   }, [
-    mode,
     needsInstitution,
     isUniversity,
     isCollege,
     value.institutionType,
     value.areaId,
     value.town,
-    value.ownership,
   ]);
 
   useEffect(() => {
@@ -334,14 +320,6 @@ export function InstitutionCascade({
     setToast("");
   }
 
-  function setOwnership(ownership: OwnershipValue | "") {
-    onChange({
-      ...value,
-      ownership,
-      schoolId: "",
-    });
-  }
-
   async function submitInstitution(e: React.FormEvent) {
     e.preventDefault();
     if (!needsInstitution || value.institutionType === "OTHER") return;
@@ -357,9 +335,6 @@ export function InstitutionCascade({
           name: addName,
           board: addBoard || null,
           type: value.institutionType,
-          ...(value.institutionType === "COLLEGE" && value.ownership
-            ? { ownership: value.ownership }
-            : {}),
         }),
       });
       const json = await res.json();
@@ -512,26 +487,6 @@ export function InstitutionCascade({
         </label>
       ) : null}
 
-      {needsInstitution && isCollege && Boolean(value.town) && (
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="label-text">Gov / Private</span>
-          <select
-            className="input"
-            value={value.ownership}
-            disabled={disabled}
-            onChange={(e) =>
-              setOwnership(e.target.value as OwnershipValue | "")
-            }
-          >
-            <option value="">
-              {anyLabel ? "All (gov & private)" : "Select government or private"}
-            </option>
-            <option value="GOVERNMENT">Government</option>
-            <option value="PRIVATE">Private</option>
-          </select>
-        </label>
-      )}
-
       {needsInstitution && (
         <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-2">
           {!placeReady ? (
@@ -540,10 +495,6 @@ export function InstitutionCascade({
                 ? "Select a town to see colleges (Landhi, Korangi, …)."
                 : "Select an area to see institutions."}
             </p>
-          ) : isCollege && !ownershipReady && mode === "form" ? (
-            <p className="rounded-lg bg-sand/50 px-3 py-2 text-sm text-ink-muted">
-              Select Government or Private to see colleges in this town.
-            </p>
           ) : (
             <>
               <label className="flex flex-col gap-1.5 text-sm">
@@ -551,11 +502,7 @@ export function InstitutionCascade({
                 <select
                   className="input"
                   value={value.schoolId}
-                  disabled={
-                    disabled ||
-                    loading ||
-                    (isCollege && !ownershipReady && mode === "form")
-                  }
+                  disabled={disabled || loading}
                   onChange={(e) => {
                     const id = e.target.value;
                     const picked = institutions.find((s) => s.id === id);
@@ -594,14 +541,10 @@ export function InstitutionCascade({
                   <span className="text-xs text-ink-muted">
                     Showing {institutions.length}{" "}
                     {institutions.length === 1 ? "college" : "colleges"} in{" "}
-                    {value.town}
-                    {value.ownership
-                      ? ` (${value.ownership === "GOVERNMENT" ? "government" : "private"})`
-                      : ""}
-                    .
+                    {value.town}.
                   </span>
                 )}
-                {!loading && ownershipReady && institutions.length === 0 && (
+                {!loading && institutions.length === 0 && (
                   <span className="text-xs text-ink-muted">
                     No {typeLabelPlural} found
                     {isCollege
@@ -609,13 +552,8 @@ export function InstitutionCascade({
                       : isUniversity
                         ? " yet"
                         : " in this area yet"}
-                    {isCollege && value.ownership
-                      ? ` (${value.ownership === "GOVERNMENT" ? "government" : "private"})`
-                      : ""}
                     .
-                    {isCollege
-                      ? " Try another town, or leave campus / gov-private as All."
-                      : ""}
+                    {isCollege ? " Try another town." : ""}
                   </span>
                 )}
               </label>
@@ -625,7 +563,6 @@ export function InstitutionCascade({
           {mode === "form" &&
             showAddInstitution &&
             placeReady &&
-            ownershipReady &&
             !isUniversity && (
               <div className="rounded-xl border border-border/70 bg-sand/40 px-3 py-2.5">
                 {!showAdd ? (
