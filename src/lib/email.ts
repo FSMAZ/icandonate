@@ -145,6 +145,23 @@ export function verificationEmailHtml(name: string, verifyUrl: string) {
   return welcomeVerifyEmailHtml(name, verifyUrl);
 }
 
+export function passwordResetEmailHtml(name: string, resetUrl: string) {
+  const first = name.trim().split(/\s+/)[0] || "there";
+  return emailShell(`
+    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;letter-spacing:-0.02em;color:#654321;">Reset your password</h1>
+    <p style="margin:0 0 14px;">Hi ${escapeHtml(first)}, we got a request to reset your icandonate password.</p>
+    <p style="margin:0 0 18px;">Click the button below to choose a new password. If you did not ask for this, you can ignore this email.</p>
+    <p style="margin:0 0 22px;">
+      <a href="${resetUrl}" style="display:inline-block;background:#654321;color:#F3EBE0;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;">
+        Set new password
+      </a>
+    </p>
+    <p style="margin:0 0 8px;font-size:13px;color:#6B5745;">Or copy this link:</p>
+    <p style="margin:0 0 16px;font-size:12px;word-break:break-all;color:#6B5745;">${resetUrl}</p>
+    <p style="margin:0;font-size:13px;color:#6B5745;">This link expires in 1 hour.</p>
+  `);
+}
+
 function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")

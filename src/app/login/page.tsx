@@ -48,6 +48,7 @@ function LoginForm() {
   const registered = searchParams.get("registered") === "1";
   const verify = searchParams.get("verify");
   const authError = searchParams.get("error");
+  const resetOk = searchParams.get("reset") === "1";
   const nextPath = safeNextPath(searchParams.get("next"));
   const [serverError, setServerError] = useState(
     authError ? ERROR_MAP[authError] || ERROR_MAP.Default : ""
@@ -120,6 +121,11 @@ function LoginForm() {
       title="Welcome back"
       subtitle="Login to manage Books and Assist - your listings, messages, and verified help in one place."
     >
+      {resetOk && (
+        <p className="mb-4 rounded-xl border border-moss bg-sand-deep px-3 py-2 text-sm text-moss">
+          Password updated. You can log in with your new password.
+        </p>
+      )}
       {verify === "sent" && (
         <p className="mb-4 rounded-xl border border-moss bg-sand-deep px-3 py-2 text-sm text-moss">
           Check your email and click the verification link, then log in.
@@ -170,6 +176,12 @@ function LoginForm() {
           {errors.password && (
             <span className="error-text">{errors.password.message}</span>
           )}
+          <Link
+            href="/forgot-password"
+            className="mt-1 self-end text-xs font-semibold text-wall underline"
+          >
+            Forgot password?
+          </Link>
         </label>
 
         {serverError && (
