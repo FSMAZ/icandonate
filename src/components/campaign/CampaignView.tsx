@@ -1,9 +1,8 @@
 ﻿import Link from "next/link";
 import Image from "next/image";
-import { BrandLogo } from "@/components/BrandLogo";
 import { CampaignDonate } from "@/components/campaign/CampaignDonate";
 import { CampaignShare } from "@/components/campaign/CampaignShare";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { CampaignPageHeader } from "@/components/campaign/CampaignPageHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { EmptyState } from "@/components/ui/StatePanel";
 import { campaignTypeLabel } from "@/modules/campaign/campaign-seo";
@@ -55,27 +54,7 @@ export function CampaignView({ campaign }: { campaign: Campaign }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-sand text-ink">
-      <header className="sticky top-0 z-20 border-b border-border bg-surface shadow-[0_1px_0_0_rgba(101,67,33,0.1)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" aria-label="icandonate home">
-            <BrandLogo size="sm" />
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle compact />
-            <Link
-              href={browseHref}
-              className="rounded-xl px-3 py-2 text-sm font-semibold text-wall transition hover:bg-sand"
-            >
-              Browse assist
-            </Link>
-            {open ? (
-              <a href="#donate" className="btn-primary hidden text-sm sm:inline-flex">
-                Donate
-              </a>
-            ) : null}
-          </div>
-        </div>
-      </header>
+      <CampaignPageHeader browseHref={browseHref} showDonate={open} />
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border">
