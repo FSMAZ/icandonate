@@ -55,7 +55,7 @@ export function DashboardClient({
   const { data: session } = useSession();
   const [listings, setListings] = useState(initial.listings);
   const [people, setPeople] = useState(initial.people);
-  const [revealContact, setRevealContact] = useState(initial.revealContact);
+  const [, setRevealContact] = useState(initial.revealContact);
   const [assist, setAssist] = useState(
     initial.assist ?? { received: 0, given: 0, total: 0 },
   );
