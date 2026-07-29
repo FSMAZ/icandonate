@@ -16,7 +16,6 @@ const guestLinks = [
   { href: "/future-plans", label: "Future Plans" },
   { href: "/volunteer", label: "Volunteer" },
   { href: "/feedback", label: "Feedback" },
-  { href: "/request-school", label: "Request a school" },
 ];
 
 const loggedInLinks = [
@@ -24,6 +23,7 @@ const loggedInLinks = [
   { href: "/listings", label: "Listings" },
   { href: "/messages", label: "Messages" },
   { href: "/volunteer", label: "Volunteer" },
+  { href: "/request-school", label: "Request a school" },
   { href: "/feedback", label: "Feedback" },
   { href: "/future-plans", label: "Future Plans" },
 ];

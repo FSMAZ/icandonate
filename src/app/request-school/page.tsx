@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,14 +35,20 @@ export default function RequestSchoolPage() {
     defaultValues: { board: "", mapLocation: "" },
   });
 
-  const signedIn = status === "authenticated" && !!session?.user;
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.replace(
+        `/login?next=${encodeURIComponent("/request-school")}`,
+      );
+    }
+  }, [status, router]);
 
   function goBack() {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
       return;
     }
-    router.push(signedIn ? "/books" : "/");
+    router.push("/listings");
   }
 
   async function onSubmit(data: FormData) {
@@ -64,6 +69,14 @@ export default function RequestSchoolPage() {
     } catch {
       setServerError("Could not submit request");
     }
+  }
+
+  if (status === "loading" || status === "unauthenticated" || !session?.user) {
+    return (
+      <SiteShell narrow>
+        <p className="muted">Checking login…</p>
+      </SiteShell>
+    );
   }
 
   return (
@@ -115,28 +128,22 @@ export default function RequestSchoolPage() {
             Thanks. We will review your school and add it if it fits our local
             school list.
           </p>
-          {signedIn ? (
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => router.push("/books")}
-                className="btn-primary"
-              >
-                Back to new listing
-              </button>
-              <button
-                type="button"
-                onClick={() => router.push("/dashboard")}
-                className="btn-secondary"
-              >
-                Dashboard
-              </button>
-            </div>
-          ) : (
-            <Link href="/" className="btn-primary mt-5 inline-flex">
-              Back home
-            </Link>
-          )}
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => router.push("/books")}
+              className="btn-primary"
+            >
+              Back to new listing
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard")}
+              className="btn-secondary"
+            >
+              Dashboard
+            </button>
+          </div>
         </div>
       ) : (
         <form

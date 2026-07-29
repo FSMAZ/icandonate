@@ -22,6 +22,13 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Please log in to request a school" },
+        { status: 401 },
+      );
+    }
+
     const body = await request.json();
     const parsed = schema.safeParse(body);
 
@@ -35,7 +42,7 @@ export async function POST(request: Request) {
     const data = parsed.data;
     const requestRow = await prisma.schoolRequest.create({
       data: {
-        userId: session?.user?.id ?? null,
+        userId: session.user.id,
         schoolName: data.schoolName.trim(),
         address: data.address.trim(),
         mapLocation: (data.mapLocation ?? "").trim(),

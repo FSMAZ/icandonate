@@ -33,7 +33,7 @@ const FAQS = [
   },
   {
     q: "What if my school is missing?",
-    a: "Use Request a school. Share the full name, address, board, and classes. We review and add schools that fit the local network.",
+    a: "After you log in, use Request a school. Share the full name, address, board, and classes. We review and add schools that fit the local network.",
   },
   {
     q: "Do I need Google to sign up?",

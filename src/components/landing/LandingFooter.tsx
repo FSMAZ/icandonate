@@ -45,11 +45,6 @@ export function LandingFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/request-school" className="transition hover:text-white">
-                Request a school
-              </Link>
-            </li>
-            <li>
               <Link href="/support-us" className="transition hover:text-white">
                 Support us
               </Link>
