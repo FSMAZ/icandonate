@@ -14,18 +14,16 @@ type Stats = {
 };
 
 const SHORTCUTS = [
-  { href: "/admin/pending", label: "Pending Requests" },
-  { href: "/admin/verification", label: "Verification Queue" },
-  { href: "/admin/payments", label: "Payment Queue" },
+  { href: "/admin/pending", label: "Assist queue" },
+  { href: "/admin/approved", label: "Live campaigns" },
+  { href: "/admin/payments", label: "Payments" },
   { href: "/admin/receipts", label: "Receipts" },
   { href: "/admin/disbursements", label: "Disbursements" },
   { href: "/admin/schools", label: "Schools" },
   { href: "/admin/hospitals", label: "Hospitals" },
-  { href: "/admin/books", label: "Book Listings" },
-  { href: "/admin/donors", label: "Donors" },
-  { href: "/admin/beneficiaries", label: "Beneficiaries" },
+  { href: "/admin/books", label: "Book listings" },
   { href: "/admin/reports", label: "Reports" },
-  { href: "/admin/audit", label: "Audit Logs" },
+  { href: "/admin/audit", label: "Audit" },
   { href: "/admin/volunteers", label: "Volunteers" },
 ];
 

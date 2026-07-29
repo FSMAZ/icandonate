@@ -252,27 +252,6 @@ export default function AdminRequestDetailPage() {
     }
   }
 
-  async function decide(approve: boolean) {
-    setBusy(true);
-    setError("");
-    try {
-      if (approve) {
-        await simpleAction("approve", { notes: stageComment || undefined });
-        return;
-      }
-      const notes =
-        window.prompt("Rejection note (required)") || "";
-      if (!notes.trim()) {
-        setBusy(false);
-        return;
-      }
-      await simpleAction("delete", { reason: notes.trim() });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed");
-      setBusy(false);
-    }
-  }
-
   async function confirmPayment(paymentId: string) {
     setBusy(true);
     setError("");
