@@ -99,7 +99,7 @@ export default function VerificationPage() {
             id="donors-heading"
             className="mt-3 font-display text-2xl font-semibold text-ink sm:text-3xl"
           >
-            Donate in three steps
+            Donate Fees in three steps
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {DONOR_STEPS.map((step) => (
@@ -130,7 +130,7 @@ export default function VerificationPage() {
             id="requesters-heading"
             className="mt-2 font-display text-2xl font-semibold text-ink sm:text-3xl"
           >
-            Start a request in four steps
+            Start a fees request in four steps
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {REQUESTER_STEPS.map((step) => (
