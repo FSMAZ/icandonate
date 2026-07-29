@@ -23,24 +23,26 @@ import {
   uploadSchoolReceipt,
 } from "./disbursement-service";
 
+function isValidDocUrl(v: string) {
+  const url = v.trim();
+  if (url.startsWith("/api/uploads/")) return url.length > 14;
+  if (url.startsWith("data:image/")) return url.length > 32;
+  try {
+    // eslint-disable-next-line no-new
+    new URL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const docSchema = z.object({
   kind: z.string().min(2),
   label: z.string().optional(),
   url: z
     .string()
     .min(8)
-    .refine(
-      (v) => {
-        try {
-          // eslint-disable-next-line no-new
-          new URL(v);
-          return true;
-        } catch {
-          return false;
-        }
-      },
-      { message: "Invalid document URL" },
-    ),
+    .refine(isValidDocUrl, { message: "Invalid document URL" }),
 });
 
 const checkSchema = z.object({
@@ -64,14 +66,14 @@ export const educationFeesCreateSchema = z
       .regex(/^\d{5}-\d{7}-\d$/, "CNIC format: 12345-1234567-1"),
     studentBForm: z.string().trim().max(40).optional().default("N/A"),
     institutionName: z.string().trim().min(2).max(160),
-    classGrade: z.string().trim().min(1).max(40),
-    board: z.string().trim().min(2).max(80),
-    monthlyFee: z.number().int().min(0),
-    outstandingFee: z.number().int().min(0),
+    classGrade: z.string().trim().max(40).optional().default(""),
+    board: z.string().trim().max(80).optional().default(""),
+    monthlyFee: z.number().int().min(0).default(0),
+    outstandingFee: z.number().int().min(0).default(0),
     admissionFee: z.number().int().min(0).default(0),
     examFee: z.number().int().min(0).default(0),
-    reason: z.string().trim().min(20).max(4000),
-    familyIncome: z.number().int().min(0),
+    reason: z.string().trim().min(10).max(4000),
+    familyIncome: z.number().int().min(0).optional().default(0),
     schoolContact: z.string().trim().min(7).max(40),
     principalContact: z.string().trim().max(40).optional().default(""),
     locationNote: z.string().trim().max(200).optional().default(""),
@@ -87,7 +89,7 @@ export const educationFeesCreateSchema = z
     if (goal < 500) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Outstanding + admission + exam fee must total at least Rs 500",
+        message: "Selected fee amounts must total at least Rs 500",
         path: ["outstandingFee"],
       });
     }
@@ -109,17 +111,24 @@ type FeeCreate = z.infer<typeof educationFeesCreateSchema>;
 function toFeeCreateInput(parsed: unknown, creatorId: string): CreateCampaignInput {
   const d = parsed as FeeCreate;
   const goal = feeGoalAmount(d);
+  const placeBits = [d.classGrade, d.institutionName, d.board]
+    .map((s) => s?.trim())
+    .filter(Boolean);
+  const placeLine = placeBits.length
+    ? `${d.studentName} studies at ${placeBits.join(" · ")}.`
+    : `${d.studentName} needs verified fee support.`;
   const story = [
-    `${d.studentName} studies in ${d.classGrade} at ${d.institutionName} (${d.board}).`,
+    placeLine,
     d.reason,
-    `Family monthly income: Rs ${d.familyIncome.toLocaleString()}.`,
     "Donations are paid directly to the school - never to the student.",
   ].join("\n\n");
 
   return {
     type: CampaignType.EDUCATION_FEES,
     creatorId,
-    title: `Fee assistance for ${d.studentName} - ${d.classGrade}`,
+    title: d.classGrade?.trim()
+      ? `Fee assistance for ${d.studentName} - ${d.classGrade}`
+      : `Fee assistance for ${d.studentName}`,
     summary: `Help cover verified school fees for ${d.studentName} at ${d.institutionName}.`,
     story,
     beneficiaryName: d.studentName,
@@ -138,14 +147,14 @@ function toFeeCreateInput(parsed: unknown, creatorId: string): CreateCampaignInp
       guardianCnic: d.guardianCnic,
       studentBForm: d.studentBForm,
       institutionName: d.institutionName,
-      classGrade: d.classGrade,
-      board: d.board,
+      classGrade: d.classGrade || "",
+      board: d.board || "",
       monthlyFee: d.monthlyFee,
       outstandingFee: d.outstandingFee,
       admissionFee: d.admissionFee,
       examFee: d.examFee,
       reason: d.reason,
-      familyIncome: d.familyIncome,
+      familyIncome: d.familyIncome ?? 0,
       schoolContact: d.schoolContact,
       principalContact: d.principalContact || "",
       locationNote: d.locationNote || "",
@@ -187,7 +196,6 @@ export const educationFeesPlugin: AssistanceTypeDefinition = {
     { id: "FEE_VOUCHER", label: "Fee voucher / challan", required: true },
     { id: "RESULT_CARD", label: "Result card", required: true },
     { id: "GUARDIAN_CNIC", label: "Guardian CNIC", required: false },
-    { id: "INCOME_PROOF", label: "Income proof", required: false },
     { id: "UTILITY_BILL", label: "Utility bills", required: false },
     { id: "SUPPORTING", label: "Supporting documents", required: false },
     { id: "SCHOOL_VERIFICATION", label: "School verification", required: true },

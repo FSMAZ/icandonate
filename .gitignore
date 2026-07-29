@@ -20,6 +20,9 @@
 .DS_Store
 *.pem
 
+# local proof uploads (fee vouchers, result cards, etc.)
+/storage/uploads
+
 # debug
 npm-debug.log*
 yarn-debug.log*

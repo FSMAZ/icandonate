@@ -83,11 +83,11 @@ export function CampaignList({
   if (campaigns.length === 0) {
     return (
       <EmptyState
-        title="No open campaigns yet"
-        description="Verified campaigns appear here after review. You can start a request anytime."
+        title="No open assist posts yet"
+        description="Verified need-help requests appear here after admin approval — like listings."
         actions={[
           {
-            label: browseCta || "Start a request",
+            label: browseCta || "Request help",
             href: newHref || "/assist",
           },
           {
@@ -101,27 +101,45 @@ export function CampaignList({
   }
 
   return (
-    <ul className="stagger-children grid gap-3 md:grid-cols-2">
-      {campaigns.map((c) => {
+    <ul className="stagger-children mt-2 grid gap-3 md:grid-cols-2">
+      {campaigns.map((c, index) => {
         const pct = Math.min(
           100,
           Math.round((c.raisedAmount / Math.max(c.goalAmount, 1)) * 100),
         );
         const beneficiary = c.beneficiary?.fullName ?? "Beneficiary";
+        const delay =
+          index % 3 === 0
+            ? "fade-up"
+            : index % 3 === 1
+              ? "fade-up-delay"
+              : "fade-up-delay-2";
+
         return (
-          <li
-            key={c.id}
-            className="rounded-2xl border border-border/80 bg-surface p-4 transition duration-soft ease-smooth hover:-translate-y-0.5 hover:border-wall/35"
-          >
-            <p className="text-xs font-semibold uppercase tracking-wide text-moss">
-              {c.type.replaceAll("_", " ")}
-            </p>
-            <h3 className="mt-1 font-display text-lg font-semibold text-ink">
+          <li key={c.id} className={`panel ${delay}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="badge-buy">Need help</span>
+              <span className="badge-soft">
+                {c.type.replaceAll("_", " ")}
+              </span>
+              {c.zakatEligible ? (
+                <span className="badge-soft">Zakat</span>
+              ) : null}
+              {c.sadaqahEligible ? (
+                <span className="badge-soft">Sadaqah</span>
+              ) : null}
+            </div>
+
+            <p className="mt-2 text-lg font-bold tracking-tight text-ink">
               {c.title}
-            </h3>
-            <p className="mt-1 line-clamp-2 text-sm text-ink-muted">
-              {c.summary || `For ${beneficiary}`}
             </p>
+            <p className="mt-0.5 text-sm text-ink-muted">
+              For {beneficiary}
+            </p>
+            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink">
+              {c.summary || `Verified assistance for ${beneficiary}`}
+            </p>
+
             <div
               className="mt-3 h-2 overflow-hidden rounded-full bg-sand-deep"
               role="progressbar"
@@ -139,12 +157,21 @@ export function CampaignList({
               Rs {c.raisedAmount.toLocaleString()} of Rs{" "}
               {c.goalAmount.toLocaleString()} ({pct}%)
             </p>
-            <Link
-              href={`/assist/c/${c.slug}`}
-              className="btn-primary mt-3 inline-flex text-sm"
-            >
-              View campaign
-            </Link>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link
+                href={`/assist/c/${c.slug}`}
+                className="btn-primary flex-1 !min-h-10 px-3 text-center text-sm"
+              >
+                Give / donate
+              </Link>
+              <Link
+                href={`/assist/c/${c.slug}`}
+                className="btn-secondary flex-1 !min-h-10 px-3 text-center text-sm"
+              >
+                View
+              </Link>
+            </div>
           </li>
         );
       })}

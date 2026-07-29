@@ -10,18 +10,19 @@ export default function FeeAssistBrowsePage({
 }) {
   const plugin = getPlugin(CampaignType.EDUCATION_FEES);
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-moss">
-            Education fees
+            Education fees · Assist listings
           </p>
           <h1 className="font-display text-3xl font-semibold text-ink">
-            Fee assistance campaigns
+            Fee assistance
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted">
-            Verified student fee support. Donations go directly to the school -
-            never to the student. School receipt closes each campaign.
+            Need-help posts appear here after admin approval — like book
+            listings. Give by donating; funds go to the school, never the
+            student.
           </p>
           <Link
             href="/verification#education-fees"
@@ -30,9 +31,14 @@ export default function FeeAssistBrowsePage({
             How fee verification works
           </Link>
         </div>
-        <Link href="/assist/fee/new" className="btn-primary">
-          Create request
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/assist/fee/new" className="btn-primary">
+            + Need help
+          </Link>
+          <Link href="/assist" className="btn-secondary">
+            All assist
+          </Link>
+        </div>
       </div>
 
       {searchParams?.submitted === "1" ? (

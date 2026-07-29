@@ -13,7 +13,7 @@ import { SocialIconLinks } from "@/components/landing/SocialIconLinks";
 const primaryLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/assist", label: "Assist" },
-  { href: "/listings", label: "Books" },
+  { href: "/listings", label: "Listing" },
   { href: "/messages", label: "Messages" },
   { href: "/volunteer", label: "Volunteer" },
   { href: "/future-plans", label: "Plans" },

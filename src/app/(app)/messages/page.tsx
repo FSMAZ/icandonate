@@ -343,21 +343,20 @@ function MessagesInner() {
   const listing = threadMeta?.listing;
 
   return (
-    <main className="mx-auto flex min-h-[calc(100dvh-11rem)] max-w-7xl flex-col px-3 py-4 sm:px-4 sm:py-6">
-      <div className="mb-4 px-1">
-        <h1 className="font-display text-2xl font-semibold text-wall sm:text-3xl">
+    <main className="mx-auto flex h-full max-w-7xl flex-col overflow-hidden px-3 py-3 sm:px-4 sm:py-4">
+      <div className="mb-2 shrink-0 px-1 sm:mb-3">
+        <h1 className="font-display text-xl font-semibold text-wall sm:text-2xl">
           Messages
         </h1>
-        <p className="mt-0.5 text-sm text-ink-muted">
-          Premium inbox for listing conversations - search, chat, and contact
-          details in one place.
+        <p className="mt-0.5 hidden text-sm text-ink-muted sm:block">
+          Inbox, chat, and contact details — no page scroll needed.
         </p>
       </div>
 
-      <div className="grid min-h-[70vh] flex-1 overflow-hidden rounded-2xl border border-border bg-sand/30 shadow-[0_22px_50px_-32px_rgba(101,67,33,0.55)] lg:grid-cols-[20rem_minmax(0,1fr)_18rem]">
+      <div className="grid min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-sand/30 shadow-[0_22px_50px_-32px_rgba(101,67,33,0.55)] lg:grid-cols-[18rem_minmax(0,1fr)_16rem]">
         {/* Inbox */}
-        <aside className="flex max-h-56 flex-col border-b border-border bg-surface lg:max-h-none lg:border-b-0 lg:border-r">
-          <div className="border-b border-border px-4 py-3">
+        <aside className="flex max-h-[32%] min-h-0 flex-col border-b border-border bg-surface lg:max-h-none lg:border-b-0 lg:border-r">
+          <div className="shrink-0 border-b border-border px-4 py-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="font-display text-base font-semibold text-ink">
                 Inbox
@@ -371,7 +370,7 @@ function MessagesInner() {
                 {unreadTotal} unread
               </p>
             )}
-            <label className="relative mt-3 block">
+            <label className="relative mt-2 block">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft">
                 ⌕
               </span>
@@ -482,7 +481,7 @@ function MessagesInner() {
         </aside>
 
         {/* Chat */}
-        <section className="flex min-h-[50vh] min-w-0 flex-col border-b border-border bg-surface lg:border-b-0 lg:border-r">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col border-b border-border bg-surface lg:border-b-0 lg:border-r">
           {!activeThreadId ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
               <p className="font-display text-xl font-semibold text-ink">
@@ -494,12 +493,12 @@ function MessagesInner() {
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 sm:px-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sand-deep text-sm font-semibold text-wall">
+              <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-2.5 sm:px-5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand-deep text-sm font-semibold text-wall">
                   {initials(displayName)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-lg font-semibold text-ink">
+                  <p className="truncate font-display text-base font-semibold text-ink">
                     {displayName}
                   </p>
                   <p className="truncate text-xs text-ink-muted">
@@ -516,7 +515,7 @@ function MessagesInner() {
               <div
                 ref={scrollRef}
                 onScroll={onChatScroll}
-                className="flex-1 space-y-1 overflow-y-auto bg-sand-deep/30 px-3 py-4 sm:px-5"
+                className="min-h-0 flex-1 space-y-1 overflow-y-auto bg-sand-deep/30 px-3 py-3 sm:px-5"
               >
                 {messages.length === 0 && (
                   <div className="mx-auto mt-12 max-w-xs rounded-2xl border border-dashed border-border bg-surface px-4 py-6 text-center shadow-sm">
@@ -587,7 +586,7 @@ function MessagesInner() {
 
               <form
                 onSubmit={sendMessage}
-                className="border-t border-border bg-surface p-3 sm:p-4"
+                className="shrink-0 border-t border-border bg-surface p-2.5 sm:p-3"
               >
                 <div className="flex items-end gap-2 rounded-2xl border border-border bg-sand/30 p-2 focus-within:border-wall/50">
                   <textarea
@@ -623,23 +622,23 @@ function MessagesInner() {
         </section>
 
         {/* Details */}
-        <aside className="hidden flex-col bg-sand/40 lg:flex">
+        <aside className="hidden min-h-0 flex-col overflow-hidden bg-sand/40 lg:flex">
           {!activeThreadId ? (
             <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-ink-muted">
               Contact and listing details appear here.
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-              <div className="rounded-2xl bg-wall p-4 text-sand shadow-sm">
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-3">
+              <div className="rounded-2xl bg-wall p-3.5 text-sand shadow-sm">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sand/70">
                   Contact details
                 </p>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sand text-sm font-bold text-wall">
+                <div className="mt-2.5 flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-sm font-bold text-wall">
                     {initials(displayName)}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate font-display text-lg font-semibold">
+                    <p className="truncate font-display text-base font-semibold">
                       {displayName}
                     </p>
                     <p className="text-xs text-sand/70">
@@ -651,12 +650,12 @@ function MessagesInner() {
                     </p>
                   </div>
                 </div>
-                <div className="mt-4 space-y-2 text-sm">
+                <div className="mt-3 space-y-2 text-sm">
                   <div className="rounded-xl bg-sand/10 px-3 py-2">
                     <p className="text-[10px] uppercase tracking-wide text-sand/60">
                       Email
                     </p>
-                    <p className="mt-0.5 break-all">
+                    <p className="mt-0.5 break-all text-xs sm:text-sm">
                       {threadMeta?.otherUser.email ||
                         "Hidden by privacy settings"}
                     </p>
@@ -673,7 +672,7 @@ function MessagesInner() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+              <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
                   Listing context
                 </p>
@@ -704,7 +703,7 @@ function MessagesInner() {
                   )}
                 </div>
                 {listing?.booksDetail && (
-                  <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-ink-muted">
+                  <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-ink-muted">
                     {listing.booksDetail}
                   </p>
                 )}
@@ -719,14 +718,14 @@ function MessagesInner() {
                 {listing?.id && (
                   <Link
                     href="/listings"
-                    className="mt-4 inline-flex text-xs font-semibold text-wall underline"
+                    className="mt-3 inline-flex text-xs font-semibold text-wall underline"
                   >
                     Browse public listings
                   </Link>
                 )}
               </div>
 
-              <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+              <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-moss">
                   Tips
                 </p>

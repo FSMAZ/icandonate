@@ -301,13 +301,25 @@ function ListingsPageInner() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="fade-up flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="fade-up mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-3 h-1.5 w-14 rounded-full bg-gradient-to-r from-wall via-brown to-moss" />
-          <h1 className="text-display-md font-semibold text-wall">Listings</h1>
-          <p className="mt-1 muted">
-            Browse books from other people. Your own posts stay on Dashboard.
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-moss">
+            School book listings
           </p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-ink sm:text-4xl">
+            Find books near you
+          </h1>
+          <p className="mt-2 max-w-2xl text-ink-muted">
+            Browse free or priced school books from people near your school.
+            Filter by town and institution, then contact the owner to arrange a
+            safe meetup. Your own posts stay on Dashboard.
+          </p>
+          <Link
+            href="/books"
+            className="mt-4 inline-flex text-sm font-semibold text-wall underline"
+          >
+            How to post a listing
+          </Link>
         </div>
         <Link href="/books" className="btn-primary shrink-0 px-5 text-sm">
           + New listing

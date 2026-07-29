@@ -74,13 +74,18 @@ export function parseEducationFeeDetails(
   };
 }
 
-export function feeGoalAmount(d: Pick<
-  EducationFeeDetails,
-  "outstandingFee" | "admissionFee" | "examFee"
->) {
+export function feeGoalAmount(
+  d: Pick<
+    EducationFeeDetails,
+    "monthlyFee" | "outstandingFee" | "admissionFee" | "examFee"
+  >,
+) {
   return Math.max(
     0,
-    (d.outstandingFee || 0) + (d.admissionFee || 0) + (d.examFee || 0),
+    (d.monthlyFee || 0) +
+      (d.outstandingFee || 0) +
+      (d.admissionFee || 0) +
+      (d.examFee || 0),
   );
 }
 
@@ -91,7 +96,6 @@ export const FEE_REQUIRED_DOC_KINDS = [
 
 export const FEE_OPTIONAL_DOC_KINDS = [
   "GUARDIAN_CNIC",
-  "INCOME_PROOF",
   "UTILITY_BILL",
   "SUPPORTING",
 ] as const;

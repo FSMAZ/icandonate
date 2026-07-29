@@ -349,29 +349,55 @@ export default function AdminRequestDetailPage() {
         ) : null}
 
         {tab === "documents" ? (
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {detail.documents.length === 0 ? (
               <li className="text-sm text-ink-muted">No documents.</li>
             ) : (
-              detail.documents.map((d) => (
-                <li
-                  key={d.id}
-                  className="rounded-xl border border-border/70 px-3 py-2 text-sm"
-                >
-                  <a
-                    href={d.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-wall underline"
+              detail.documents.map((d) => {
+                const isImage =
+                  d.url.startsWith("data:image/") ||
+                  d.url.startsWith("/api/uploads/") ||
+                  /\.(jpe?g|png|gif|webp)(\?|$)/i.test(d.url);
+                return (
+                  <li
+                    key={d.id}
+                    className="rounded-xl border border-border/70 px-3 py-3 text-sm"
                   >
-                    {d.label || d.kind}
-                  </a>
-                  <p className="text-xs text-ink-muted">
-                    {d.kind} · {d.source} ·{" "}
-                    {new Date(d.createdAt).toLocaleString()}
-                  </p>
-                </li>
-              ))
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <a
+                          href={d.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-wall underline"
+                        >
+                          {d.label || d.kind}
+                        </a>
+                        <p className="text-xs text-ink-muted">
+                          {d.kind} · {d.source} ·{" "}
+                          {new Date(d.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                      <a
+                        href={d.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-secondary !min-h-9 px-3 text-xs"
+                      >
+                        Open full size
+                      </a>
+                    </div>
+                    {isImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={d.url}
+                        alt={d.label || d.kind}
+                        className="mt-3 max-h-64 w-full rounded-lg border border-border object-contain bg-sand/40"
+                      />
+                    ) : null}
+                  </li>
+                );
+              })
             )}
           </ul>
         ) : null}
