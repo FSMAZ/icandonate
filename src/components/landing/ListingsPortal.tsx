@@ -441,7 +441,7 @@ export function ListingsPortal({
                 Community help in motion
               </h2>
               <p className="mt-2 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-                A live peek at school book posts and verified fee assistance - 
+                A live peek at book posts and verified fee assistance - 
                 side by side. Sign up to contact, donate, or start your own
                 request.
               </p>

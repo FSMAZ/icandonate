@@ -17,13 +17,6 @@ export function AuthShell({
     <div className="auth-shell">
       <aside className="auth-visual">
         <div className="shrink-0">
-          <Link
-            href="/"
-            className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-sand/70 transition hover:text-sand"
-          >
-            <span aria-hidden>←</span>
-            Back
-          </Link>
           <Link href="/" className="inline-flex" aria-label="icandonate home">
             <BrandLogo size="lg" onDark priority />
           </Link>

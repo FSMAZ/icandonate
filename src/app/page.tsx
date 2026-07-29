@@ -123,14 +123,14 @@ export default async function LandingPage() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:pb-24">
           <div className="fade-up max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-moss">
-              Verified Assistance · Sharing is Caring
+             Sharing is Caring. Verified. Trusted. Local.
             </p>
             <h1 className="mt-5 font-display text-display-xl font-semibold text-wall">
               Help that is verified first.
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
               Books, education fees, and medical support - one trusted platform.
-              Cases are verified before fundraising; book sharing stays school-local.
+              Cases are verified before fundraising; book sharing stays local.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link

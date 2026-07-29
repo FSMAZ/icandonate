@@ -7,7 +7,7 @@ const pillars = [
   {
     id: "books",
     label: "Books",
-    title: "School-local sharing",
+    title: "local sharing",
     body: "Buy, sell, or donate used books near your campus.",
     status: "Live",
     tone: "wall" as const,
@@ -263,7 +263,7 @@ export function HeroPlatformVisual({
                   Local · verified · private by default
                 </p>
                 <p className="text-[11px] text-ink-soft">
-                  Built for Karachi schools and families
+                  Built for Karachi and families
                 </p>
               </div>
             </div>
