@@ -2,7 +2,7 @@
  * Promote a user to admin (and optionally set password).
  *
  * Usage:
- *   npx tsx scripts/make-admin.ts
+ *   npx tsx scripts/make-admin.ts you@email.com
  *   npx tsx scripts/make-admin.ts you@email.com YourTempPass123
  */
 import path from "path";
@@ -15,7 +15,12 @@ loadEnv({ path: path.join(process.cwd(), ".env") });
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = (process.argv[2] || "faizan.freelance@gmail.com").trim().toLowerCase();
+  const email = process.argv[2]?.trim().toLowerCase();
+  if (!email) {
+    throw new Error(
+      "Usage: npx tsx scripts/make-admin.ts you@email.com [optionalPassword]",
+    );
+  }
   const password = process.argv[3]?.trim();
 
   const data: {
