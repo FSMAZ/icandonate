@@ -19,15 +19,35 @@ const primaryLinks = [
   { href: "/future-plans", label: "Plans" },
 ];
 
-const moreLinks = [
+/** Compact mobile top tabs (hamburger holds the rest). */
+const mobileTabLinks = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/messages", label: "Messages" },
+  { href: "/volunteer", label: "Volunteer" },
+];
+
+/** Mobile hamburger menu only (desktop keeps top primary nav). */
+const mobileMenuTop = [
   { href: "/settings", label: "Profile" },
-  { href: "/books", label: "List books" },
-  { href: "/assist/fee", label: "Fee assistance" },
-  { href: "/request-school", label: "Request to add" },
-  { href: "/verification", label: "How it works" },
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/settings", label: "Settings" },
 ];
+
+const mobileMenuMain = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/messages", label: "Messages" },
+  { href: "/volunteer", label: "Volunteer" },
+  { href: "/request-school", label: "Request to add" },
+];
+
+/** Desktop hamburger “more” links (top nav already covers main app). */
+const moreLinks = [
+  { href: "/settings", label: "Profile" },
+  { href: "/dashboard#listings", label: "My listings" },
+  { href: "/settings", label: "Settings" },
+  { href: "/request-school", label: "Request to add" },
+];
+
 
 export function AppNav() {
   const pathname = usePathname();
@@ -149,35 +169,48 @@ export function AppNav() {
                   role="menu"
                 >
                   <div className="flex flex-col p-1.5">
-                    <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft lg:hidden">
-                      App
+                    {/* Mobile: Profile / My listings / Settings */}
+                    <div className="lg:hidden">
+                      {mobileMenuTop.map((link) => (
+                        <Link
+                          key={`top-${link.label}`}
+                          href={link.href}
+                          role="menuitem"
+                          className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall"
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                      <div className="my-1 border-t border-border" />
+                      {mobileMenuMain.map((link) => (
+                        <Link
+                          key={`main-${link.href}`}
+                          href={link.href}
+                          role="menuitem"
+                          className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall"
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
                     </div>
-                    {primaryLinks.map((link) => (
-                      <Link
-                        key={`m-${link.href}`}
-                        href={link.href}
-                        role="menuitem"
-                        className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall lg:hidden"
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                    <div className="my-1 border-t border-border lg:hidden" />
-                    <div className="px-3 pb-1 pt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-                      More
+
+                    {/* Desktop: compact more menu */}
+                    <div className="hidden lg:block">
+                      {moreLinks.map((link) => (
+                        <Link
+                          key={`more-${link.label}`}
+                          href={link.href}
+                          role="menuitem"
+                          className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall"
+                          onClick={() => setMenuOpen(false)}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
                     </div>
-                    {moreLinks.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        role="menuitem"
-                        className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-sand hover:text-wall"
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
+
                     <div className="my-1 border-t border-border" />
                     <button
                       type="button"
@@ -185,7 +218,7 @@ export function AppNav() {
                       onClick={() => signOut({ callbackUrl: "/" })}
                       className="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink transition hover:bg-sand hover:text-wall"
                     >
-                      Logout
+                      Sign Out
                     </button>
                   </div>
                 </div>
@@ -195,7 +228,7 @@ export function AppNav() {
         </div>
 
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5 lg:hidden">
-          {primaryLinks.map((link) => {
+          {mobileTabLinks.map((link) => {
             const active =
               pathname === link.href ||
               (link.href !== "/dashboard" && pathname.startsWith(link.href));
