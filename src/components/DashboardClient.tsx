@@ -8,6 +8,7 @@ import type {
   DashboardListingStat,
   DashboardPerson,
 } from "@/lib/dashboard-data";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 type InitialDashboard = {
   listings: DashboardListingStat[];
@@ -67,6 +68,10 @@ export function DashboardClient({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{
+    listing: DashboardListingStat;
+    kind: "delete" | "sold" | "donated";
+  } | null>(null);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) {
@@ -166,11 +171,6 @@ export function DashboardClient({
   }
 
   async function deleteListing(listing: DashboardListingStat) {
-    const confirmed = window.confirm(
-      `Delete this ${listing.type} listing for ${listing.school}? It will be removed from the feed.`,
-    );
-    if (!confirmed) return;
-
     setDeletingId(listing.id);
     setError("");
     try {
@@ -184,6 +184,7 @@ export function DashboardClient({
       }
       setListings((prev) => prev.filter((l) => l.id !== listing.id));
       setPeople((prev) => prev.filter((p) => p.listingId !== listing.id));
+      setConfirmAction(null);
     } catch {
       setError("Could not delete listing");
     } finally {
@@ -215,11 +216,38 @@ export function DashboardClient({
             : l,
         ),
       );
+      setConfirmAction(null);
     } catch {
       setError("Could not update listing");
     } finally {
       setStatusUpdatingId(null);
     }
+  }
+
+  function confirmCopy(action: NonNullable<typeof confirmAction>) {
+    const place = action.listing.school;
+    if (action.kind === "delete") {
+      return {
+        title: "Delete this listing?",
+        description: `Delete this ${action.listing.type} listing for ${place}? It will be removed from the feed.`,
+        confirmLabel: "Delete",
+        tone: "danger" as const,
+      };
+    }
+    if (action.kind === "sold") {
+      return {
+        title: "Mark as sold?",
+        description: `Mark “${place}” as sold? Buyers will see it as closed.`,
+        confirmLabel: "Mark sold",
+        tone: "default" as const,
+      };
+    }
+    return {
+      title: "Mark as donated?",
+      description: `Mark “${place}” as donated? It will leave the active feed.`,
+      confirmLabel: "Mark donated",
+      tone: "default" as const,
+    };
   }
 
   const listing = listings[slideIndex] ?? null;
@@ -576,7 +604,9 @@ export function DashboardClient({
                         <>
                           <button
                             type="button"
-                            onClick={() => setListingStatus(listing, "sold")}
+                            onClick={() =>
+                              setConfirmAction({ listing, kind: "sold" })
+                            }
                             disabled={statusUpdatingId === listing.id}
                             className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                           >
@@ -584,7 +614,9 @@ export function DashboardClient({
                           </button>
                           <button
                             type="button"
-                            onClick={() => setListingStatus(listing, "donated")}
+                            onClick={() =>
+                              setConfirmAction({ listing, kind: "donated" })
+                            }
                             disabled={statusUpdatingId === listing.id}
                             className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                           >
@@ -605,7 +637,9 @@ export function DashboardClient({
                       )}
                       <button
                         type="button"
-                        onClick={() => deleteListing(listing)}
+                        onClick={() =>
+                          setConfirmAction({ listing, kind: "delete" })
+                        }
                         disabled={deletingId === listing.id}
                         className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-wall hover:bg-sand-deep hover:text-wall disabled:opacity-50"
                       >
@@ -716,6 +750,29 @@ export function DashboardClient({
           </section>
         </>
       )}
+
+      {confirmAction ? (
+        <ConfirmDialog
+          open
+          {...confirmCopy(confirmAction)}
+          busy={
+            confirmAction.kind === "delete"
+              ? deletingId === confirmAction.listing.id
+              : statusUpdatingId === confirmAction.listing.id
+          }
+          onCancel={() => {
+            if (deletingId || statusUpdatingId) return;
+            setConfirmAction(null);
+          }}
+          onConfirm={() => {
+            if (confirmAction.kind === "delete") {
+              void deleteListing(confirmAction.listing);
+            } else {
+              void setListingStatus(confirmAction.listing, confirmAction.kind);
+            }
+          }}
+        />
+      ) : null}
     </main>
   );
 }

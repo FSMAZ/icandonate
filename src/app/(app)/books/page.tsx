@@ -266,7 +266,7 @@ export default function BooksPage() {
       return;
     }
 
-    router.push(`/listings/${json.listing.id}`);
+    router.replace(`/listings/${json.listing.id}`);
     router.refresh();
   }
 

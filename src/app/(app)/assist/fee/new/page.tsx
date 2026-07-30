@@ -10,7 +10,6 @@ import {
 import { compressImageForUpload } from "@/lib/compress-image";
 
 const STEPS = ["Student", "Fees & proof", "Review"] as const;
-const REDIRECT_SECONDS = 5;
 
 const FEE_OPTIONS = [
   { key: "monthlyFee", label: "Monthly fee" },
@@ -26,8 +25,6 @@ export default function NewFeeAssistancePage() {
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [countdown, setCountdown] = useState(REDIRECT_SECONDS);
   const [selectedFees, setSelectedFees] = useState<FeeKey[]>([]);
   const [feeMenuOpen, setFeeMenuOpen] = useState(false);
   const [place, setPlace] = useState<InstitutionFilterValue>({
@@ -84,27 +81,6 @@ export default function NewFeeAssistancePage() {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!success) return;
-    setCountdown(REDIRECT_SECONDS);
-    const tick = window.setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) {
-          window.clearInterval(tick);
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 1000);
-    const go = window.setTimeout(() => {
-      router.push("/assist/fee?submitted=1");
-    }, REDIRECT_SECONDS * 1000);
-    return () => {
-      window.clearInterval(tick);
-      window.clearTimeout(go);
-    };
-  }, [success, router]);
 
   const goal = useMemo(() => {
     return selectedFees.reduce((sum, key) => {
@@ -243,53 +219,23 @@ export default function NewFeeAssistancePage() {
             "Request saved but could not submit for review. Try again from Assist.",
         );
       }
-      setSuccess(true);
+      const slug = json.campaign?.slug || json.case?.slug;
+      // Under review: open fee hub so the new request is visible immediately.
+      // If already published (rare), open the public page.
+      const published =
+        submitJson.campaign?.status === "PUBLISHED" ||
+        submitJson.status === "PUBLISHED";
+      router.replace(
+        published && slug
+          ? `/assist/c/${slug}`
+          : "/assist/fee?submitted=1",
+      );
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed");
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (success) {
-    return (
-      <main className="mx-auto flex min-h-[70vh] max-w-lg items-center justify-center px-4 py-12 sm:px-6">
-        <div className="w-full rounded-2xl border border-moss/30 bg-surface px-6 py-10 text-center shadow-[0_24px_50px_-36px_rgba(101,67,33,0.45)]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-moss/15 text-2xl font-bold text-moss">
-            ✓
-          </div>
-          <p className="mt-5 text-sm font-semibold uppercase tracking-[0.14em] text-moss">
-            Submitted
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-semibold text-ink">
-            Request sent to admin
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-            Your fee assistance request has been sent for admin review. It will
-            appear publicly only after approval. You can track the status on the
-            next page.
-          </p>
-          <p className="mt-6 text-sm font-semibold text-wall">
-            Redirecting in {countdown}s…
-          </p>
-          <div className="mx-auto mt-3 h-1.5 w-40 overflow-hidden rounded-full bg-sand-deep">
-            <div
-              className="h-full rounded-full bg-moss transition-all duration-1000 ease-linear"
-              style={{
-                width: `${((REDIRECT_SECONDS - countdown) / REDIRECT_SECONDS) * 100}%`,
-              }}
-            />
-          </div>
-          <button
-            type="button"
-            className="btn-primary mt-6 inline-flex"
-            onClick={() => router.push("/assist/fee?submitted=1")}
-          >
-            View status now
-          </button>
-        </div>
-      </main>
-    );
   }
 
   const selectedLabels = FEE_OPTIONS.filter((o) =>
