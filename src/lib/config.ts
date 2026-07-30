@@ -160,6 +160,10 @@ export const HANDOVER_COORDINATE_MESSAGE =
 
 /** Social profile links: update hrefs when final URLs are ready. */
 export const SOCIAL_LINKS = [
+  {
+    label: "WhatsApp",
+    href: "https://whatsapp.com/channel/0029VbDiiupFHWq4vQxRjh29",
+  },
   { label: "Instagram", href: "https://instagram.com/" },
   { label: "Facebook", href: "https://www.facebook.com/ICanDonatecom" },
   { label: "X / Twitter", href: "https://x.com/icandonate_com" },
