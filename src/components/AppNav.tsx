@@ -37,6 +37,7 @@ const mobileMenuMain = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/messages", label: "Messages" },
   { href: "/volunteer", label: "Volunteer" },
+  { href: "/careers", label: "Careers" },
   { href: "/request-school", label: "Request to add" },
 ];
 
@@ -46,6 +47,7 @@ const moreLinks = [
   { href: "/dashboard#listings", label: "My listings" },
   { href: "/settings", label: "Settings" },
   { href: "/request-school", label: "Request to add" },
+  { href: "/careers", label: "Careers" },
 ];
 
 

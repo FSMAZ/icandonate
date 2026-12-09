@@ -23,10 +23,12 @@ export async function sendAppEmail({
   to,
   subject,
   html,
+  replyTo,
 }: {
   to: string;
   subject: string;
   html: string;
+  replyTo?: string;
 }): Promise<{ sent: boolean; previewHtml?: string }> {
   const key = process.env.RESEND_API_KEY?.trim();
   const from =
@@ -40,7 +42,13 @@ export async function sendAppEmail({
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from, to, subject, html }),
+      body: JSON.stringify({
+        from,
+        to,
+        subject,
+        html,
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
     });
     if (!res.ok) {
       const text = await res.text();

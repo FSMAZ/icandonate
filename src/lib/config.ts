@@ -88,6 +88,45 @@ export const BOOK_SUBJECTS = [
   "Other",
 ];
 
+/** School subjects on the teacher job form. */
+export const TEACHER_SUBJECTS = [
+  "English",
+  "Urdu",
+  "Maths",
+  "Science",
+  "Physics",
+  "Chemistry",
+  "Biology",
+  "Islamiat",
+  "Pakistan Studies",
+  "History",
+  "Geography",
+  "Computer",
+] as const;
+
+/** Class bands a teacher can cover. */
+export const TEACHER_GRADES = [
+  "Playgroup / Nursery",
+  "Class 1–5",
+  "Class 6–8",
+  "Class 9–10 / Matric",
+  "O Levels",
+  "A Levels",
+] as const;
+
+export const TEACHER_EXPERIENCE = [
+  { value: "under_1", label: "Less than 1 year" },
+  { value: "1_2", label: "1–2 years" },
+  { value: "3_5", label: "3–5 years" },
+  { value: "5_plus", label: "More than 5 years" },
+] as const;
+
+export const TEACHER_MODES = [
+  { value: "in_person", label: "In person in Karachi" },
+  { value: "online", label: "Online" },
+  { value: "both", label: "In person and online" },
+] as const;
+
 export const BOOK_CONDITIONS = [
   { value: "like_new", label: "Like new" },
   { value: "good", label: "Good" },

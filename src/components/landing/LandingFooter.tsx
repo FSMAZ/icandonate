@@ -40,6 +40,11 @@ export function LandingFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/careers" className="transition hover:text-white">
+                Careers
+              </Link>
+            </li>
+            <li>
               <Link href="/future-plans" className="transition hover:text-white">
                 Future Plans
               </Link>
