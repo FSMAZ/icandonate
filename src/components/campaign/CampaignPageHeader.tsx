@@ -9,13 +9,12 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 const guestLinks = [
   { href: "/assist/fee", label: "Fees Assist" },
   { href: "/listings", label: "Book Listing" },
-  { href: "/volunteer", label: "Volunteer" },
   { href: "/verification", label: "How it works" },
 ];
 
 /**
  * Logged-in: full AppNav menu.
- * Guest: logo + Fees Assist / Book Listing / Volunteer / How it works + Login.
+ * Guest: logo + Fees Assist / Book Listing / How it works + Login.
  */
 export function CampaignPageHeader({
   browseHref,

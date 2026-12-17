@@ -45,7 +45,9 @@ function SignupForm() {
   const [serverError, setServerError] = useState("");
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [signedEmail, setSignedEmail] = useState("");
-  const [devVerifyUrl, setDevVerifyUrl] = useState("");
+  const [emailSent, setEmailSent] = useState(true);
+  const [resendNote, setResendNote] = useState("");
+  const [resending, setResending] = useState(false);
   const {
     register,
     handleSubmit,
@@ -70,7 +72,7 @@ function SignupForm() {
     }
 
     setSignedEmail(data.email.toLowerCase().trim());
-    setDevVerifyUrl(json.verifyUrl ?? "");
+    setEmailSent(Boolean(json.emailSent));
     setWelcomeOpen(true);
   }
 
@@ -187,19 +189,59 @@ function SignupForm() {
               Welcome to icandonate
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              We sent a verification link to{" "}
-              <span className="font-semibold text-ink">{signedEmail}</span>.
-              Please check your email and click the link to activate your
-              account, then log in.
+              {emailSent ? (
+                <>
+                  We sent a verification link to{" "}
+                  <span className="font-semibold text-ink">{signedEmail}</span>.
+                  Open that email and tap the link to activate your account,
+                  then log in. Check Spam if it is not in your inbox.
+                </>
+              ) : (
+                <>
+                  Your account was created, but the verification email to{" "}
+                  <span className="font-semibold text-ink">{signedEmail}</span>{" "}
+                  could not be sent. Please try again in a few minutes.
+                </>
+              )}
             </p>
-            {devVerifyUrl && (
-              <p className="mt-3 break-all rounded-xl bg-sand-deep px-3 py-2 text-xs text-ink-muted">
-                Dev verify link:{" "}
-                <a href={devVerifyUrl} className="text-wall underline">
-                  {devVerifyUrl}
-                </a>
+            {!emailSent ? (
+              <button
+                type="button"
+                className="btn-secondary mt-4 w-full"
+                disabled={resending}
+                onClick={async () => {
+                  setResendNote("");
+                  setResending(true);
+                  try {
+                    const res = await fetch("/api/auth/resend-verification", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ email: signedEmail }),
+                    });
+                    const json = await res.json();
+                    if (!res.ok) {
+                      setResendNote(
+                        json.error ?? "Could not send the verification email",
+                      );
+                      return;
+                    }
+                    setEmailSent(true);
+                    setResendNote(json.message ?? "Verification email sent.");
+                  } catch {
+                    setResendNote("Could not send the verification email");
+                  } finally {
+                    setResending(false);
+                  }
+                }}
+              >
+                {resending ? "Sending…" : "Send the email again"}
+              </button>
+            ) : null}
+            {resendNote ? (
+              <p className="mt-3 text-sm text-ink-muted" role="status">
+                {resendNote}
               </p>
-            )}
+            ) : null}
             <button
               type="button"
               className="btn-primary mt-5 w-full"

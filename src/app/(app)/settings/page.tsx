@@ -245,7 +245,7 @@ export default function SettingsPage() {
           <fieldset className="flex flex-col gap-2">
             <legend className="label-text">Contact priority</legend>
             <p className="text-xs text-ink-soft">
-              What neighbours see when they tap Contact on your listing. Select
+              What other members see when they tap Contact on your listing. Select
               one or more.
             </p>
             <div className="mt-1 flex flex-col gap-2">

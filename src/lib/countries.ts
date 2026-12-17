@@ -1244,6 +1244,14 @@ export const COUNTRIES: Country[] = [
 
 export const DEFAULT_COUNTRY_CODE = "PK";
 
+/** Countries the header picker can offer. Pakistan only for now. */
+export const SELECTABLE_COUNTRY_CODES = ["PK"] as const;
+
+export function getSelectableCountries(): Country[] {
+  const allowed = new Set<string>(SELECTABLE_COUNTRY_CODES);
+  return COUNTRIES.filter((country) => allowed.has(country.code));
+}
+
 export function getCountry(code: string): Country {
   return (
     COUNTRIES.find((c) => c.code === code) ??

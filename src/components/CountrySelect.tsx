@@ -2,13 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  COUNTRIES,
   DEFAULT_COUNTRY_CODE,
   getCountry,
+  getSelectableCountries,
   type Country,
 } from "@/lib/countries";
 
 const STORAGE_KEY = "icandonate_country";
+const SELECTABLE_COUNTRIES = getSelectableCountries();
+const ONLY_COUNTRY =
+  SELECTABLE_COUNTRIES.length === 1 ? SELECTABLE_COUNTRIES[0] : null;
 
 function FlagImg({
   code,
@@ -49,16 +52,27 @@ export function CountrySelect({
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Country>(() =>
-    getCountry(DEFAULT_COUNTRY_CODE)
+  const [selected, setSelected] = useState<Country>(
+    () => ONLY_COUNTRY ?? getCountry(DEFAULT_COUNTRY_CODE),
   );
   const rootRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (ONLY_COUNTRY) {
+      setSelected(ONLY_COUNTRY);
+      try {
+        localStorage.setItem(STORAGE_KEY, ONLY_COUNTRY.code);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) setSelected(getCountry(saved));
+      const match = SELECTABLE_COUNTRIES.find((country) => country.code === saved);
+      if (match) setSelected(match);
     } catch {
       // ignore
     }
@@ -81,8 +95,8 @@ export function CountrySelect({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return COUNTRIES;
-    return COUNTRIES.filter(
+    if (!q) return SELECTABLE_COUNTRIES;
+    return SELECTABLE_COUNTRIES.filter(
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.code.toLowerCase().includes(q)
@@ -100,15 +114,24 @@ export function CountrySelect({
     }
   }
 
+  const locked = Boolean(ONLY_COUNTRY);
+
   return (
     <div ref={rootRef} className={`relative z-[70] ${className}`}>
       <button
         type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
+        aria-haspopup={locked ? undefined : "listbox"}
+        aria-expanded={locked ? undefined : open}
         aria-label={`Country: ${selected.name}`}
-        onClick={() => setOpen((v) => !v)}
-        className={`inline-flex items-center justify-center gap-1.5 border border-border bg-surface font-semibold text-ink transition hover:border-brown hover:shadow-md ${
+        disabled={locked}
+        onClick={() => {
+          if (!locked) setOpen((v) => !v);
+        }}
+        className={`inline-flex items-center justify-center gap-1.5 border border-border bg-surface font-semibold text-ink ${
+          locked
+            ? "cursor-default"
+            : "transition hover:border-brown hover:shadow-md"
+        } ${
           compact
             ? "h-10 min-h-10 rounded-xl px-3 text-sm"
             : "min-h-11 rounded-xl px-3 text-sm"
@@ -122,25 +145,27 @@ export function CountrySelect({
             {selected.name}
           </span>
         )}
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-          className={`shrink-0 text-ink-soft transition-transform duration-200 ${
-            open ? "rotate-180" : ""
-          }`}
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        {locked ? null : (
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+            className={`shrink-0 text-ink-soft transition-transform duration-200 ${
+              open ? "rotate-180" : ""
+            }`}
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        )}
       </button>
 
-      {open && (
+      {!locked && open && (
         <div
           className={`country-menu absolute top-[calc(100%+0.45rem)] z-[80] w-[min(17.5rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_18px_40px_-18px_rgba(101,67,33,0.55)] ${
             menuAlign === "right" ? "right-0" : "left-0"

@@ -152,6 +152,7 @@ export default function BooksPage() {
   const [placeOwnership, setPlaceOwnership] = useState<
     InstitutionFilterValue["ownership"]
   >("");
+  const [placeSchoolName, setPlaceSchoolName] = useState("");
 
   const placeValue: InstitutionFilterValue = {
     town: placeTown,
@@ -159,6 +160,7 @@ export default function BooksPage() {
     institutionType: institutionType ?? "",
     ownership: placeOwnership,
     schoolId,
+    schoolName: placeSchoolName,
     grade,
   };
 
@@ -286,8 +288,8 @@ export default function BooksPage() {
         </h1>
         <p className="brand-sub">
           {listingType === "sell"
-            ? "Tell neighbours exactly what you are offering."
-            : "Tell neighbours exactly what you need."}
+            ? "Tell people exactly which books you are offering."
+            : "Tell people exactly which books you need."}
         </p>
       </div>
 
@@ -364,6 +366,7 @@ export default function BooksPage() {
                     });
                   }
                   setValue("schoolId", next.schoolId, { shouldValidate: true });
+                  setPlaceSchoolName(next.schoolName ?? "");
                   setValue("grade", next.grade, { shouldValidate: true });
                 }}
                 errors={{
@@ -442,8 +445,8 @@ export default function BooksPage() {
                 }
               />
               <span className="text-xs text-ink-muted">
-                Anything you mention, write it in this style so neighbours know
-                exactly what you have or need.
+                Write the titles clearly so the other person knows exactly
+                which books you have or need.
               </span>
               {errors.booksDetail && (
                 <span className="error-text">{errors.booksDetail.message}</span>
@@ -558,7 +561,7 @@ export default function BooksPage() {
                 className="input min-h-[80px] resize-y"
                 placeholder={
                   listingType === "sell"
-                    ? "Example: Ready after Friday prayers, some pages highlighted"
+                    ? "Example: Ready after Friday prayers. A few pages have pen marks."
                     : "Example: Need before new term starts, can collect anytime"
                 }
               />
@@ -634,7 +637,18 @@ export default function BooksPage() {
                 {HANDOVER_COORDINATE_MESSAGE}
               </p>
               <div className="mt-3 flex flex-col gap-2">
-                {MEETUP_METHODS.map((method) => (
+                {MEETUP_METHODS.map((method) => {
+                  const atInstitution = method.value === "school";
+                  const place = placeSchoolName.trim();
+                  const label =
+                    atInstitution && place
+                      ? `Meet at ${place}`
+                      : method.label;
+                  const hint =
+                    atInstitution && place
+                      ? `Hand over inside or outside ${place}`
+                      : method.hint;
+                  return (
                   <label key={method.value} className="choice">
                     <input
                       type="radio"
@@ -643,14 +657,15 @@ export default function BooksPage() {
                     />
                     <span>
                       <span className="block text-base font-medium">
-                        {method.label}
+                        {label}
                       </span>
                       <span className="block text-xs text-ink-muted">
-                        {method.hint}
+                        {hint}
                       </span>
                     </span>
                   </label>
-                ))}
+                  );
+                })}
               </div>
               {errors.meetupMethod && (
                 <span className="error-text">

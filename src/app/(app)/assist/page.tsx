@@ -100,11 +100,7 @@ export default function AssistHubPage() {
       />
 
       <p className="mt-10 text-sm text-ink-muted">
-        Looking for volunteer work instead?{" "}
-        <Link href="/volunteer" className="font-semibold text-wall underline">
-          Join as a volunteer
-        </Link>
-        . For books, use{" "}
+        For books, use{" "}
         <Link href="/listings" className="font-semibold text-wall underline">
           Listing
         </Link>

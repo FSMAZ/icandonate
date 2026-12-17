@@ -30,6 +30,8 @@ export type InstitutionFilterValue = {
   /** Kept for API compatibility; UI no longer filters by ownership */
   ownership: OwnershipValue | "";
   schoolId: string;
+  /** Display name of the selected institution, when one is picked. */
+  schoolName?: string;
   grade: string;
 };
 
@@ -181,7 +183,7 @@ export function InstitutionCascade({
     if (!isCollege || !value.areaId || areasLoading) return;
     if (areas.length === 0) return;
     if (!areas.some((a) => a.id === value.areaId)) {
-      onChange({ ...value, areaId: "", schoolId: "" });
+      onChange({ ...value, areaId: "", schoolId: "", schoolName: "" });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only reconcile stale campus
   }, [isCollege, areas, areasLoading, value.areaId]);
@@ -289,6 +291,7 @@ export function InstitutionCascade({
       areaId: "",
       ownership: isCollege ? value.ownership : "",
       schoolId: "",
+      schoolName: "",
     });
     setShowAdd(false);
   }
@@ -298,6 +301,7 @@ export function InstitutionCascade({
       ...value,
       areaId,
       schoolId: "",
+      schoolName: "",
       // Only default to School for school/institute flows - never for college.
       institutionType:
         value.institutionType ||
@@ -315,6 +319,7 @@ export function InstitutionCascade({
       areaId: "",
       ownership: "",
       schoolId: "",
+      schoolName: "",
       grade: "",
     });
     setShowAdd(false);
@@ -349,7 +354,10 @@ export function InstitutionCascade({
         setAddError(json.error ?? "Could not submit");
         return;
       }
-      setToast(json.message ?? "Submitted for review");
+      setToast(
+        json.message ??
+          "Submitted. It will show in this list after we approve it.",
+      );
       setAddName("");
       setAddBoard("");
       setAddAreaId("");
@@ -509,6 +517,7 @@ export function InstitutionCascade({
                     const picked = institutions.find((s) => s.id === id);
                     patch({
                       schoolId: id,
+                      schoolName: picked?.name ?? "",
                       ...(picked?.areaId ? { areaId: picked.areaId } : {}),
                     });
                   }}
@@ -551,6 +560,14 @@ export function InstitutionCascade({
             placeReady &&
             !isUniversity && (
               <div className="rounded-xl border border-border/70 bg-sand/40 px-3 py-2.5">
+                {toast ? (
+                  <p
+                    className="mb-2 rounded-lg border border-moss/30 bg-moss/10 px-2.5 py-2 text-sm text-ink"
+                    role="status"
+                  >
+                    {toast}
+                  </p>
+                ) : null}
                 {!showAdd ? (
                   <button
                     type="button"
@@ -626,11 +643,6 @@ export function InstitutionCascade({
                       </button>
                     </div>
                   </form>
-                )}
-                {toast && (
-                  <p className="mt-2 rounded-lg bg-sand-deep px-2.5 py-2 text-sm text-ink">
-                    {toast}
-                  </p>
                 )}
               </div>
             )}

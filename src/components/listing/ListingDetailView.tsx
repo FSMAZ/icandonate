@@ -49,8 +49,18 @@ function conditionLabel(value: string | null) {
   return null;
 }
 
-function meetupLabel(value: string) {
-  return MEETUP_METHODS.find((m) => m.value === value)?.label ?? value;
+function meetupLabel(listing: ListingDetailData) {
+  if (
+    listing.meetupMethod === "school" &&
+    listing.school &&
+    listing.institutionType !== "OTHER"
+  ) {
+    return `Meet at ${listing.school}`;
+  }
+  return (
+    MEETUP_METHODS.find((m) => m.value === listing.meetupMethod)?.label ??
+    listing.meetupMethod
+  );
 }
 
 export function ListingDetailView({ listing }: { listing: ListingDetailData }) {
@@ -186,7 +196,7 @@ export function ListingDetailView({ listing }: { listing: ListingDetailData }) {
             </h2>
             <div className="mt-4 rounded-2xl border border-moss/25 bg-moss/5 p-5">
               <p className="font-display text-lg font-semibold text-moss">
-                {meetupLabel(listing.meetupMethod)}
+                {meetupLabel(listing)}
               </p>
               <p className="mt-1 text-sm text-ink-muted">
                 Prefer school or public meetup points. Confirm area before sharing

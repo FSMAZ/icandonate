@@ -59,12 +59,21 @@ export async function POST(request: Request) {
       html: passwordResetEmailHtml(user.name, resetUrl),
     });
 
+    if (!mail.sent) {
+      console.error("[password reset email not sent]", { email: user.email });
+      return NextResponse.json(
+        {
+          error:
+            "Could not send the reset email right now. Please try again in a few minutes.",
+        },
+        { status: 502 },
+      );
+    }
+
     return NextResponse.json({
       ok: true,
       message: okMessage,
-      emailSent: mail.sent,
-      // Dev fallback when Resend is not configured
-      resetUrl: mail.sent ? undefined : resetUrl,
+      emailSent: true,
     });
   } catch (error) {
     console.error("Forgot password error:", error);

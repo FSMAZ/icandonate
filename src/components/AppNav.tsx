@@ -15,7 +15,6 @@ const primaryLinks = [
   { href: "/assist/fee", label: "Fees Assist" },
   { href: "/listings", label: "Book Listing" },
   { href: "/messages", label: "Messages" },
-  { href: "/volunteer", label: "Volunteer" },
   { href: "/future-plans", label: "Plans" },
 ];
 
@@ -23,7 +22,6 @@ const primaryLinks = [
 const mobileTabLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/messages", label: "Messages" },
-  { href: "/volunteer", label: "Volunteer" },
 ];
 
 /** Mobile hamburger menu only (desktop keeps top primary nav). */
@@ -36,7 +34,6 @@ const mobileMenuTop = [
 const mobileMenuMain = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/messages", label: "Messages" },
-  { href: "/volunteer", label: "Volunteer" },
   { href: "/careers", label: "Careers" },
   { href: "/request-school", label: "Request to add" },
 ];

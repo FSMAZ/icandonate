@@ -16,7 +16,6 @@ type Form = z.infer<typeof schema>;
 export default function ForgotPasswordPage() {
   const [serverError, setServerError] = useState("");
   const [doneMessage, setDoneMessage] = useState("");
-  const [devResetUrl, setDevResetUrl] = useState("");
 
   const {
     register,
@@ -29,7 +28,6 @@ export default function ForgotPasswordPage() {
   async function onSubmit(data: Form) {
     setServerError("");
     setDoneMessage("");
-    setDevResetUrl("");
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
@@ -45,7 +43,6 @@ export default function ForgotPasswordPage() {
         json.message ||
           "If an account exists for that email, we sent a reset link.",
       );
-      if (json.resetUrl) setDevResetUrl(json.resetUrl);
     } catch {
       setServerError("Network error. Please try again.");
     }
@@ -65,14 +62,6 @@ export default function ForgotPasswordPage() {
           >
             {doneMessage}
           </p>
-          {devResetUrl ? (
-            <p className="break-all rounded-xl bg-sand-deep px-3 py-2 text-xs text-ink-muted">
-              Dev reset link:{" "}
-              <a href={devResetUrl} className="text-wall underline">
-                {devResetUrl}
-              </a>
-            </p>
-          ) : null}
           <Link href="/login" className="btn-primary inline-flex w-full justify-center">
             Back to login
           </Link>

@@ -136,8 +136,8 @@ export const BOOK_CONDITIONS = [
 export const MEETUP_METHODS = [
   {
     value: "school",
-    label: "Meet at school",
-    hint: "Hand over inside / outside the school gate",
+    label: "Meet at school / college",
+    hint: "Hand over at the school or college selected on this listing",
   },
   {
     value: "pickup",
@@ -203,7 +203,7 @@ export const SOCIAL_LINKS = [
     label: "WhatsApp",
     href: "https://whatsapp.com/channel/0029VbDiiupFHWq4vQxRjh29",
   },
-  { label: "Instagram", href: "https://instagram.com/" },
+  { label: "Instagram", href: "https://www.instagram.com/icandonate/" },
   { label: "Facebook", href: "https://www.facebook.com/ICanDonatecom" },
   { label: "X / Twitter", href: "https://x.com/icandonate_com" },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/icandonate.com/" },

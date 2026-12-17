@@ -14,7 +14,6 @@ const guestLinks = [
   { href: "#listings", label: "Listings" },
   { href: "#faq", label: "FAQ" },
   { href: "/future-plans", label: "Future Plans" },
-  { href: "/volunteer", label: "Volunteer" },
   { href: "/careers", label: "Careers" },
   { href: "/feedback", label: "Feedback" },
 ];
@@ -24,7 +23,6 @@ const loggedInLinks = [
   { href: "/assist/fee", label: "Fees Assist" },
   { href: "/listings", label: "Book Listing" },
   { href: "/messages", label: "Messages" },
-  { href: "/volunteer", label: "Volunteer" },
   { href: "/careers", label: "Careers" },
   { href: "/request-school", label: "Request to add" },
   { href: "/feedback", label: "Feedback" },

@@ -84,13 +84,17 @@ export async function POST(request: Request) {
       html: welcomeVerifyEmailHtml(user.name, verifyUrl),
     });
 
+    if (!mail.sent) {
+      console.error("[signup verification email not sent]", {
+        email: normalizedEmail,
+      });
+    }
+
     return NextResponse.json(
       {
         user,
         needsVerification: true,
         emailSent: mail.sent,
-        // Dev fallback when SMTP/Resend is not configured
-        verifyUrl: mail.sent ? undefined : verifyUrl,
       },
       { status: 201 }
     );

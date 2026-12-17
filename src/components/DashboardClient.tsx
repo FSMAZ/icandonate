@@ -267,7 +267,7 @@ export function DashboardClient({
           >
             Profile setup
           </Link>{" "}
-          so neighbours can coordinate meetups.
+          so you can coordinate the handover in messages.
         </div>
       )}
 
@@ -402,7 +402,7 @@ export function DashboardClient({
                 Browse other books
               </p>
               <p className="mt-1 text-sm text-ink-muted">
-                See what neighbours listed near your school.
+                See what people listed near your school.
               </p>
             </Link>
             <Link

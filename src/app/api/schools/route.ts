@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { InstitutionType, Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
+import { FEEDBACK_TO_EMAIL } from "@/lib/config";
+import { brandedEmailHtml, sendAppEmail } from "@/lib/email";
 import { findSimilarSchool } from "@/lib/school-match";
 import { dedupeCampusSchools, dedupeInstitutionsByName } from "@/lib/school-dedupe";
 import { prisma } from "@/lib/prisma";
@@ -227,11 +229,28 @@ export async function POST(request: Request) {
       },
     });
 
+    const mail = await sendAppEmail({
+      to: FEEDBACK_TO_EMAIL,
+      subject: `Add institution: ${school.name}`,
+      html: brandedEmailHtml(`
+        <h2 style="margin:0 0 12px;font-size:20px;color:#654321;">New institution to review</h2>
+        <p style="margin:0 0 8px;"><strong>Name:</strong> ${escapeHtml(school.name)}</p>
+        <p style="margin:0 0 8px;"><strong>Type:</strong> ${escapeHtml(school.type)}</p>
+        <p style="margin:0 0 8px;"><strong>Board:</strong> ${escapeHtml(school.board || "Not given")}</p>
+        <p style="margin:0;">Submitted from the Add it form. It stays pending until an admin approves it.</p>
+      `),
+    });
+    if (!mail.sent) {
+      console.error("[institution request email not sent]", {
+        id: school.id,
+        name: school.name,
+      });
+    }
+
     return NextResponse.json(
       {
         school,
-        message:
-          "Submitted for verification. It'll be available once approved.",
+        message: `"${school.name}" was submitted. It will show in the list after we approve it.`,
       },
       { status: 201 },
     );
@@ -242,4 +261,12 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }

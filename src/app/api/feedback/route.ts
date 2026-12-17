@@ -23,9 +23,10 @@ export async function POST(request: Request) {
     }
 
     const { name, email, message } = parsed.data;
+    const isContact = message.startsWith("[Contact Us]");
     const html = `
       <div style="font-family:Arial,sans-serif;line-height:1.5;color:#2a1c12">
-        <h2>New feedback from icandonate</h2>
+        <h2>${isContact ? "New contact message" : "New feedback"} from icandonate</h2>
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
         <p><strong>Message:</strong></p>
@@ -35,17 +36,23 @@ export async function POST(request: Request) {
 
     const result = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
-      subject: `Feedback from ${name}`,
+      replyTo: email.trim(),
+      subject: `${isContact ? "Contact" : "Feedback"} from ${name}`,
       html: brandedEmailHtml(html),
     });
 
-    if (!result.sent && process.env.NODE_ENV === "production") {
-      // Still accept the request so UX stays calm if email provider is unset;
-      // log payload for ops.
-      console.info("[feedback received]", { name, email, message });
+    if (!result.sent) {
+      console.error("[feedback email not sent]", { name, email });
+      return NextResponse.json(
+        {
+          error:
+            "Could not send your message right now. Please email icandonatecom@gmail.com directly.",
+        },
+        { status: 502 },
+      );
     }
 
-    return NextResponse.json({ ok: true, emailed: result.sent });
+    return NextResponse.json({ ok: true, emailed: true });
   } catch (error) {
     console.error("Feedback error:", error);
     return NextResponse.json(
