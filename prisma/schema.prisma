@@ -257,6 +257,7 @@ model User {
   submittedSchools   School[]  @relation("SchoolSubmitter")
   reviewedSchools    School[]  @relation("SchoolReviewer")
   volunteerInterests VolunteerInterest[]
+  teacherApplications TeacherApplication[]
 
   campaignsCreated   Campaign[]      @relation("CampaignCreator")
   verificationsDone       Verification[]            @relation("Verifier")
@@ -433,6 +434,25 @@ model VolunteerInterest {
   @@index([email, createdAt])
   @@index([userId])
   @@index([areaId])
+}
+
+model TeacherApplication {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  email          String
+  phone          String
+  schoolName     String
+  schoolLocation String
+  subjects       String
+  status         String   @default("new")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email, createdAt])
+  @@index([schoolName])
 }
 
 // ─── Campaign domain ─────────────────────────────────────────────────────────

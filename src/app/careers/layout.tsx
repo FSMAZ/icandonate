@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Careers",
   description:
-    "icandonate is hiring a teacher in Karachi. Apply with your subjects, classes, and contact details.",
+    "icandonate is hiring a teacher for remote work over 15 days. Male and female teachers can apply.",
   alternates: { canonical: "/careers" },
 };
 

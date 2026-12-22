@@ -1,28 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
-import {
-  LISTING_CITY,
-  TEACHER_EXPERIENCE,
-  TEACHER_GRADES,
-  TEACHER_MODES,
-  TEACHER_SUBJECTS,
-} from "@/lib/config";
+import { TEACHER_SUBJECTS } from "@/lib/config";
 
-const experienceValues = TEACHER_EXPERIENCE.map((item) => item.value) as [
-  (typeof TEACHER_EXPERIENCE)[number]["value"],
-  ...(typeof TEACHER_EXPERIENCE)[number]["value"][],
-];
-
-const modeValues = TEACHER_MODES.map((item) => item.value) as [
-  (typeof TEACHER_MODES)[number]["value"],
-  ...(typeof TEACHER_MODES)[number]["value"][],
-];
+const APPLY_PATH = "/careers?apply=1";
+const LOGIN_HREF = `/login?next=${encodeURIComponent(APPLY_PATH)}`;
+const SIGNUP_HREF = `/signup?next=${encodeURIComponent(APPLY_PATH)}`;
 
 const schema = z.object({
   name: z.string().min(2, "Enter your name").max(80),
@@ -30,44 +20,47 @@ const schema = z.object({
   phone: z
     .string()
     .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
-  city: z.string().min(2, "Enter your city").max(80),
+  schoolName: z.string().min(2, "Enter your school name").max(160),
+  schoolLocation: z.string().min(2, "Enter the school location").max(160),
   subjects: z
     .array(z.enum(TEACHER_SUBJECTS))
     .min(1, "Select at least one subject"),
-  grades: z
-    .array(z.enum(TEACHER_GRADES))
-    .min(1, "Select at least one class band"),
-  qualification: z
-    .string()
-    .min(2, "Enter your qualification")
-    .max(160),
-  experience: z.enum(experienceValues, { message: "Select your experience" }),
-  mode: z.enum(modeValues, { message: "Select how you can teach" }),
-  about: z
-    .string()
-    .min(20, "Write a short note about your teaching")
-    .max(2000),
 });
 
 type FormData = z.infer<typeof schema>;
 
+type SavedApplication = {
+  name: string;
+  email: string;
+  phone: string;
+  schoolName: string;
+  schoolLocation: string;
+  subjects: string[];
+};
+
 const duties = [
-  "Teach one or more school subjects to students in Karachi.",
-  "Help students work through their school syllabus and textbooks.",
-  "Keep sessions clear, patient, and focused on the class they are in.",
-  "Stay in touch about class times and what the student should revise next.",
+  "Work remotely with students for 15 days.",
+  "Help with the school subjects you already teach.",
+  "Keep each session clear, patient, and on time.",
+  "Share what the student should revise next.",
 ];
 
 const lookingFor = [
-  "You can teach at least one subject listed on this page.",
-  "You explain in Urdu, English, or both, in a way students follow.",
-  "You are reliable with time and student follow-up.",
-  "You are in Karachi, or you can teach students here online.",
+  "Male and female teachers can apply.",
+  "You can work remotely for 15 days.",
+  "You teach at least one subject listed on this page.",
+  "You can share your school name and school location.",
 ];
 
-export default function CareersPage() {
+function CareersPageInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { status } = useSession();
+  const wantsApply = searchParams.get("apply") === "1";
+  const [showForm, setShowForm] = useState(false);
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [saved, setSaved] = useState<SavedApplication | null>(null);
   const {
     register,
     handleSubmit,
@@ -79,13 +72,73 @@ export default function CareersPage() {
       name: "",
       email: "",
       phone: "",
-      city: LISTING_CITY,
+      schoolName: "",
+      schoolLocation: "",
       subjects: [],
-      grades: [],
-      qualification: "",
-      about: "",
     },
   });
+
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    let cancelled = false;
+
+    async function loadProfile() {
+      try {
+        const res = await fetch("/api/careers", { cache: "no-store" });
+        const json = await res.json();
+        if (cancelled || !res.ok) return;
+        if (json.application) {
+          setSaved(json.application);
+          reset({
+            name: json.application.name || "",
+            email: json.application.email || "",
+            phone: json.application.phone || "",
+            schoolName: json.application.schoolName || "",
+            schoolLocation: json.application.schoolLocation || "",
+            subjects: json.application.subjects || [],
+          });
+        } else if (json.profile) {
+          reset({
+            name: json.profile.name || "",
+            email: json.profile.email || "",
+            phone: json.profile.phone || "",
+            schoolName: "",
+            schoolLocation: "",
+            subjects: [],
+          });
+        }
+      } catch {
+        // Keep the empty form if profile load fails.
+      }
+    }
+
+    void loadProfile();
+    return () => {
+      cancelled = true;
+    };
+  }, [status, reset]);
+
+  useEffect(() => {
+    if (!wantsApply) return;
+    if (status === "unauthenticated") {
+      router.replace(LOGIN_HREF);
+      return;
+    }
+    if (status === "authenticated") {
+      setShowForm(true);
+    }
+  }, [wantsApply, status, router]);
+
+  function onApply() {
+    setServerError("");
+    if (status === "loading") return;
+    if (status !== "authenticated") {
+      router.push(LOGIN_HREF);
+      return;
+    }
+    setShowForm(true);
+    setDone(false);
+  }
 
   async function onSubmit(data: FormData) {
     setServerError("");
@@ -96,21 +149,23 @@ export default function CareersPage() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
+      if (res.status === 401) {
+        router.push(LOGIN_HREF);
+        return;
+      }
       if (!res.ok) {
         setServerError(json.error ?? "Could not send your application");
         return;
       }
-      setDone(true);
-      reset({
-        name: "",
-        email: "",
-        phone: "",
-        city: LISTING_CITY,
-        subjects: [],
-        grades: [],
-        qualification: "",
-        about: "",
+      setSaved({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        schoolName: data.schoolName,
+        schoolLocation: data.schoolLocation,
+        subjects: data.subjects,
       });
+      setDone(true);
     } catch {
       setServerError("Could not send your application");
     }
@@ -125,20 +180,18 @@ export default function CareersPage() {
         We are hiring a teacher
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted">
-        icandonate is looking for a teacher in Karachi who can support school
-        students with their subjects. If that is you, read the role and send
-        your details below.
+        icandonate is looking for a teacher who can work remotely for 15 days.
+        Male and female teachers can apply. Read the role first, then apply.
       </p>
 
       <div className="mt-6 rounded-2xl border border-border bg-surface px-5 py-4">
-        <h2 className="font-display text-lg font-semibold text-ink">
-          Teacher
-        </h2>
-        <p className="mt-1 text-sm text-ink-muted">Karachi · School subjects</p>
+        <h2 className="font-display text-lg font-semibold text-ink">Teacher</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          Remote · 15 days · Male and female
+        </p>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-          Students here use donated books and school material to keep up with
-          class. We need a teacher who can sit with that work and make the next
-          chapter easier to understand.
+          This is a short remote role. After you apply, you will log in or
+          create an account, then send a short form with your school details.
         </p>
 
         <h3 className="mt-5 text-sm font-semibold text-ink">What you will do</h3>
@@ -163,11 +216,6 @@ export default function CareersPage() {
           ))}
         </ul>
 
-        <h3 className="mt-5 text-sm font-semibold text-ink">Classes</h3>
-        <p className="mt-2 text-sm text-ink-muted">
-          {TEACHER_GRADES.join(" · ")}
-        </p>
-
         <h3 className="mt-5 text-sm font-semibold text-ink">
           What we are looking for
         </h3>
@@ -179,6 +227,19 @@ export default function CareersPage() {
             </li>
           ))}
         </ul>
+
+        {!showForm && !done && (
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <button type="button" className="btn-primary" onClick={onApply}>
+              Apply for this role
+            </button>
+            {status !== "authenticated" && (
+              <Link href={SIGNUP_HREF} className="btn-secondary">
+                Create account
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
       {done ? (
@@ -190,22 +251,33 @@ export default function CareersPage() {
             We have your details. If there is a fit, we will contact you on the
             email or number you shared.
           </p>
+          {saved && (
+            <p className="mt-3 text-sm text-ink">
+              {saved.schoolName} · {saved.schoolLocation}
+            </p>
+          )}
           <button
             type="button"
             className="btn-secondary mt-5"
-            onClick={() => setDone(false)}
+            onClick={() => {
+              setDone(false);
+              setShowForm(true);
+            }}
           >
-            Submit another
+            Update application
           </button>
         </div>
-      ) : (
+      ) : showForm && status === "authenticated" ? (
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="panel mt-8 flex flex-col gap-4"
         >
           <h2 className="font-display text-xl font-semibold text-wall">
-            Apply for this role
+            {saved ? "Update your application" : "Apply for this role"}
           </h2>
+          <p className="text-sm text-ink-muted">
+            Fill in your name, contact, school, and the subjects you know well.
+          </p>
 
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">Full name</span>
@@ -258,21 +330,32 @@ export default function CareersPage() {
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">City</span>
+            <span className="label-text">School name</span>
             <input
-              {...register("city")}
+              {...register("schoolName")}
               className="input"
-              placeholder="Karachi"
-              autoComplete="address-level2"
+              placeholder="The school you teach at"
             />
-            {errors.city && (
-              <span className="error-text">{errors.city.message}</span>
+            {errors.schoolName && (
+              <span className="error-text">{errors.schoolName.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">School location</span>
+            <input
+              {...register("schoolLocation")}
+              className="input"
+              placeholder="Area, city"
+            />
+            {errors.schoolLocation && (
+              <span className="error-text">{errors.schoolLocation.message}</span>
             )}
           </label>
 
           <fieldset className="flex flex-col gap-2">
             <legend className="label-text text-sm">
-              Subjects you can teach
+              Subjects you are expert in
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {TEACHER_SUBJECTS.map((subject) => (
@@ -291,76 +374,6 @@ export default function CareersPage() {
             )}
           </fieldset>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="label-text text-sm">Classes you can teach</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {TEACHER_GRADES.map((grade) => (
-                <label key={grade} className="choice !min-h-0 py-2.5">
-                  <input type="checkbox" value={grade} {...register("grades")} />
-                  <span className="text-sm">{grade}</span>
-                </label>
-              ))}
-            </div>
-            {errors.grades && (
-              <span className="error-text">{errors.grades.message}</span>
-            )}
-          </fieldset>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Qualification</span>
-            <input
-              {...register("qualification")}
-              className="input"
-              placeholder="B.Ed, BS, MSc, or the degree you hold"
-            />
-            {errors.qualification && (
-              <span className="error-text">{errors.qualification.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Teaching experience</span>
-            <select {...register("experience")} className="input" defaultValue="">
-              <option value="" disabled>
-                Select experience
-              </option>
-              {TEACHER_EXPERIENCE.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-            {errors.experience && (
-              <span className="error-text">{errors.experience.message}</span>
-            )}
-          </label>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="label-text text-sm">How can you teach?</legend>
-            {TEACHER_MODES.map((item) => (
-              <label key={item.value} className="choice !min-h-0 py-2.5">
-                <input type="radio" value={item.value} {...register("mode")} />
-                <span className="text-sm">{item.label}</span>
-              </label>
-            ))}
-            {errors.mode && (
-              <span className="error-text">{errors.mode.message}</span>
-            )}
-          </fieldset>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">About your teaching</span>
-            <textarea
-              {...register("about")}
-              rows={4}
-              className="input min-h-[120px] resize-y"
-              placeholder="Which classes you have taught, and how you like to teach"
-            />
-            {errors.about && (
-              <span className="error-text">{errors.about.message}</span>
-            )}
-          </label>
-
           {serverError && (
             <p className="error-text" role="alert">
               {serverError}
@@ -371,11 +384,27 @@ export default function CareersPage() {
             {isSubmitting ? "Sending…" : "Submit application"}
           </button>
         </form>
-      )}
+      ) : wantsApply && status === "loading" ? (
+        <p className="mt-8 muted">Checking your account…</p>
+      ) : null}
 
       <Link href="/" className="link-quiet mt-8 inline-flex">
         ← Back home
       </Link>
     </SiteShell>
+  );
+}
+
+export default function CareersPage() {
+  return (
+    <Suspense
+      fallback={
+        <SiteShell narrow>
+          <p className="muted">Loading careers…</p>
+        </SiteShell>
+      }
+    >
+      <CareersPageInner />
+    </Suspense>
   );
 }

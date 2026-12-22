@@ -25,6 +25,7 @@ const SHORTCUTS = [
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/audit", label: "Audit" },
   { href: "/admin/volunteers", label: "Volunteers" },
+  { href: "/admin/careers", label: "Teacher jobs" },
 ];
 
 export default function AdminDashboardPage() {
