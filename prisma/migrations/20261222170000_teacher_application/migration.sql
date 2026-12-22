@@ -30,6 +30,16 @@ CREATE INDEX "TeacherApplication_schoolName_idx" ON "TeacherApplication"("school
 -- AddForeignKey
 ALTER TABLE "TeacherApplication" ADD CONSTRAINT "TeacherApplication_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- Lock against Supabase Data API. App uses Prisma (owner/service role), which bypasses RLS.
+-- Lock against a public Data API when those roles exist.
+-- This VPS Postgres has no anon/authenticated roles; Prisma still bypasses RLS.
 ALTER TABLE "TeacherApplication" ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON TABLE "TeacherApplication" FROM anon, authenticated;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON TABLE "TeacherApplication" FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON TABLE "TeacherApplication" FROM authenticated;
+  END IF;
+END $$;
