@@ -11,12 +11,20 @@ type CareerRow = {
   email: string;
   phone: string;
   schoolName: string;
+  schoolCampus: string;
   schoolLocation: string;
   schoolCity: string;
   schoolDistrict: string;
   schoolArea: string;
   schoolAddress: string;
+  schoolLandmark: string;
+  schoolPhone: string;
   schoolType: string;
+  schoolBoard: string;
+  schoolLevel: string;
+  schoolGender: string;
+  schoolShift: string;
+  applicantRole: string;
   subjects: string;
   status: string;
   createdAt: string;
@@ -184,7 +192,19 @@ export default function AdminCareersPage() {
                 </p>
                 <p className="mt-1 text-sm text-ink">
                   {row.schoolName}
+                  {row.schoolCampus ? ` · ${row.schoolCampus}` : ""}
                   {row.schoolType ? ` · ${row.schoolType}` : ""}
+                </p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {[
+                    row.applicantRole,
+                    row.schoolBoard,
+                    row.schoolLevel,
+                    row.schoolGender,
+                    row.schoolShift,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
                 <p className="mt-1 text-sm text-ink-muted">
                   {[row.schoolArea, row.schoolDistrict, row.schoolCity]
@@ -193,6 +213,16 @@ export default function AdminCareersPage() {
                 </p>
                 {row.schoolAddress ? (
                   <p className="mt-1 text-sm text-ink-muted">{row.schoolAddress}</p>
+                ) : null}
+                {row.schoolLandmark ? (
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Landmark: {row.schoolLandmark}
+                  </p>
+                ) : null}
+                {row.schoolPhone ? (
+                  <p className="mt-1 text-sm text-ink-muted">
+                    School phone: {row.schoolPhone}
+                  </p>
                 ) : null}
                 <p className="mt-2 text-xs text-ink-soft">
                   {row.status} · {formatRelativeTime(row.createdAt)}

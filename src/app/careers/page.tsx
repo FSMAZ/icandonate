@@ -8,11 +8,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
+import {
+  RESEARCH_APPLICANT_ROLES,
+  RESEARCH_SCHOOL_GENDERS,
+  RESEARCH_SCHOOL_LEVELS,
+  RESEARCH_SCHOOL_SHIFTS,
+  RESEARCH_SCHOOL_TYPES,
+  SCHOOL_BOARDS,
+} from "@/lib/config";
 
 const APPLY_PATH = "/careers?apply=1";
 const LOGIN_HREF = `/login?next=${encodeURIComponent(APPLY_PATH)}`;
 const SIGNUP_HREF = `/signup?next=${encodeURIComponent(APPLY_PATH)}`;
-const SCHOOL_TYPES = ["Government", "Private", "Other"] as const;
 
 const schema = z.object({
   name: z.string().min(2, "Enter your name").max(80),
@@ -20,12 +27,28 @@ const schema = z.object({
   phone: z
     .string()
     .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
+  applicantRole: z.enum(RESEARCH_APPLICANT_ROLES, {
+    message: "Select your role at the school",
+  }),
   schoolName: z.string().min(2, "Enter your school name").max(160),
+  schoolCampus: z.string().max(120).optional(),
+  schoolType: z.enum(RESEARCH_SCHOOL_TYPES, { message: "Select the school type" }),
+  schoolBoard: z.enum(SCHOOL_BOARDS, { message: "Select the school board" }),
+  schoolLevel: z.enum(RESEARCH_SCHOOL_LEVELS, {
+    message: "Select the school level",
+  }),
+  schoolGender: z.enum(RESEARCH_SCHOOL_GENDERS, {
+    message: "Select boys, girls, or co-educational",
+  }),
+  schoolShift: z.enum(RESEARCH_SCHOOL_SHIFTS, {
+    message: "Select the school shift",
+  }),
   schoolCity: z.string().min(2, "Enter the city").max(80),
   schoolDistrict: z.string().min(2, "Enter the district").max(80),
   schoolArea: z.string().min(2, "Enter the area").max(120),
   schoolAddress: z.string().min(4, "Enter the school address").max(200),
-  schoolType: z.enum(SCHOOL_TYPES, { message: "Select the school type" }),
+  schoolLandmark: z.string().min(2, "Enter a nearby landmark").max(160),
+  schoolPhone: z.string().max(20).optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -34,12 +57,20 @@ type SavedApplication = {
   name: string;
   email: string;
   phone: string;
+  applicantRole: string;
   schoolName: string;
+  schoolCampus: string;
   schoolCity: string;
   schoolDistrict: string;
   schoolArea: string;
   schoolAddress: string;
+  schoolLandmark: string;
+  schoolPhone: string;
   schoolType: string;
+  schoolBoard: string;
+  schoolLevel: string;
+  schoolGender: string;
+  schoolShift: string;
 };
 
 const duties = [
@@ -53,7 +84,7 @@ const lookingFor = [
   "Male and female applicants can apply.",
   "You can work for 10 days, up to 9 hours a day.",
   "You are a teacher, or you work with a school.",
-  "You can share the school name, district, area, and address.",
+  "You can share the school name, campus, district, area, address, and other school details.",
 ];
 
 const emptyForm = {
@@ -61,11 +92,21 @@ const emptyForm = {
   email: "",
   phone: "",
   schoolName: "",
+  schoolCampus: "",
   schoolCity: "",
   schoolDistrict: "",
   schoolArea: "",
   schoolAddress: "",
+  schoolLandmark: "",
+  schoolPhone: "",
 };
+
+function pickOption<T extends string>(
+  value: string,
+  options: readonly T[],
+): T | undefined {
+  return options.includes(value as T) ? (value as T) : undefined;
+}
 
 function CareersPageInner() {
   const router = useRouter();
@@ -127,7 +168,9 @@ function CareersPageInner() {
             name: json.application.name || "",
             email: json.application.email || "",
             phone: json.application.phone || "",
+            applicantRole: json.application.applicantRole || "",
             schoolName: json.application.schoolName || "",
+            schoolCampus: json.application.schoolCampus || "",
             schoolCity: json.application.schoolCity || "",
             schoolDistrict: json.application.schoolDistrict || "",
             schoolArea: json.application.schoolArea || "",
@@ -135,17 +178,30 @@ function CareersPageInner() {
               json.application.schoolAddress ||
               json.application.schoolLocation ||
               "",
+            schoolLandmark: json.application.schoolLandmark || "",
+            schoolPhone: json.application.schoolPhone || "",
             schoolType: json.application.schoolType || "",
+            schoolBoard: json.application.schoolBoard || "",
+            schoolLevel: json.application.schoolLevel || "",
+            schoolGender: json.application.schoolGender || "",
+            schoolShift: json.application.schoolShift || "",
           };
           setSaved(nextSaved);
           reset({
             ...emptyForm,
             ...nextSaved,
-            schoolType: SCHOOL_TYPES.includes(
-              nextSaved.schoolType as (typeof SCHOOL_TYPES)[number],
-            )
-              ? (nextSaved.schoolType as FormData["schoolType"])
-              : undefined,
+            applicantRole: pickOption(
+              nextSaved.applicantRole,
+              RESEARCH_APPLICANT_ROLES,
+            ),
+            schoolType: pickOption(nextSaved.schoolType, RESEARCH_SCHOOL_TYPES),
+            schoolBoard: pickOption(nextSaved.schoolBoard, SCHOOL_BOARDS),
+            schoolLevel: pickOption(nextSaved.schoolLevel, RESEARCH_SCHOOL_LEVELS),
+            schoolGender: pickOption(
+              nextSaved.schoolGender,
+              RESEARCH_SCHOOL_GENDERS,
+            ),
+            schoolShift: pickOption(nextSaved.schoolShift, RESEARCH_SCHOOL_SHIFTS),
           });
         } else if (json.profile) {
           reset({
@@ -205,7 +261,11 @@ function CareersPageInner() {
         setServerError(json.error ?? "Could not send your application");
         return;
       }
-      setSaved(data);
+      setSaved({
+        ...data,
+        schoolCampus: data.schoolCampus || "",
+        schoolPhone: data.schoolPhone || "",
+      });
       setDone(true);
     } catch {
       setServerError("Could not send your application");
@@ -362,14 +422,43 @@ function CareersPageInner() {
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Your role at the school</span>
+            <select {...register("applicantRole")} className="input" defaultValue="">
+              <option value="" disabled>
+                Select your role
+              </option>
+              {RESEARCH_APPLICANT_ROLES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            {errors.applicantRole && (
+              <span className="error-text">{errors.applicantRole.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">School name</span>
             <input
               {...register("schoolName")}
               className="input"
-              placeholder="The school you teach at or work with"
+              placeholder="Full school name"
             />
             {errors.schoolName && (
               <span className="error-text">{errors.schoolName.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Campus / branch</span>
+            <input
+              {...register("schoolCampus")}
+              className="input"
+              placeholder="Main campus, North campus, or branch name"
+            />
+            {errors.schoolCampus && (
+              <span className="error-text">{errors.schoolCampus.message}</span>
             )}
           </label>
 
@@ -379,7 +468,7 @@ function CareersPageInner() {
               <option value="" disabled>
                 Select school type
               </option>
-              {SCHOOL_TYPES.map((item) => (
+              {RESEARCH_SCHOOL_TYPES.map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
@@ -387,6 +476,74 @@ function CareersPageInner() {
             </select>
             {errors.schoolType && (
               <span className="error-text">{errors.schoolType.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Board</span>
+            <select {...register("schoolBoard")} className="input" defaultValue="">
+              <option value="" disabled>
+                Select board
+              </option>
+              {SCHOOL_BOARDS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            {errors.schoolBoard && (
+              <span className="error-text">{errors.schoolBoard.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">School level</span>
+            <select {...register("schoolLevel")} className="input" defaultValue="">
+              <option value="" disabled>
+                Select school level
+              </option>
+              {RESEARCH_SCHOOL_LEVELS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            {errors.schoolLevel && (
+              <span className="error-text">{errors.schoolLevel.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Boys, girls, or co-educational</span>
+            <select {...register("schoolGender")} className="input" defaultValue="">
+              <option value="" disabled>
+                Select one
+              </option>
+              {RESEARCH_SCHOOL_GENDERS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            {errors.schoolGender && (
+              <span className="error-text">{errors.schoolGender.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Shift</span>
+            <select {...register("schoolShift")} className="input" defaultValue="">
+              <option value="" disabled>
+                Select shift
+              </option>
+              {RESEARCH_SCHOOL_SHIFTS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            {errors.schoolShift && (
+              <span className="error-text">{errors.schoolShift.message}</span>
             )}
           </label>
 
@@ -444,10 +601,35 @@ function CareersPageInner() {
             <input
               {...register("schoolAddress")}
               className="input"
-              placeholder="Street, block, or nearby landmark"
+              placeholder="Street, block, or plot"
             />
             {errors.schoolAddress && (
               <span className="error-text">{errors.schoolAddress.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Nearby landmark</span>
+            <input
+              {...register("schoolLandmark")}
+              className="input"
+              placeholder="Mosque, market, or well-known place nearby"
+            />
+            {errors.schoolLandmark && (
+              <span className="error-text">{errors.schoolLandmark.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">School phone</span>
+            <input
+              {...register("schoolPhone")}
+              type="tel"
+              className="input"
+              placeholder="School mobile or landline, if you have it"
+            />
+            {errors.schoolPhone && (
+              <span className="error-text">{errors.schoolPhone.message}</span>
             )}
           </label>
 

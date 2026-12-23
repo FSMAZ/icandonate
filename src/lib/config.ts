@@ -55,6 +55,32 @@ export const SCHOOL_BOARDS = [
   "Other",
 ] as const;
 
+export const RESEARCH_SCHOOL_TYPES = ["Government", "Private", "Other"] as const;
+export const RESEARCH_SCHOOL_LEVELS = [
+  "Primary",
+  "Secondary",
+  "Higher secondary",
+  "Primary to secondary",
+  "Other",
+] as const;
+export const RESEARCH_SCHOOL_GENDERS = [
+  "Boys",
+  "Girls",
+  "Co-educational",
+] as const;
+export const RESEARCH_SCHOOL_SHIFTS = [
+  "Morning",
+  "Evening",
+  "Morning and evening",
+] as const;
+export const RESEARCH_APPLICANT_ROLES = [
+  "Teacher",
+  "Coordinator",
+  "Principal / Head",
+  "Admin staff",
+  "Other",
+] as const;
+
 export const SCHOOL_GRADES = [
   "Playgroup / Nursery",
   "Class 1",
