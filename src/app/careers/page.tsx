@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
+import { MAIL_HR } from "@/lib/config";
 
 const APPLY_PATH = "/careers?apply=1";
 const LOGIN_HREF = `/login?next=${encodeURIComponent(APPLY_PATH)}`;
@@ -317,8 +318,8 @@ function CareersPageInner() {
             Application sent
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            We have your details. If there is a fit, we will contact you on the
-            email or number you shared.
+            We have your details. If there is a fit, we will contact you from{" "}
+            {MAIL_HR} on the email or number you shared.
           </p>
           {saved && (
             <p className="mt-3 text-sm text-ink">

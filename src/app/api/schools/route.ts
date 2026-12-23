@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { InstitutionType, Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
-import { FEEDBACK_TO_EMAIL } from "@/lib/config";
+import { FEEDBACK_TO_EMAIL, MAIL_FROM_HELLO } from "@/lib/config";
 import { brandedEmailHtml, sendAppEmail } from "@/lib/email";
 import { findSimilarSchool } from "@/lib/school-match";
 import { dedupeCampusSchools, dedupeInstitutionsByName } from "@/lib/school-dedupe";
@@ -231,6 +231,7 @@ export async function POST(request: Request) {
 
     const mail = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
+      from: MAIL_FROM_HELLO,
       subject: `Add institution: ${school.name}`,
       html: brandedEmailHtml(`
         <h2 style="margin:0 0 12px;font-size:20px;color:#654321;">New institution to review</h2>

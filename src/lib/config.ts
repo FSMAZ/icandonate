@@ -241,6 +241,19 @@ export const SUPPORT_BANK = {
   branch: "IBB SHAHRAH-E-FAISAL, KARACHI",
 } as const;
 
-export const FEEDBACK_TO_EMAIL = "icandonate@gmail.com";
+/** Team Gmail that receives routed mail and internal alerts. */
+export const TEAM_GMAIL = "icandonate@gmail.com";
+
+/** Public professional addresses. Cloudflare routes these to TEAM_GMAIL. */
+export const MAIL_HELLO = "hello@icandonate.com";
+export const MAIL_HR = "hr@icandonate.com";
+export const MAIL_NOREPLY = "noreply@icandonate.com";
+
+export const MAIL_FROM_HELLO = `icandonate <${MAIL_HELLO}>`;
+export const MAIL_FROM_HR = `icandonate HR <${MAIL_HR}>`;
+export const MAIL_FROM_NOREPLY = `icandonate <${MAIL_NOREPLY}>`;
+
+/** Internal inbox for form alerts. Keep this as the team Gmail. */
+export const FEEDBACK_TO_EMAIL = TEAM_GMAIL;
 
 export const LISTING_ACTIVE_DAYS = 30;

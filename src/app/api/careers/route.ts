@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
-import { FEEDBACK_TO_EMAIL, getSiteUrl } from "@/lib/config";
+import { FEEDBACK_TO_EMAIL, MAIL_FROM_HR, getSiteUrl } from "@/lib/config";
 import {
   brandedEmailHtml,
   normalizePakistanPhone,
@@ -221,6 +221,7 @@ export async function POST(request: Request) {
 
     const result = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
+      from: MAIL_FROM_HR,
       replyTo: email,
       subject: `Teacher researcher: ${name} · ${schoolName}`,
       html: brandedEmailHtml(html),

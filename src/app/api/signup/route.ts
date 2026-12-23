@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { FEEDBACK_TO_EMAIL } from "@/lib/config";
+import { MAIL_FROM_NOREPLY, MAIL_HELLO } from "@/lib/config";
 import {
   createEmailVerifyToken,
   normalizePakistanPhone,
@@ -81,7 +81,8 @@ export async function POST(request: Request) {
 
     const mail = await sendAppEmail({
       to: normalizedEmail,
-      replyTo: FEEDBACK_TO_EMAIL,
+      from: MAIL_FROM_NOREPLY,
+      replyTo: MAIL_HELLO,
       subject: "Welcome to icandonate. Confirm your email",
       html: welcomeVerifyEmailHtml(user.name, verifyUrl),
     });

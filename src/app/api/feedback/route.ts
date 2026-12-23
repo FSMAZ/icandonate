@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { FEEDBACK_TO_EMAIL } from "@/lib/config";
+import { FEEDBACK_TO_EMAIL, MAIL_FROM_HELLO, MAIL_HELLO } from "@/lib/config";
 import { sendAppEmail, brandedEmailHtml } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
 
     const result = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
+      from: MAIL_FROM_HELLO,
       replyTo: email.trim(),
       subject: `${isContact ? "Contact" : "Feedback"} from ${name}`,
       html: brandedEmailHtml(html),
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Could not send your message right now. Please email icandonate@gmail.com directly.",
+            `Could not send your message right now. Please email ${MAIL_HELLO} directly.`,
         },
         { status: 502 },
       );

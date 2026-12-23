@@ -39,9 +39,11 @@ function parseFromAddress(raw: string): ParsedFrom {
   return { name: "icandonate", address: value };
 }
 
-function defaultFrom(): ParsedFrom {
+function defaultFrom(from?: string): ParsedFrom {
   return parseFromAddress(
-    process.env.EMAIL_FROM?.trim() || "icandonate <hello@icandonate.com>",
+    from?.trim() ||
+      process.env.EMAIL_FROM?.trim() ||
+      "icandonate <hello@icandonate.com>",
   );
 }
 
@@ -68,6 +70,7 @@ async function sendViaCloudflare(input: {
   to: string;
   subject: string;
   html: string;
+  from?: string;
   replyTo?: string;
   attachments?: EmailAttachment[];
 }): Promise<boolean> {
@@ -75,7 +78,7 @@ async function sendViaCloudflare(input: {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   if (!token || !accountId) return false;
 
-  const from = defaultFrom();
+  const from = defaultFrom(input.from);
   const body: Record<string, unknown> = {
     to: input.to,
     from: { address: from.address, name: from.name },
@@ -120,13 +123,14 @@ async function sendViaResend(input: {
   to: string;
   subject: string;
   html: string;
+  from?: string;
   replyTo?: string;
   attachments?: EmailAttachment[];
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) return false;
 
-  const from = defaultFrom();
+  const from = defaultFrom(input.from);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -161,12 +165,14 @@ export async function sendAppEmail({
   to,
   subject,
   html,
+  from,
   replyTo,
   attachments,
 }: {
   to: string;
   subject: string;
   html: string;
+  from?: string;
   replyTo?: string;
   attachments?: EmailAttachment[];
 }): Promise<{ sent: boolean; previewHtml?: string }> {
@@ -180,6 +186,7 @@ export async function sendAppEmail({
       to,
       subject,
       html,
+      from,
       replyTo,
       attachments,
     });
@@ -191,6 +198,7 @@ export async function sendAppEmail({
       to,
       subject,
       html,
+      from,
       replyTo,
       attachments,
     });

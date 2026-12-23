@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
-import { FEEDBACK_TO_EMAIL } from "@/lib/config";
+import { FEEDBACK_TO_EMAIL, MAIL_FROM_HELLO } from "@/lib/config";
 import { normalizePakistanPhone, sendAppEmail, brandedEmailHtml } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
@@ -174,6 +174,7 @@ export async function POST(request: Request) {
 
     const result = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
+      from: MAIL_FROM_HELLO,
       subject: `Volunteer ${updated ? "update" : ""}: ${data.name} (${area.name})`.replace(
         "  ",
         " ",
