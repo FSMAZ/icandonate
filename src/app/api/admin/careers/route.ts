@@ -70,6 +70,8 @@ export async function GET(request: Request) {
           schoolShift: true,
           applicantRole: true,
           subjects: true,
+          cvUrl: true,
+          cvFileName: true,
           status: true,
           createdAt: true,
           updatedAt: true,

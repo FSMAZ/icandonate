@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { FEEDBACK_TO_EMAIL } from "@/lib/config";
 import {
   createEmailVerifyToken,
   passwordResetEmailHtml,
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
 
     const mail = await sendAppEmail({
       to: user.email,
+      replyTo: FEEDBACK_TO_EMAIL,
       subject: "Reset your icandonate password",
       html: passwordResetEmailHtml(user.name, resetUrl),
     });

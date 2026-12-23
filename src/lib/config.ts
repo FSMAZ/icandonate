@@ -241,6 +241,6 @@ export const SUPPORT_BANK = {
   branch: "IBB SHAHRAH-E-FAISAL, KARACHI",
 } as const;
 
-export const FEEDBACK_TO_EMAIL = "icandonatecom@gmail.com";
+export const FEEDBACK_TO_EMAIL = "icandonate@gmail.com";
 
 export const LISTING_ACTIVE_DAYS = 30;

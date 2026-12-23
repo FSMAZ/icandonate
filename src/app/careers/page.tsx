@@ -8,14 +8,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
-import {
-  RESEARCH_APPLICANT_ROLES,
-  RESEARCH_SCHOOL_GENDERS,
-  RESEARCH_SCHOOL_LEVELS,
-  RESEARCH_SCHOOL_SHIFTS,
-  RESEARCH_SCHOOL_TYPES,
-  SCHOOL_BOARDS,
-} from "@/lib/config";
 
 const APPLY_PATH = "/careers?apply=1";
 const LOGIN_HREF = `/login?next=${encodeURIComponent(APPLY_PATH)}`;
@@ -27,28 +19,11 @@ const schema = z.object({
   phone: z
     .string()
     .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
-  applicantRole: z.enum(RESEARCH_APPLICANT_ROLES, {
-    message: "Select your role at the school",
-  }),
   schoolName: z.string().min(2, "Enter your school name").max(160),
-  schoolCampus: z.string().max(120).optional(),
-  schoolType: z.enum(RESEARCH_SCHOOL_TYPES, { message: "Select the school type" }),
-  schoolBoard: z.enum(SCHOOL_BOARDS, { message: "Select the school board" }),
-  schoolLevel: z.enum(RESEARCH_SCHOOL_LEVELS, {
-    message: "Select the school level",
-  }),
-  schoolGender: z.enum(RESEARCH_SCHOOL_GENDERS, {
-    message: "Select boys, girls, or co-educational",
-  }),
-  schoolShift: z.enum(RESEARCH_SCHOOL_SHIFTS, {
-    message: "Select the school shift",
-  }),
   schoolCity: z.string().min(2, "Enter the city").max(80),
   schoolDistrict: z.string().min(2, "Enter the district").max(80),
   schoolArea: z.string().min(2, "Enter the area").max(120),
   schoolAddress: z.string().min(4, "Enter the school address").max(200),
-  schoolLandmark: z.string().min(2, "Enter a nearby landmark").max(160),
-  schoolPhone: z.string().max(20).optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -57,20 +32,13 @@ type SavedApplication = {
   name: string;
   email: string;
   phone: string;
-  applicantRole: string;
   schoolName: string;
-  schoolCampus: string;
   schoolCity: string;
   schoolDistrict: string;
   schoolArea: string;
   schoolAddress: string;
-  schoolLandmark: string;
-  schoolPhone: string;
-  schoolType: string;
-  schoolBoard: string;
-  schoolLevel: string;
-  schoolGender: string;
-  schoolShift: string;
+  cvUrl: string;
+  cvFileName: string;
 };
 
 const duties = [
@@ -81,10 +49,10 @@ const duties = [
 ];
 
 const lookingFor = [
-  "Male and female applicants can apply.",
   "You can work for 10 days, up to 9 hours a day.",
   "You are a teacher, or you work with a school.",
-  "You can share the school name, campus, district, area, address, and other school details.",
+  "You can share the school name, district, area, and address.",
+  "You can upload your CV.",
 ];
 
 const emptyForm = {
@@ -92,21 +60,11 @@ const emptyForm = {
   email: "",
   phone: "",
   schoolName: "",
-  schoolCampus: "",
-  schoolCity: "",
+  schoolCity: "Karachi",
   schoolDistrict: "",
   schoolArea: "",
   schoolAddress: "",
-  schoolLandmark: "",
-  schoolPhone: "",
 };
-
-function pickOption<T extends string>(
-  value: string,
-  options: readonly T[],
-): T | undefined {
-  return options.includes(value as T) ? (value as T) : undefined;
-}
 
 function CareersPageInner() {
   const router = useRouter();
@@ -119,6 +77,9 @@ function CareersPageInner() {
   const [saved, setSaved] = useState<SavedApplication | null>(null);
   const [districts, setDistricts] = useState<string[]>([]);
   const [areas, setAreas] = useState<string[]>([]);
+  const [cvUrl, setCvUrl] = useState("");
+  const [cvFileName, setCvFileName] = useState("");
+  const [cvBusy, setCvBusy] = useState(false);
   const {
     register,
     handleSubmit,
@@ -168,40 +129,23 @@ function CareersPageInner() {
             name: json.application.name || "",
             email: json.application.email || "",
             phone: json.application.phone || "",
-            applicantRole: json.application.applicantRole || "",
             schoolName: json.application.schoolName || "",
-            schoolCampus: json.application.schoolCampus || "",
-            schoolCity: json.application.schoolCity || "",
+            schoolCity: json.application.schoolCity || "Karachi",
             schoolDistrict: json.application.schoolDistrict || "",
             schoolArea: json.application.schoolArea || "",
             schoolAddress:
               json.application.schoolAddress ||
               json.application.schoolLocation ||
               "",
-            schoolLandmark: json.application.schoolLandmark || "",
-            schoolPhone: json.application.schoolPhone || "",
-            schoolType: json.application.schoolType || "",
-            schoolBoard: json.application.schoolBoard || "",
-            schoolLevel: json.application.schoolLevel || "",
-            schoolGender: json.application.schoolGender || "",
-            schoolShift: json.application.schoolShift || "",
+            cvUrl: json.application.cvUrl || "",
+            cvFileName: json.application.cvFileName || "",
           };
           setSaved(nextSaved);
+          setCvUrl(nextSaved.cvUrl);
+          setCvFileName(nextSaved.cvFileName);
           reset({
             ...emptyForm,
             ...nextSaved,
-            applicantRole: pickOption(
-              nextSaved.applicantRole,
-              RESEARCH_APPLICANT_ROLES,
-            ),
-            schoolType: pickOption(nextSaved.schoolType, RESEARCH_SCHOOL_TYPES),
-            schoolBoard: pickOption(nextSaved.schoolBoard, SCHOOL_BOARDS),
-            schoolLevel: pickOption(nextSaved.schoolLevel, RESEARCH_SCHOOL_LEVELS),
-            schoolGender: pickOption(
-              nextSaved.schoolGender,
-              RESEARCH_SCHOOL_GENDERS,
-            ),
-            schoolShift: pickOption(nextSaved.schoolShift, RESEARCH_SCHOOL_SHIFTS),
           });
         } else if (json.profile) {
           reset({
@@ -244,13 +188,46 @@ function CareersPageInner() {
     setDone(false);
   }
 
+  async function onCvChange(file: File | undefined) {
+    if (!file) return;
+    setServerError("");
+    setCvBusy(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/careers/cv", {
+        method: "POST",
+        body,
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        router.push(LOGIN_HREF);
+        return;
+      }
+      if (!res.ok) {
+        setServerError(json.error ?? "Could not upload your CV");
+        return;
+      }
+      setCvUrl(json.url || "");
+      setCvFileName(json.fileName || file.name);
+    } catch {
+      setServerError("Could not upload your CV");
+    } finally {
+      setCvBusy(false);
+    }
+  }
+
   async function onSubmit(data: FormData) {
     setServerError("");
+    if (!cvUrl) {
+      setServerError("Upload your CV");
+      return;
+    }
     try {
       const res = await fetch("/api/careers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, cvUrl, cvFileName }),
       });
       const json = await res.json();
       if (res.status === 401) {
@@ -263,8 +240,8 @@ function CareersPageInner() {
       }
       setSaved({
         ...data,
-        schoolCampus: data.schoolCampus || "",
-        schoolPhone: data.schoolPhone || "",
+        cvUrl,
+        cvFileName,
       });
       setDone(true);
     } catch {
@@ -282,8 +259,7 @@ function CareersPageInner() {
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted">
         icandonate is looking for a teacher researcher for 10 days. The work is
-        up to 9 hours a day. Male and female applicants can apply. Read the role
-        first, then apply.
+        up to 9 hours a day. Read the role first, then apply.
       </p>
 
       <div className="mt-6 rounded-2xl border border-border bg-surface px-5 py-4">
@@ -291,11 +267,12 @@ function CareersPageInner() {
           Teacher Researcher
         </h2>
         <p className="mt-1 text-sm text-ink-muted">
-          10 days · Up to 9 hours a day · Male and female
+          10 days · Up to 9 hours a day
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
           This is a short research role. After you apply, you will log in or
-          create an account, then send a short form with your school details.
+          create an account, then send a short form with your school details and
+          CV.
         </p>
 
         <h3 className="mt-5 text-sm font-semibold text-ink">What you will do</h3>
@@ -368,7 +345,7 @@ function CareersPageInner() {
             {saved ? "Update your application" : "Apply for this role"}
           </h2>
           <p className="text-sm text-ink-muted">
-            Fill in your name, contact, and the school you are connected with.
+            Fill in your name, contact, school details, and upload your CV.
           </p>
 
           <label className="flex flex-col gap-1.5 text-sm">
@@ -422,23 +399,6 @@ function CareersPageInner() {
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Your role at the school</span>
-            <select {...register("applicantRole")} className="input" defaultValue="">
-              <option value="" disabled>
-                Select your role
-              </option>
-              {RESEARCH_APPLICANT_ROLES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            {errors.applicantRole && (
-              <span className="error-text">{errors.applicantRole.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">School name</span>
             <input
               {...register("schoolName")}
@@ -447,103 +407,6 @@ function CareersPageInner() {
             />
             {errors.schoolName && (
               <span className="error-text">{errors.schoolName.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Campus / branch</span>
-            <input
-              {...register("schoolCampus")}
-              className="input"
-              placeholder="Main campus, North campus, or branch name"
-            />
-            {errors.schoolCampus && (
-              <span className="error-text">{errors.schoolCampus.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">School type</span>
-            <select {...register("schoolType")} className="input" defaultValue="">
-              <option value="" disabled>
-                Select school type
-              </option>
-              {RESEARCH_SCHOOL_TYPES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            {errors.schoolType && (
-              <span className="error-text">{errors.schoolType.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Board</span>
-            <select {...register("schoolBoard")} className="input" defaultValue="">
-              <option value="" disabled>
-                Select board
-              </option>
-              {SCHOOL_BOARDS.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            {errors.schoolBoard && (
-              <span className="error-text">{errors.schoolBoard.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">School level</span>
-            <select {...register("schoolLevel")} className="input" defaultValue="">
-              <option value="" disabled>
-                Select school level
-              </option>
-              {RESEARCH_SCHOOL_LEVELS.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            {errors.schoolLevel && (
-              <span className="error-text">{errors.schoolLevel.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Boys, girls, or co-educational</span>
-            <select {...register("schoolGender")} className="input" defaultValue="">
-              <option value="" disabled>
-                Select one
-              </option>
-              {RESEARCH_SCHOOL_GENDERS.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            {errors.schoolGender && (
-              <span className="error-text">{errors.schoolGender.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Shift</span>
-            <select {...register("schoolShift")} className="input" defaultValue="">
-              <option value="" disabled>
-                Select shift
-              </option>
-              {RESEARCH_SCHOOL_SHIFTS.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            {errors.schoolShift && (
-              <span className="error-text">{errors.schoolShift.message}</span>
             )}
           </label>
 
@@ -609,28 +472,22 @@ function CareersPageInner() {
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Nearby landmark</span>
+            <span className="label-text">CV</span>
             <input
-              {...register("schoolLandmark")}
+              type="file"
+              accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               className="input"
-              placeholder="Mosque, market, or well-known place nearby"
+              disabled={cvBusy}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                void onCvChange(file);
+              }}
             />
-            {errors.schoolLandmark && (
-              <span className="error-text">{errors.schoolLandmark.message}</span>
-            )}
-          </label>
-
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">School phone</span>
-            <input
-              {...register("schoolPhone")}
-              type="tel"
-              className="input"
-              placeholder="School mobile or landline, if you have it"
-            />
-            {errors.schoolPhone && (
-              <span className="error-text">{errors.schoolPhone.message}</span>
-            )}
+            <span className="text-xs text-ink-soft">
+              PDF or Word, under 5 MB
+              {cvFileName ? ` · ${cvFileName}` : ""}
+              {cvBusy ? " · Uploading…" : ""}
+            </span>
           </label>
 
           {serverError && (
@@ -639,7 +496,11 @@ function CareersPageInner() {
             </p>
           )}
 
-          <button type="submit" disabled={isSubmitting} className="btn-primary">
+          <button
+            type="submit"
+            disabled={isSubmitting || cvBusy}
+            className="btn-primary"
+          >
             {isSubmitting ? "Sending…" : "Submit application"}
           </button>
         </form>

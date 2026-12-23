@@ -10,7 +10,19 @@ const MIME_EXT: Record<string, string> = {
   "image/png": "png",
   "image/webp": "webp",
   "image/gif": "gif",
+  "application/pdf": "pdf",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    "docx",
 };
+
+const CV_MIME_BY_EXT: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
+export const CV_MAX_BYTES = 5 * 1024 * 1024;
 
 export type StoredUpload = {
   id: string;
@@ -33,6 +45,39 @@ export function uploadIdFromUrl(url: string): string | null {
   return m?.[1] ?? null;
 }
 
+async function writeStoredUpload(input: {
+  buffer: Buffer;
+  mimeType: string;
+  ext: string;
+  originalName?: string;
+}): Promise<StoredUpload> {
+  const id = randomUUID().replace(/-/g, "");
+  const fileName = `${id}.${input.ext}`;
+
+  await mkdir(UPLOAD_ROOT, { recursive: true });
+  await writeFile(path.join(UPLOAD_ROOT, fileName), input.buffer);
+
+  await writeFile(
+    path.join(UPLOAD_ROOT, `${id}.json`),
+    JSON.stringify({
+      id,
+      fileName,
+      mimeType: input.mimeType,
+      size: input.buffer.length,
+      originalName: input.originalName || "",
+      createdAt: new Date().toISOString(),
+    }),
+  );
+
+  return {
+    id,
+    fileName,
+    mimeType: input.mimeType,
+    size: input.buffer.length,
+    url: uploadPublicUrl(id),
+  };
+}
+
 export async function saveUploadBuffer(input: {
   buffer: Buffer;
   mimeType: string;
@@ -49,38 +94,55 @@ export async function saveUploadBuffer(input: {
   const ext =
     MIME_EXT[mime] ||
     (input.originalName?.split(".").pop()?.toLowerCase() || "bin");
-  const id = randomUUID().replace(/-/g, "");
-  const fileName = `${id}.${ext}`;
 
-  await mkdir(UPLOAD_ROOT, { recursive: true });
-  await writeFile(path.join(UPLOAD_ROOT, fileName), input.buffer);
-
-  // Sidecar metadata for mime lookup on serve
-  await writeFile(
-    path.join(UPLOAD_ROOT, `${id}.json`),
-    JSON.stringify({
-      id,
-      fileName,
-      mimeType: mime,
-      size: input.buffer.length,
-      originalName: input.originalName || "",
-      createdAt: new Date().toISOString(),
-    }),
-  );
-
-  return {
-    id,
-    fileName,
+  return writeStoredUpload({
+    buffer: input.buffer,
     mimeType: mime,
-    size: input.buffer.length,
-    url: uploadPublicUrl(id),
-  };
+    ext,
+    originalName: input.originalName,
+  });
+}
+
+export function resolveCvMime(mimeType: string, originalName?: string) {
+  const mime = mimeType.toLowerCase().trim();
+  if (
+    mime === "application/pdf" ||
+    mime === "application/msword" ||
+    mime ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ) {
+    return mime;
+  }
+  const ext = originalName?.split(".").pop()?.toLowerCase() || "";
+  return CV_MIME_BY_EXT[ext] || null;
+}
+
+export async function saveCvUploadBuffer(input: {
+  buffer: Buffer;
+  mimeType: string;
+  originalName?: string;
+}): Promise<StoredUpload> {
+  const mime = resolveCvMime(input.mimeType, input.originalName);
+  if (!mime) {
+    throw new Error("Upload a PDF or Word CV");
+  }
+  if (input.buffer.length > CV_MAX_BYTES) {
+    throw new Error("CV must be under 5 MB");
+  }
+  const ext = MIME_EXT[mime] || "pdf";
+  return writeStoredUpload({
+    buffer: input.buffer,
+    mimeType: mime,
+    ext,
+    originalName: input.originalName,
+  });
 }
 
 export async function readUpload(id: string): Promise<{
   buffer: Buffer;
   mimeType: string;
   fileName: string;
+  originalName: string;
 } | null> {
   if (!/^[a-zA-Z0-9_-]+$/.test(id)) return null;
   try {
@@ -91,12 +153,14 @@ export async function readUpload(id: string): Promise<{
     const meta = JSON.parse(metaRaw) as {
       fileName: string;
       mimeType: string;
+      originalName?: string;
     };
     const buffer = await readFile(path.join(UPLOAD_ROOT, meta.fileName));
     return {
       buffer,
       mimeType: meta.mimeType || "application/octet-stream",
       fileName: meta.fileName,
+      originalName: meta.originalName || meta.fileName,
     };
   } catch {
     return null;

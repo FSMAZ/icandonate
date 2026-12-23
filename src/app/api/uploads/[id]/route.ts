@@ -44,10 +44,17 @@ export async function GET(
         where: { proofUrl: `/api/uploads/${params.id}` },
         select: { id: true },
       });
+      const ownCv = await prisma.teacherApplication.findFirst({
+        where: {
+          userId: session.user.id,
+          cvUrl: `/api/uploads/${params.id}`,
+        },
+        select: { id: true },
+      });
       // Allow briefly before the campaign is created (upload-then-submit)
       // by also allowing any authenticated user for recent uploads.
       // Strict ownership applies once a document row exists for another user.
-      if (!owned && !paymentProof) {
+      if (!owned && !paymentProof && !ownCv) {
         const claimedByOther = await prisma.verificationDocument.findFirst({
           where: {
             url: `/api/uploads/${params.id}`,
@@ -55,17 +62,26 @@ export async function GET(
           },
           select: { id: true },
         });
-        if (claimedByOther) {
+        const cvClaimedByOther = await prisma.teacherApplication.findFirst({
+          where: {
+            cvUrl: `/api/uploads/${params.id}`,
+            userId: { not: session.user.id },
+          },
+          select: { id: true },
+        });
+        if (claimedByOther || cvClaimedByOther) {
           return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
       }
     }
 
+    const downloadName = file.originalName || file.fileName;
+    const inline = file.mimeType.startsWith("image/");
     return new NextResponse(new Uint8Array(file.buffer), {
       headers: {
         "Content-Type": file.mimeType,
         "Cache-Control": "private, max-age=3600",
-        "Content-Disposition": `inline; filename="${file.fileName}"`,
+        "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${downloadName.replace(/"/g, "")}"`,
       },
     });
   } catch (e) {

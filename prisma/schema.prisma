@@ -459,6 +459,8 @@ model TeacherApplication {
   schoolShift    String   @default("")
   applicantRole  String   @default("")
   subjects       String   @default("")
+  cvUrl          String   @default("")
+  cvFileName     String   @default("")
   status         String   @default("new")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

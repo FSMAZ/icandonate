@@ -2,21 +2,18 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
-import {
-  FEEDBACK_TO_EMAIL,
-  RESEARCH_APPLICANT_ROLES,
-  RESEARCH_SCHOOL_GENDERS,
-  RESEARCH_SCHOOL_LEVELS,
-  RESEARCH_SCHOOL_SHIFTS,
-  RESEARCH_SCHOOL_TYPES,
-  SCHOOL_BOARDS,
-} from "@/lib/config";
+import { FEEDBACK_TO_EMAIL, getSiteUrl } from "@/lib/config";
 import {
   brandedEmailHtml,
   normalizePakistanPhone,
   sendAppEmail,
 } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import {
+  isStoredUploadUrl,
+  readUpload,
+  uploadIdFromUrl,
+} from "@/lib/upload-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -24,20 +21,13 @@ const schema = z.object({
   name: z.string().min(2).max(80),
   email: z.string().email(),
   phone: z.string().min(10).max(20),
-  applicantRole: z.enum(RESEARCH_APPLICANT_ROLES),
   schoolName: z.string().min(2).max(160),
-  schoolCampus: z.string().max(120).optional(),
-  schoolType: z.enum(RESEARCH_SCHOOL_TYPES),
-  schoolBoard: z.enum(SCHOOL_BOARDS),
-  schoolLevel: z.enum(RESEARCH_SCHOOL_LEVELS),
-  schoolGender: z.enum(RESEARCH_SCHOOL_GENDERS),
-  schoolShift: z.enum(RESEARCH_SCHOOL_SHIFTS),
   schoolCity: z.string().min(2).max(80),
   schoolDistrict: z.string().min(2).max(80),
   schoolArea: z.string().min(2).max(120),
   schoolAddress: z.string().min(4).max(200),
-  schoolLandmark: z.string().min(2).max(160),
-  schoolPhone: z.string().max(20).optional(),
+  cvUrl: z.string().min(1).optional(),
+  cvFileName: z.string().max(180).optional(),
 });
 
 function escapeHtml(value: string) {
@@ -64,16 +54,6 @@ function schoolLocationLabel(parts: {
     .join(", ");
 }
 
-function normalizeSchoolPhone(input: string) {
-  const raw = input.trim();
-  if (!raw) return "";
-  const mobile = normalizePakistanPhone(raw);
-  if (mobile) return mobile;
-  const digits = raw.replace(/[^\d+]/g, "");
-  if (digits.replace(/\D/g, "").length >= 7) return raw;
-  return null;
-}
-
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -93,21 +73,14 @@ export async function GET() {
           name: true,
           email: true,
           phone: true,
-          applicantRole: true,
           schoolName: true,
-          schoolCampus: true,
           schoolLocation: true,
           schoolCity: true,
           schoolDistrict: true,
           schoolArea: true,
           schoolAddress: true,
-          schoolLandmark: true,
-          schoolPhone: true,
-          schoolType: true,
-          schoolBoard: true,
-          schoolLevel: true,
-          schoolGender: true,
-          schoolShift: true,
+          cvUrl: true,
+          cvFileName: true,
           status: true,
           createdAt: true,
         },
@@ -129,9 +102,6 @@ export async function GET() {
         ? {
             ...application,
             phone: phoneDigits(application.phone),
-            schoolPhone: application.schoolPhone.startsWith("+92")
-              ? phoneDigits(application.schoolPhone)
-              : application.schoolPhone,
             schoolAddress:
               application.schoolAddress || application.schoolLocation || "",
           }
@@ -179,38 +149,36 @@ export async function POST(request: Request) {
       );
     }
 
-    const schoolPhone = normalizeSchoolPhone(data.schoolPhone || "");
-    if (schoolPhone === null) {
+    const existing = await prisma.teacherApplication.findUnique({
+      where: { userId: user.id },
+      select: { id: true, cvUrl: true, cvFileName: true },
+    });
+
+    const cvUrl = (data.cvUrl || existing?.cvUrl || "").trim();
+    const cvFileName = (data.cvFileName || existing?.cvFileName || "").trim();
+    if (!cvUrl || !isStoredUploadUrl(cvUrl)) {
+      return NextResponse.json({ error: "Upload your CV" }, { status: 400 });
+    }
+    const cvId = uploadIdFromUrl(cvUrl);
+    const cvFile = cvId ? await readUpload(cvId) : null;
+    if (!cvFile) {
       return NextResponse.json(
-        { error: "Enter a valid school phone, or leave it empty" },
+        { error: "Upload your CV again" },
         { status: 400 },
       );
     }
 
     const name = data.name.trim();
     const email = data.email.trim().toLowerCase();
-    const applicantRole = data.applicantRole;
     const schoolName = data.schoolName.trim();
-    const schoolCampus = (data.schoolCampus || "").trim();
     const schoolCity = data.schoolCity.trim();
     const schoolDistrict = data.schoolDistrict.trim();
     const schoolArea = data.schoolArea.trim();
     const schoolAddress = data.schoolAddress.trim();
-    const schoolLandmark = data.schoolLandmark.trim();
-    const schoolType = data.schoolType;
-    const schoolBoard = data.schoolBoard;
-    const schoolLevel = data.schoolLevel;
-    const schoolGender = data.schoolGender;
-    const schoolShift = data.schoolShift;
     const schoolLocation = schoolLocationLabel({
       schoolArea,
       schoolDistrict,
       schoolCity,
-    });
-
-    const existing = await prisma.teacherApplication.findUnique({
-      where: { userId: user.id },
-      select: { id: true },
     });
 
     const payload = {
@@ -218,21 +186,14 @@ export async function POST(request: Request) {
       name,
       email,
       phone,
-      applicantRole,
       schoolName,
-      schoolCampus,
       schoolLocation,
       schoolCity,
       schoolDistrict,
       schoolArea,
       schoolAddress,
-      schoolLandmark,
-      schoolPhone,
-      schoolType,
-      schoolBoard,
-      schoolLevel,
-      schoolGender,
-      schoolShift,
+      cvUrl,
+      cvFileName: cvFileName || cvFile.fileName,
       subjects: "",
     };
 
@@ -243,26 +204,19 @@ export async function POST(request: Request) {
         })
       : await prisma.teacherApplication.create({ data: payload });
 
+    const cvLink = `${getSiteUrl()}${cvUrl}`;
     const html = `
       <h2 style="margin:0 0 12px;font-size:20px;color:#654321;">Teacher researcher application</h2>
       <p style="margin:0 0 14px;">${existing ? "An applicant updated" : "An applicant sent"} an application for the 10-day teacher researcher role.</p>
       <p style="margin:0 0 6px;"><strong>Name:</strong> ${escapeHtml(name)}</p>
       <p style="margin:0 0 6px;"><strong>Email:</strong> ${escapeHtml(email)}</p>
       <p style="margin:0 0 6px;"><strong>Phone:</strong> ${escapeHtml(phone)}</p>
-      <p style="margin:0 0 6px;"><strong>Role at school:</strong> ${escapeHtml(applicantRole)}</p>
       <p style="margin:0 0 6px;"><strong>School:</strong> ${escapeHtml(schoolName)}</p>
-      <p style="margin:0 0 6px;"><strong>Campus / branch:</strong> ${escapeHtml(schoolCampus || "Not shared")}</p>
-      <p style="margin:0 0 6px;"><strong>School type:</strong> ${escapeHtml(schoolType)}</p>
-      <p style="margin:0 0 6px;"><strong>Board:</strong> ${escapeHtml(schoolBoard)}</p>
-      <p style="margin:0 0 6px;"><strong>Level:</strong> ${escapeHtml(schoolLevel)}</p>
-      <p style="margin:0 0 6px;"><strong>Gender:</strong> ${escapeHtml(schoolGender)}</p>
-      <p style="margin:0 0 6px;"><strong>Shift:</strong> ${escapeHtml(schoolShift)}</p>
       <p style="margin:0 0 6px;"><strong>City:</strong> ${escapeHtml(schoolCity)}</p>
       <p style="margin:0 0 6px;"><strong>District:</strong> ${escapeHtml(schoolDistrict)}</p>
       <p style="margin:0 0 6px;"><strong>Area:</strong> ${escapeHtml(schoolArea)}</p>
       <p style="margin:0 0 6px;"><strong>School address:</strong> ${escapeHtml(schoolAddress)}</p>
-      <p style="margin:0 0 6px;"><strong>Landmark:</strong> ${escapeHtml(schoolLandmark)}</p>
-      <p style="margin:0 0 6px;"><strong>School phone:</strong> ${escapeHtml(schoolPhone || "Not shared")}</p>
+      <p style="margin:0 0 6px;"><strong>CV:</strong> ${escapeHtml(payload.cvFileName)} · <a href="${cvLink}">Open CV</a></p>
     `;
 
     const result = await sendAppEmail({
@@ -270,6 +224,13 @@ export async function POST(request: Request) {
       replyTo: email,
       subject: `Teacher researcher: ${name} · ${schoolName}`,
       html: brandedEmailHtml(html),
+      attachments: [
+        {
+          filename: payload.cvFileName,
+          content: cvFile.buffer,
+          mimeType: cvFile.mimeType,
+        },
+      ],
     });
 
     if (!result.sent) {

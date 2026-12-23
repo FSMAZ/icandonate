@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { FEEDBACK_TO_EMAIL } from "@/lib/config";
 import {
   createEmailVerifyToken,
   sendAppEmail,
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
     const verifyUrl = `${base}/api/auth/verify-email?token=${token}`;
     const mail = await sendAppEmail({
       to: user.email,
+      replyTo: FEEDBACK_TO_EMAIL,
       subject: "Welcome to icandonate. Confirm your email",
       html: welcomeVerifyEmailHtml(user.name, verifyUrl),
     });

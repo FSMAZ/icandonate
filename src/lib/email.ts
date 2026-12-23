@@ -19,46 +19,186 @@ export function normalizePakistanPhone(input: string): string | null {
   return `+92${digits}`;
 }
 
+export type EmailAttachment = {
+  filename: string;
+  content: Buffer;
+  mimeType: string;
+};
+
+type ParsedFrom = { name: string; address: string };
+
+function parseFromAddress(raw: string): ParsedFrom {
+  const value = raw.trim();
+  const named = value.match(/^(.*)<([^>]+)>$/);
+  if (named) {
+    return {
+      name: named[1].trim().replace(/^["']|["']$/g, "") || "icandonate",
+      address: named[2].trim(),
+    };
+  }
+  return { name: "icandonate", address: value };
+}
+
+function defaultFrom(): ParsedFrom {
+  return parseFromAddress(
+    process.env.EMAIL_FROM?.trim() || "icandonate <hello@icandonate.com>",
+  );
+}
+
+function htmlToText(html: string) {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<\/h[1-6]>/gi, "\n\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+async function sendViaCloudflare(input: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+  attachments?: EmailAttachment[];
+}): Promise<boolean> {
+  const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  if (!token || !accountId) return false;
+
+  const from = defaultFrom();
+  const body: Record<string, unknown> = {
+    to: input.to,
+    from: { address: from.address, name: from.name },
+    subject: input.subject,
+    html: input.html,
+    text: htmlToText(input.html) || input.subject,
+  };
+  if (input.replyTo) {
+    body.reply_to = { address: input.replyTo };
+  }
+  if (input.attachments?.length) {
+    body.attachments = input.attachments.map((file) => ({
+      content: file.content.toString("base64"),
+      filename: file.filename,
+      type: file.mimeType,
+      disposition: "attachment",
+    }));
+  }
+
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    },
+  );
+  const payload = (await res.json().catch(() => null)) as
+    | { success?: boolean; errors?: unknown }
+    | null;
+  if (!res.ok || !payload?.success) {
+    console.error("Cloudflare email send failed:", payload ?? res.status);
+    return false;
+  }
+  return true;
+}
+
+async function sendViaResend(input: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+  attachments?: EmailAttachment[];
+}): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY?.trim();
+  if (!key) return false;
+
+  const from = defaultFrom();
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: `${from.name} <${from.address}>`,
+      to: input.to,
+      subject: input.subject,
+      html: input.html,
+      ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+      ...(input.attachments?.length
+        ? {
+            attachments: input.attachments.map((file) => ({
+              filename: file.filename,
+              content: file.content.toString("base64"),
+            })),
+          }
+        : {}),
+    }),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    console.error("Email send failed:", text);
+    return false;
+  }
+  return true;
+}
+
 export async function sendAppEmail({
   to,
   subject,
   html,
   replyTo,
+  attachments,
 }: {
   to: string;
   subject: string;
   html: string;
   replyTo?: string;
+  attachments?: EmailAttachment[];
 }): Promise<{ sent: boolean; previewHtml?: string }> {
-  const key = process.env.RESEND_API_KEY?.trim();
-  const from =
-    process.env.EMAIL_FROM?.trim() ||
-    "icandonate <faizan@icandonate.com>";
+  const cloudflareReady = Boolean(
+    process.env.CLOUDFLARE_API_TOKEN?.trim() &&
+      process.env.CLOUDFLARE_ACCOUNT_ID?.trim(),
+  );
 
-  if (key) {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to,
-        subject,
-        html,
-        ...(replyTo ? { reply_to: replyTo } : {}),
-      }),
+  if (cloudflareReady) {
+    const sent = await sendViaCloudflare({
+      to,
+      subject,
+      html,
+      replyTo,
+      attachments,
     });
-    if (!res.ok) {
-      const text = await res.text();
-      console.error("Email send failed:", text);
-      return { sent: false, previewHtml: html };
-    }
-    return { sent: true };
+    if (sent) return { sent: true };
   }
 
-  console.info("[icandonate email: configure RESEND_API_KEY to send]", {
+  if (process.env.RESEND_API_KEY?.trim()) {
+    const sent = await sendViaResend({
+      to,
+      subject,
+      html,
+      replyTo,
+      attachments,
+    });
+    if (sent) return { sent: true };
+    return { sent: false, previewHtml: html };
+  }
+
+  console.info("[icandonate email: configure Cloudflare Email Sending]", {
     to,
     subject,
   });
@@ -94,6 +234,7 @@ function emailShell(inner: string) {
           <tr>
             <td style="padding:0 28px 28px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#8A7460;">
               <p style="margin:0;">You're receiving this because you joined <a href="${site}" style="color:#654321;text-decoration:none;">icandonate.com</a>.</p>
+              <p style="margin:8px 0 0;">Questions? Reply to this email or write to <a href="mailto:hello@icandonate.com" style="color:#654321;text-decoration:none;">hello@icandonate.com</a>.</p>
             </td>
           </tr>
         </table>

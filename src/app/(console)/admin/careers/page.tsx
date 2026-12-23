@@ -26,6 +26,8 @@ type CareerRow = {
   schoolShift: string;
   applicantRole: string;
   subjects: string;
+  cvUrl: string;
+  cvFileName: string;
   status: string;
   createdAt: string;
 };
@@ -190,22 +192,7 @@ export default function AdminCareersPage() {
                 <p className="mt-1 text-sm text-ink-muted">
                   {row.email} · {row.phone}
                 </p>
-                <p className="mt-1 text-sm text-ink">
-                  {row.schoolName}
-                  {row.schoolCampus ? ` · ${row.schoolCampus}` : ""}
-                  {row.schoolType ? ` · ${row.schoolType}` : ""}
-                </p>
-                <p className="mt-1 text-sm text-ink-muted">
-                  {[
-                    row.applicantRole,
-                    row.schoolBoard,
-                    row.schoolLevel,
-                    row.schoolGender,
-                    row.schoolShift,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
+                <p className="mt-1 text-sm text-ink">{row.schoolName}</p>
                 <p className="mt-1 text-sm text-ink-muted">
                   {[row.schoolArea, row.schoolDistrict, row.schoolCity]
                     .filter(Boolean)
@@ -214,14 +201,14 @@ export default function AdminCareersPage() {
                 {row.schoolAddress ? (
                   <p className="mt-1 text-sm text-ink-muted">{row.schoolAddress}</p>
                 ) : null}
-                {row.schoolLandmark ? (
-                  <p className="mt-1 text-sm text-ink-muted">
-                    Landmark: {row.schoolLandmark}
-                  </p>
-                ) : null}
-                {row.schoolPhone ? (
-                  <p className="mt-1 text-sm text-ink-muted">
-                    School phone: {row.schoolPhone}
+                {row.cvUrl ? (
+                  <p className="mt-1 text-sm">
+                    <a
+                      href={row.cvUrl}
+                      className="font-semibold text-wall underline"
+                    >
+                      {row.cvFileName || "Open CV"}
+                    </a>
                   </p>
                 ) : null}
                 <p className="mt-2 text-xs text-ink-soft">

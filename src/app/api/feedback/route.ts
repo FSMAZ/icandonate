@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Could not send your message right now. Please email icandonatecom@gmail.com directly.",
+            "Could not send your message right now. Please email icandonate@gmail.com directly.",
         },
         { status: 502 },
       );

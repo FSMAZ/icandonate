@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { FEEDBACK_TO_EMAIL } from "@/lib/config";
 import { sendAppEmail, welcomeEmailHtml } from "@/lib/email";
 
 const googleConfigured =
@@ -179,6 +180,7 @@ export const authOptions: NextAuthOptions = {
         // Fire-and-forget welcome mail; do not block Google sign-in.
         void sendAppEmail({
           to: created.email,
+          replyTo: FEEDBACK_TO_EMAIL,
           subject: "Welcome to icandonate",
           html: welcomeEmailHtml(created.name),
         }).catch((err) => console.error("Welcome email error:", err));
