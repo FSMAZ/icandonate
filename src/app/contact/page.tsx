@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
-import { MAIL_HELLO, MAIL_HR } from "@/lib/config";
+import { MAIL_CONTACT, MAIL_HELLO, MAIL_HR } from "@/lib/config";
 
 const schema = z.object({
   name: z.string().min(2, "Enter your name").max(80),
@@ -65,6 +65,13 @@ export default function ContactPage() {
       </p>
       <p className="mt-2 text-sm text-ink-soft">
         Or email{" "}
+        <a
+          href={`mailto:${MAIL_CONTACT}`}
+          className="font-semibold text-wall underline"
+        >
+          {MAIL_CONTACT}
+        </a>
+        {" "}or{" "}
         <a
           href={`mailto:${MAIL_HELLO}`}
           className="font-semibold text-wall underline"

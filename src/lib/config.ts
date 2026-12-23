@@ -246,10 +246,12 @@ export const TEAM_GMAIL = "icandonate@gmail.com";
 
 /** Public professional addresses. Cloudflare routes these to TEAM_GMAIL. */
 export const MAIL_HELLO = "hello@icandonate.com";
+export const MAIL_CONTACT = "contact@icandonate.com";
 export const MAIL_HR = "hr@icandonate.com";
 export const MAIL_NOREPLY = "noreply@icandonate.com";
 
 export const MAIL_FROM_HELLO = `icandonate <${MAIL_HELLO}>`;
+export const MAIL_FROM_CONTACT = `icandonate <${MAIL_CONTACT}>`;
 export const MAIL_FROM_HR = `icandonate HR <${MAIL_HR}>`;
 export const MAIL_FROM_NOREPLY = `icandonate <${MAIL_NOREPLY}>`;
 
