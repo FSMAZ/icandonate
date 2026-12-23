@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
-import { FEEDBACK_TO_EMAIL, TEACHER_SUBJECTS } from "@/lib/config";
+import { FEEDBACK_TO_EMAIL } from "@/lib/config";
 import {
   brandedEmailHtml,
   normalizePakistanPhone,
@@ -12,13 +12,18 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+const schoolTypes = ["Government", "Private", "Other"] as const;
+
 const schema = z.object({
   name: z.string().min(2).max(80),
   email: z.string().email(),
   phone: z.string().min(10).max(20),
   schoolName: z.string().min(2).max(160),
-  schoolLocation: z.string().min(2).max(160),
-  subjects: z.array(z.enum(TEACHER_SUBJECTS)).min(1).max(TEACHER_SUBJECTS.length),
+  schoolCity: z.string().min(2).max(80),
+  schoolDistrict: z.string().min(2).max(80),
+  schoolArea: z.string().min(2).max(120),
+  schoolAddress: z.string().min(4).max(200),
+  schoolType: z.enum(schoolTypes),
 });
 
 function escapeHtml(value: string) {
@@ -32,6 +37,17 @@ function escapeHtml(value: string) {
 function phoneDigits(phone: string) {
   const normalized = normalizePakistanPhone(phone);
   return normalized ? normalized.slice(3) : "";
+}
+
+function schoolLocationLabel(parts: {
+  schoolArea: string;
+  schoolDistrict: string;
+  schoolCity: string;
+}) {
+  return [parts.schoolArea, parts.schoolDistrict, parts.schoolCity]
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .join(", ");
 }
 
 export async function GET() {
@@ -55,7 +71,11 @@ export async function GET() {
           phone: true,
           schoolName: true,
           schoolLocation: true,
-          subjects: true,
+          schoolCity: true,
+          schoolDistrict: true,
+          schoolArea: true,
+          schoolAddress: true,
+          schoolType: true,
           status: true,
           createdAt: true,
         },
@@ -77,10 +97,8 @@ export async function GET() {
         ? {
             ...application,
             phone: phoneDigits(application.phone),
-            subjects: application.subjects
-              .split(",")
-              .map((item) => item.trim())
-              .filter(Boolean),
+            schoolAddress:
+              application.schoolAddress || application.schoolLocation || "",
           }
         : null,
     });
@@ -129,8 +147,16 @@ export async function POST(request: Request) {
     const name = data.name.trim();
     const email = data.email.trim().toLowerCase();
     const schoolName = data.schoolName.trim();
-    const schoolLocation = data.schoolLocation.trim();
-    const subjects = data.subjects.join(", ");
+    const schoolCity = data.schoolCity.trim();
+    const schoolDistrict = data.schoolDistrict.trim();
+    const schoolArea = data.schoolArea.trim();
+    const schoolAddress = data.schoolAddress.trim();
+    const schoolType = data.schoolType;
+    const schoolLocation = schoolLocationLabel({
+      schoolArea,
+      schoolDistrict,
+      schoolCity,
+    });
 
     const existing = await prisma.teacherApplication.findUnique({
       where: { userId: user.id },
@@ -144,7 +170,12 @@ export async function POST(request: Request) {
       phone,
       schoolName,
       schoolLocation,
-      subjects,
+      schoolCity,
+      schoolDistrict,
+      schoolArea,
+      schoolAddress,
+      schoolType,
+      subjects: "",
     };
 
     const application = existing
@@ -155,25 +186,28 @@ export async function POST(request: Request) {
       : await prisma.teacherApplication.create({ data: payload });
 
     const html = `
-      <h2 style="margin:0 0 12px;font-size:20px;color:#654321;">Teacher application</h2>
-      <p style="margin:0 0 14px;">${existing ? "A teacher updated" : "A teacher sent"} an application for the remote 15-day teacher role.</p>
+      <h2 style="margin:0 0 12px;font-size:20px;color:#654321;">Teacher researcher application</h2>
+      <p style="margin:0 0 14px;">${existing ? "An applicant updated" : "An applicant sent"} an application for the 10-day teacher researcher role.</p>
       <p style="margin:0 0 6px;"><strong>Name:</strong> ${escapeHtml(name)}</p>
       <p style="margin:0 0 6px;"><strong>Email:</strong> ${escapeHtml(email)}</p>
       <p style="margin:0 0 6px;"><strong>Phone:</strong> ${escapeHtml(phone)}</p>
       <p style="margin:0 0 6px;"><strong>School:</strong> ${escapeHtml(schoolName)}</p>
-      <p style="margin:0 0 6px;"><strong>School location:</strong> ${escapeHtml(schoolLocation)}</p>
-      <p style="margin:0 0 6px;"><strong>Subjects:</strong> ${escapeHtml(subjects)}</p>
+      <p style="margin:0 0 6px;"><strong>School type:</strong> ${escapeHtml(schoolType)}</p>
+      <p style="margin:0 0 6px;"><strong>City:</strong> ${escapeHtml(schoolCity)}</p>
+      <p style="margin:0 0 6px;"><strong>District:</strong> ${escapeHtml(schoolDistrict)}</p>
+      <p style="margin:0 0 6px;"><strong>Area:</strong> ${escapeHtml(schoolArea)}</p>
+      <p style="margin:0 0 6px;"><strong>School address:</strong> ${escapeHtml(schoolAddress)}</p>
     `;
 
     const result = await sendAppEmail({
       to: FEEDBACK_TO_EMAIL,
       replyTo: email,
-      subject: `Teacher application: ${name} · ${schoolName}`,
+      subject: `Teacher researcher: ${name} · ${schoolName}`,
       html: brandedEmailHtml(html),
     });
 
     if (!result.sent) {
-      console.error("[teacher application saved, email not sent]", {
+      console.error("[teacher researcher application saved, email not sent]", {
         id: application.id,
         name,
         email,

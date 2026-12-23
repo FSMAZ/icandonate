@@ -8,11 +8,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
-import { TEACHER_SUBJECTS } from "@/lib/config";
 
 const APPLY_PATH = "/careers?apply=1";
 const LOGIN_HREF = `/login?next=${encodeURIComponent(APPLY_PATH)}`;
 const SIGNUP_HREF = `/signup?next=${encodeURIComponent(APPLY_PATH)}`;
+const SCHOOL_TYPES = ["Government", "Private", "Other"] as const;
 
 const schema = z.object({
   name: z.string().min(2, "Enter your name").max(80),
@@ -21,10 +21,11 @@ const schema = z.object({
     .string()
     .regex(/^3\d{9}$/, "Enter 10 digits starting with 3 (without 0)"),
   schoolName: z.string().min(2, "Enter your school name").max(160),
-  schoolLocation: z.string().min(2, "Enter the school location").max(160),
-  subjects: z
-    .array(z.enum(TEACHER_SUBJECTS))
-    .min(1, "Select at least one subject"),
+  schoolCity: z.string().min(2, "Enter the city").max(80),
+  schoolDistrict: z.string().min(2, "Enter the district").max(80),
+  schoolArea: z.string().min(2, "Enter the area").max(120),
+  schoolAddress: z.string().min(4, "Enter the school address").max(200),
+  schoolType: z.enum(SCHOOL_TYPES, { message: "Select the school type" }),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -34,23 +35,37 @@ type SavedApplication = {
   email: string;
   phone: string;
   schoolName: string;
-  schoolLocation: string;
-  subjects: string[];
+  schoolCity: string;
+  schoolDistrict: string;
+  schoolArea: string;
+  schoolAddress: string;
+  schoolType: string;
 };
 
 const duties = [
-  "Work remotely with students for 15 days.",
-  "Help with the school subjects you already teach.",
-  "Keep each session clear, patient, and on time.",
-  "Share what the student should revise next.",
+  "Work as a teacher researcher for 10 days.",
+  "Work up to 9 hours a day.",
+  "Collect clear details about schools, including district and area.",
+  "Keep notes accurate and share them on time.",
 ];
 
 const lookingFor = [
-  "Male and female teachers can apply.",
-  "You can work remotely for 15 days.",
-  "You teach at least one subject listed on this page.",
-  "You can share your school name and school location.",
+  "Male and female applicants can apply.",
+  "You can work for 10 days, up to 9 hours a day.",
+  "You are a teacher, or you work with a school.",
+  "You can share the school name, district, area, and address.",
 ];
+
+const emptyForm = {
+  name: "",
+  email: "",
+  phone: "",
+  schoolName: "",
+  schoolCity: "",
+  schoolDistrict: "",
+  schoolArea: "",
+  schoolAddress: "",
+};
 
 function CareersPageInner() {
   const router = useRouter();
@@ -61,6 +76,8 @@ function CareersPageInner() {
   const [done, setDone] = useState(false);
   const [serverError, setServerError] = useState("");
   const [saved, setSaved] = useState<SavedApplication | null>(null);
+  const [districts, setDistricts] = useState<string[]>([]);
+  const [areas, setAreas] = useState<string[]>([]);
   const {
     register,
     handleSubmit,
@@ -68,15 +85,33 @@ function CareersPageInner() {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      schoolName: "",
-      schoolLocation: "",
-      subjects: [],
-    },
+    defaultValues: emptyForm,
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPlaces() {
+      try {
+        const res = await fetch("/api/areas", { cache: "no-store" });
+        const json = await res.json();
+        if (cancelled || !res.ok) return;
+        setDistricts(Array.isArray(json.districts) ? json.districts : []);
+        const areaNames = Array.isArray(json.areas)
+          ? json.areas
+              .map((item: { name?: string; town?: string }) => item.town || item.name)
+              .filter(Boolean)
+          : [];
+        const towns = Array.isArray(json.towns) ? json.towns : [];
+        setAreas(Array.from(new Set([...towns, ...areaNames])));
+      } catch {
+        // Free-text district and area still work if the list fails.
+      }
+    }
+    void loadPlaces();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -88,23 +123,36 @@ function CareersPageInner() {
         const json = await res.json();
         if (cancelled || !res.ok) return;
         if (json.application) {
-          setSaved(json.application);
-          reset({
+          const nextSaved = {
             name: json.application.name || "",
             email: json.application.email || "",
             phone: json.application.phone || "",
             schoolName: json.application.schoolName || "",
-            schoolLocation: json.application.schoolLocation || "",
-            subjects: json.application.subjects || [],
+            schoolCity: json.application.schoolCity || "",
+            schoolDistrict: json.application.schoolDistrict || "",
+            schoolArea: json.application.schoolArea || "",
+            schoolAddress:
+              json.application.schoolAddress ||
+              json.application.schoolLocation ||
+              "",
+            schoolType: json.application.schoolType || "",
+          };
+          setSaved(nextSaved);
+          reset({
+            ...emptyForm,
+            ...nextSaved,
+            schoolType: SCHOOL_TYPES.includes(
+              nextSaved.schoolType as (typeof SCHOOL_TYPES)[number],
+            )
+              ? (nextSaved.schoolType as FormData["schoolType"])
+              : undefined,
           });
         } else if (json.profile) {
           reset({
+            ...emptyForm,
             name: json.profile.name || "",
             email: json.profile.email || "",
             phone: json.profile.phone || "",
-            schoolName: "",
-            schoolLocation: "",
-            subjects: [],
           });
         }
       } catch {
@@ -157,14 +205,7 @@ function CareersPageInner() {
         setServerError(json.error ?? "Could not send your application");
         return;
       }
-      setSaved({
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        schoolName: data.schoolName,
-        schoolLocation: data.schoolLocation,
-        subjects: data.subjects,
-      });
+      setSaved(data);
       setDone(true);
     } catch {
       setServerError("Could not send your application");
@@ -177,20 +218,23 @@ function CareersPageInner() {
         Careers
       </p>
       <h1 className="mt-3 font-display text-display-lg font-semibold text-wall">
-        We are hiring a teacher
+        We are hiring a teacher researcher
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted">
-        icandonate is looking for a teacher who can work remotely for 15 days.
-        Male and female teachers can apply. Read the role first, then apply.
+        icandonate is looking for a teacher researcher for 10 days. The work is
+        up to 9 hours a day. Male and female applicants can apply. Read the role
+        first, then apply.
       </p>
 
       <div className="mt-6 rounded-2xl border border-border bg-surface px-5 py-4">
-        <h2 className="font-display text-lg font-semibold text-ink">Teacher</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">
+          Teacher Researcher
+        </h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Remote · 15 days · Male and female
+          10 days · Up to 9 hours a day · Male and female
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-          This is a short remote role. After you apply, you will log in or
+          This is a short research role. After you apply, you will log in or
           create an account, then send a short form with your school details.
         </p>
 
@@ -200,18 +244,6 @@ function CareersPageInner() {
             <li key={item} className="flex gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 className="mt-5 text-sm font-semibold text-ink">Subjects</h3>
-        <ul className="mt-2 flex flex-wrap gap-2">
-          {TEACHER_SUBJECTS.map((subject) => (
-            <li
-              key={subject}
-              className="rounded-full border border-border bg-sand px-3 py-1 text-xs font-medium text-ink"
-            >
-              {subject}
             </li>
           ))}
         </ul>
@@ -253,7 +285,7 @@ function CareersPageInner() {
           </p>
           {saved && (
             <p className="mt-3 text-sm text-ink">
-              {saved.schoolName} · {saved.schoolLocation}
+              {saved.schoolName} · {saved.schoolArea}, {saved.schoolDistrict}
             </p>
           )}
           <button
@@ -276,7 +308,7 @@ function CareersPageInner() {
             {saved ? "Update your application" : "Apply for this role"}
           </h2>
           <p className="text-sm text-ink-muted">
-            Fill in your name, contact, school, and the subjects you know well.
+            Fill in your name, contact, and the school you are connected with.
           </p>
 
           <label className="flex flex-col gap-1.5 text-sm">
@@ -334,7 +366,7 @@ function CareersPageInner() {
             <input
               {...register("schoolName")}
               className="input"
-              placeholder="The school you teach at"
+              placeholder="The school you teach at or work with"
             />
             {errors.schoolName && (
               <span className="error-text">{errors.schoolName.message}</span>
@@ -342,37 +374,82 @@ function CareersPageInner() {
           </label>
 
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">School location</span>
-            <input
-              {...register("schoolLocation")}
-              className="input"
-              placeholder="Area, city"
-            />
-            {errors.schoolLocation && (
-              <span className="error-text">{errors.schoolLocation.message}</span>
+            <span className="label-text">School type</span>
+            <select {...register("schoolType")} className="input" defaultValue="">
+              <option value="" disabled>
+                Select school type
+              </option>
+              {SCHOOL_TYPES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            {errors.schoolType && (
+              <span className="error-text">{errors.schoolType.message}</span>
             )}
           </label>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="label-text text-sm">
-              Subjects you are expert in
-            </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {TEACHER_SUBJECTS.map((subject) => (
-                <label key={subject} className="choice !min-h-0 py-2.5">
-                  <input
-                    type="checkbox"
-                    value={subject}
-                    {...register("subjects")}
-                  />
-                  <span className="text-sm">{subject}</span>
-                </label>
-              ))}
-            </div>
-            {errors.subjects && (
-              <span className="error-text">{errors.subjects.message}</span>
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">City</span>
+            <input
+              {...register("schoolCity")}
+              className="input"
+              placeholder="Karachi"
+              autoComplete="address-level2"
+            />
+            {errors.schoolCity && (
+              <span className="error-text">{errors.schoolCity.message}</span>
             )}
-          </fieldset>
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">District</span>
+            <input
+              {...register("schoolDistrict")}
+              className="input"
+              placeholder="School district"
+              list="career-districts"
+            />
+            <datalist id="career-districts">
+              {districts.map((district) => (
+                <option key={district} value={district} />
+              ))}
+            </datalist>
+            {errors.schoolDistrict && (
+              <span className="error-text">{errors.schoolDistrict.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">Area</span>
+            <input
+              {...register("schoolArea")}
+              className="input"
+              placeholder="Area or town"
+              list="career-areas"
+            />
+            <datalist id="career-areas">
+              {areas.map((area) => (
+                <option key={area} value={area} />
+              ))}
+            </datalist>
+            {errors.schoolArea && (
+              <span className="error-text">{errors.schoolArea.message}</span>
+            )}
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-sm">
+            <span className="label-text">School address</span>
+            <input
+              {...register("schoolAddress")}
+              className="input"
+              placeholder="Street, block, or nearby landmark"
+            />
+            {errors.schoolAddress && (
+              <span className="error-text">{errors.schoolAddress.message}</span>
+            )}
+          </label>
 
           {serverError && (
             <p className="error-text" role="alert">

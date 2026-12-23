@@ -13,7 +13,7 @@ const NAV = [
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/receipts", label: "Receipts" },
   { href: "/admin/schools", label: "Schools" },
-  { href: "/admin/careers", label: "Teacher jobs" },
+  { href: "/admin/careers", label: "Researchers" },
   { href: "/admin/hospitals", label: "Hospitals" },
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/audit", label: "Audit" },

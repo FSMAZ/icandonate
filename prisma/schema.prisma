@@ -445,7 +445,12 @@ model TeacherApplication {
   phone          String
   schoolName     String
   schoolLocation String
-  subjects       String
+  schoolCity     String   @default("")
+  schoolDistrict String   @default("")
+  schoolArea     String   @default("")
+  schoolAddress  String   @default("")
+  schoolType     String   @default("")
+  subjects       String   @default("")
   status         String   @default("new")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

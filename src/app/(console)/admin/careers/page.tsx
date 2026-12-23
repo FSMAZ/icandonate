@@ -12,6 +12,11 @@ type CareerRow = {
   phone: string;
   schoolName: string;
   schoolLocation: string;
+  schoolCity: string;
+  schoolDistrict: string;
+  schoolArea: string;
+  schoolAddress: string;
+  schoolType: string;
   subjects: string;
   status: string;
   createdAt: string;
@@ -130,7 +135,7 @@ export default function AdminCareersPage() {
       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-moss">
         Admin
       </p>
-      <h1 className="page-title">Teacher applications</h1>
+      <h1 className="page-title">Teacher researcher applications</h1>
       <p className="mt-2 text-sm text-ink-muted">
         {total} · page {page} of {totalPages}
       </p>
@@ -163,7 +168,7 @@ export default function AdminCareersPage() {
       {loading && <p className="mt-6 muted">Loading…</p>}
 
       {!loading && rows.length === 0 && (
-        <p className="mt-8 muted">No teacher applications here.</p>
+        <p className="mt-8 muted">No teacher researcher applications here.</p>
       )}
 
       <ul className="mt-6 flex flex-col gap-3">
@@ -178,9 +183,17 @@ export default function AdminCareersPage() {
                   {row.email} · {row.phone}
                 </p>
                 <p className="mt-1 text-sm text-ink">
-                  {row.schoolName} · {row.schoolLocation}
+                  {row.schoolName}
+                  {row.schoolType ? ` · ${row.schoolType}` : ""}
                 </p>
-                <p className="mt-1 text-sm text-ink-muted">{row.subjects}</p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {[row.schoolArea, row.schoolDistrict, row.schoolCity]
+                    .filter(Boolean)
+                    .join(", ") || row.schoolLocation}
+                </p>
+                {row.schoolAddress ? (
+                  <p className="mt-1 text-sm text-ink-muted">{row.schoolAddress}</p>
+                ) : null}
                 <p className="mt-2 text-xs text-ink-soft">
                   {row.status} · {formatRelativeTime(row.createdAt)}
                 </p>
