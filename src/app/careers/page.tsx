@@ -43,17 +43,18 @@ type SavedApplication = {
 };
 
 const duties = [
-  "Work as a teacher researcher for 10 days.",
-  "Work up to 9 hours a day.",
-  "Collect clear details about schools, including district and area.",
-  "Keep notes accurate and share them on time.",
+  "Research schools, educational institutions and community needs.",
+  "Identify opportunities to support students through affordable books and education assistance.",
+  "Collect and validate publicly available education-related information.",
+  "Connect with schools and relevant stakeholders.",
+  "Prepare short research reports and maintain accurate records.",
 ];
 
-const lookingFor = [
-  "You can work for 10 days, up to 9 hours a day.",
-  "You are a teacher, or you work with a school.",
-  "You can share the school name, district, area, and address.",
-  "You can upload your CV.",
+const requirements = [
+  "Currently working as a teacher (preferred).",
+  "Good research, communication and documentation skills.",
+  "Familiarity with schools and the local education system.",
+  "Responsible, detail-oriented and comfortable working independently.",
 ];
 
 const emptyForm = {
@@ -259,8 +260,9 @@ function CareersPageInner() {
         We are hiring a teacher researcher
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink-muted">
-        icandonate is looking for a teacher researcher for 10 days. The work is
-        up to 9 hours a day. Read the role first, then apply.
+        We are looking for passionate researchers who are currently working as
+        teachers and understand the education system, school structures and the
+        challenges faced by students and families.
       </p>
 
       <div className="mt-6 rounded-2xl border border-border bg-surface px-5 py-4">
@@ -268,15 +270,14 @@ function CareersPageInner() {
           Teacher Researcher
         </h2>
         <p className="mt-1 text-sm text-ink-muted">
-          10 days · Up to 9 hours a day
+          Part-time · Remote · 10 days contract · Flexible
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-          This is a short research role. After you apply, you will log in or
-          create an account, then send a short form with your school details and
-          CV.
+          This is a 10 days contract. To apply, log in or create an account,
+          then send a short form with your school details and CV.
         </p>
 
-        <h3 className="mt-5 text-sm font-semibold text-ink">What you will do</h3>
+        <h3 className="mt-5 text-sm font-semibold text-ink">Key responsibilities</h3>
         <ul className="mt-2 space-y-2 text-sm text-ink-muted">
           {duties.map((item) => (
             <li key={item} className="flex gap-2">
@@ -287,16 +288,22 @@ function CareersPageInner() {
         </ul>
 
         <h3 className="mt-5 text-sm font-semibold text-ink">
-          What we are looking for
+          Requirements
         </h3>
         <ul className="mt-2 space-y-2 text-sm text-ink-muted">
-          {lookingFor.map((item) => (
+          {requirements.map((item) => (
             <li key={item} className="flex gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-moss" />
               <span>{item}</span>
             </li>
           ))}
         </ul>
+
+        <h3 className="mt-5 text-sm font-semibold text-ink">Why join us?</h3>
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+          Be part of a social-impact initiative working to make education more
+          accessible through community support and verified assistance.
+        </p>
 
         {!showForm && !done && (
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
