@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
-import { FEEDBACK_TO_EMAIL, MAIL_FROM_HR, getSiteUrl } from "@/lib/config";
+import {
+  FEEDBACK_TO_EMAIL,
+  MAIL_FROM_HR,
+  MAIL_HR,
+  getSiteUrl,
+} from "@/lib/config";
 import {
   brandedEmailHtml,
   normalizePakistanPhone,
@@ -241,6 +246,33 @@ export async function POST(request: Request) {
         email,
         schoolName,
       });
+    }
+
+    // Confirm first-time applications only, so edits do not send repeat mail.
+    if (!existing) {
+      const confirmation = await sendAppEmail({
+        to: email,
+        from: MAIL_FROM_HR,
+        replyTo: MAIL_HR,
+        subject: "We received your application · Teacher Researcher",
+        html: brandedEmailHtml(`
+          <h2 style="margin:0 0 12px;font-size:20px;color:#654321;">We received your application</h2>
+          <p style="margin:0 0 14px;">Hi ${escapeHtml(name)}, thank you for applying for the Teacher Researcher role at icandonate.</p>
+          <p style="margin:0 0 14px;">Our team will review your details and CV. If there is a fit, we will contact you by email or phone.</p>
+          <p style="margin:0 0 6px;"><strong>School:</strong> ${escapeHtml(schoolName)}</p>
+          <p style="margin:0 0 14px;"><strong>Location:</strong> ${escapeHtml(schoolLocation)}</p>
+          <p style="margin:0;">Have a question? Reply to this email or write to <a href="mailto:${MAIL_HR}" style="color:#654321;">${MAIL_HR}</a>.</p>
+        `),
+      }).catch((error) => {
+        console.error("Career confirmation email error:", error);
+        return { sent: false };
+      });
+      if (!confirmation.sent) {
+        console.error("[career confirmation email not sent]", {
+          id: application.id,
+          email,
+        });
+      }
     }
 
     return NextResponse.json({ ok: true, updated: Boolean(existing) });

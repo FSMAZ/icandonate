@@ -242,7 +242,7 @@ export const SUPPORT_BANK = {
 } as const;
 
 /** Team Gmail that receives routed mail and internal alerts. */
-export const TEAM_GMAIL = "icandonate@gmail.com";
+export const TEAM_GMAIL = "icandonatecom@gmail.com";
 
 /** Public professional addresses. Cloudflare routes these to TEAM_GMAIL. */
 export const MAIL_HELLO = "hello@icandonate.com";
