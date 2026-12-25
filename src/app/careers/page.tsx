@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SiteShell } from "@/components/SiteShell";
+import { SuggestInput } from "@/components/SuggestInput";
 import { MAIL_HR } from "@/lib/config";
 
 const APPLY_PATH = "/careers?apply=1";
@@ -41,6 +42,8 @@ type SavedApplication = {
   cvUrl: string;
   cvFileName: string;
 };
+
+type AreaOption = { label: string; district: string };
 
 const duties = [
   "Research schools, educational institutions and community needs.",
@@ -78,12 +81,13 @@ function CareersPageInner() {
   const [serverError, setServerError] = useState("");
   const [saved, setSaved] = useState<SavedApplication | null>(null);
   const [districts, setDistricts] = useState<string[]>([]);
-  const [areas, setAreas] = useState<string[]>([]);
+  const [areas, setAreas] = useState<AreaOption[]>([]);
   const [cvUrl, setCvUrl] = useState("");
   const [cvFileName, setCvFileName] = useState("");
   const [cvBusy, setCvBusy] = useState(false);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -91,6 +95,19 @@ function CareersPageInner() {
     resolver: zodResolver(schema),
     defaultValues: emptyForm,
   });
+
+  const district = useWatch({ control, name: "schoolDistrict" });
+  const areaOptions = useMemo(() => {
+    const wanted = (district || "").trim().toLowerCase();
+    const inDistrict = areas.filter(
+      (item) => item.district.toLowerCase() === wanted,
+    );
+    // An unknown or empty district still offers every area.
+    const source = inDistrict.length > 0 ? inDistrict : areas;
+    return Array.from(new Set(source.map((item) => item.label))).sort((a, b) =>
+      a.localeCompare(b),
+    );
+  }, [areas, district]);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,13 +117,16 @@ function CareersPageInner() {
         const json = await res.json();
         if (cancelled || !res.ok) return;
         setDistricts(Array.isArray(json.districts) ? json.districts : []);
-        const areaNames = Array.isArray(json.areas)
-          ? json.areas
-              .map((item: { name?: string; town?: string }) => item.town || item.name)
-              .filter(Boolean)
-          : [];
-        const towns = Array.isArray(json.towns) ? json.towns : [];
-        setAreas(Array.from(new Set([...towns, ...areaNames])));
+        const rows: { name?: string; town?: string; district?: string }[] =
+          Array.isArray(json.areas) ? json.areas : [];
+        setAreas(
+          rows
+            .map((item) => ({
+              label: item.town || item.name || "",
+              district: item.district || "",
+            }))
+            .filter((item) => item.label),
+        );
       } catch {
         // Free-text district and area still work if the list fails.
       }
@@ -431,41 +451,53 @@ function CareersPageInner() {
             )}
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">District</span>
-            <input
-              {...register("schoolDistrict")}
-              className="input"
-              placeholder="School district"
-              list="career-districts"
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label htmlFor="career-district" className="label-text">
+              District
+            </label>
+            <Controller
+              control={control}
+              name="schoolDistrict"
+              render={({ field }) => (
+                <SuggestInput
+                  id="career-district"
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  options={districts}
+                  placeholder="School district"
+                  invalid={Boolean(errors.schoolDistrict)}
+                />
+              )}
             />
-            <datalist id="career-districts">
-              {districts.map((district) => (
-                <option key={district} value={district} />
-              ))}
-            </datalist>
             {errors.schoolDistrict && (
               <span className="error-text">{errors.schoolDistrict.message}</span>
             )}
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="label-text">Area</span>
-            <input
-              {...register("schoolArea")}
-              className="input"
-              placeholder="Area or town"
-              list="career-areas"
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label htmlFor="career-area" className="label-text">
+              Area
+            </label>
+            <Controller
+              control={control}
+              name="schoolArea"
+              render={({ field }) => (
+                <SuggestInput
+                  id="career-area"
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  options={areaOptions}
+                  placeholder="Area or town"
+                  invalid={Boolean(errors.schoolArea)}
+                />
+              )}
             />
-            <datalist id="career-areas">
-              {areas.map((area) => (
-                <option key={area} value={area} />
-              ))}
-            </datalist>
             {errors.schoolArea && (
               <span className="error-text">{errors.schoolArea.message}</span>
             )}
-          </label>
+          </div>
 
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="label-text">School address</span>
@@ -479,12 +511,22 @@ function CareersPageInner() {
             )}
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm">
+          <label className="relative flex cursor-pointer flex-col gap-1.5 text-sm">
             <span className="label-text">CV</span>
+            <span className="input flex items-center gap-3 !py-2 focus-within:!border-wall">
+              <span className="shrink-0 rounded-lg bg-wall px-3 py-1.5 text-sm font-semibold text-sand">
+                {cvFileName ? "Change file" : "Choose file"}
+              </span>
+              <span
+                className={`min-w-0 truncate ${cvFileName ? "text-ink" : "text-ink-soft"}`}
+              >
+                {cvBusy ? "Uploading…" : cvFileName || "No file chosen"}
+              </span>
+            </span>
             <input
               type="file"
               accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              className="input"
+              className="sr-only"
               disabled={cvBusy}
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -493,8 +535,6 @@ function CareersPageInner() {
             />
             <span className="text-xs text-ink-soft">
               PDF or Word, under 5 MB
-              {cvFileName ? ` · ${cvFileName}` : ""}
-              {cvBusy ? " · Uploading…" : ""}
             </span>
           </label>
 

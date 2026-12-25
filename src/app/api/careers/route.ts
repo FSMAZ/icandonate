@@ -6,7 +6,6 @@ import {
   FEEDBACK_TO_EMAIL,
   MAIL_FROM_HR,
   MAIL_HR,
-  getSiteUrl,
 } from "@/lib/config";
 import {
   brandedEmailHtml,
@@ -209,7 +208,6 @@ export async function POST(request: Request) {
         })
       : await prisma.teacherApplication.create({ data: payload });
 
-    const cvLink = `${getSiteUrl()}${cvUrl}`;
     const html = `
       <h2 style="margin:0 0 12px;font-size:20px;color:#654321;">Teacher researcher application</h2>
       <p style="margin:0 0 14px;">${existing ? "An applicant updated" : "An applicant sent"} an application for the 10-day teacher researcher role.</p>
@@ -221,7 +219,7 @@ export async function POST(request: Request) {
       <p style="margin:0 0 6px;"><strong>District:</strong> ${escapeHtml(schoolDistrict)}</p>
       <p style="margin:0 0 6px;"><strong>Area:</strong> ${escapeHtml(schoolArea)}</p>
       <p style="margin:0 0 6px;"><strong>School address:</strong> ${escapeHtml(schoolAddress)}</p>
-      <p style="margin:0 0 6px;"><strong>CV:</strong> ${escapeHtml(payload.cvFileName)} · <a href="${cvLink}">Open CV</a></p>
+      <p style="margin:0 0 6px;"><strong>CV:</strong> ${escapeHtml(payload.cvFileName)} (attached)</p>
     `;
 
     const result = await sendAppEmail({
